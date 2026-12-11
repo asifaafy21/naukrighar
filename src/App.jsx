@@ -14,6 +14,7 @@ const categories = [
   { name: 'Police', icon: ShieldCheck },
   { name: 'Sales', icon: Users },
   { name: 'Sindh', icon: MapPin },
+  { name: 'Punjab', icon: MapPin },
   { name: 'KPK', icon: MapPin },
   { name: 'Balochistan', icon: MapPin },
   { name: 'Azad Kashmir', icon: MapPin },
@@ -230,7 +231,7 @@ function AdminPanel() {
                 <label>Job title<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
                 <label>Company<input required value={form.company} onChange={e=>setForm({...form,company:e.target.value})}/></label>
                 <label>City<input required value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
-                <label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Government','IT & Software','IT','Teaching','Medical','Banking','Army','Engineering','Finance','Police','Sales','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
+                <label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Government','IT & Software','IT','Teaching','Medical','Banking','Army','Engineering','Finance','Police','Sales','Sindh','Punjab','KPK','Balochistan','Azad Kashmir','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
                 <label>Job type<select value={form.job_type} onChange={e=>setForm({...form,job_type:e.target.value})}>{[['full_time','Full time'],['part_time','Part time'],['contract','Contract'],['internship','Internship'],['temporary','Temporary'],['freelance','Freelance']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
                 <label>Work mode<select value={form.work_mode} onChange={e=>setForm({...form,work_mode:e.target.value})}>{[['onsite','On-site'],['remote','Remote'],['hybrid','Hybrid']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
                 <label>Experience<input value={form.experience} onChange={e=>setForm({...form,experience:e.target.value})} placeholder="e.g. 2 years"/></label>
@@ -324,7 +325,7 @@ export default function App() {
     const jobCategory = (job.category || '').toLowerCase().trim()
     const matchesCategory = category === 'All' || (category === 'IT & Software'
       ? ['it & software', 'it', 'software'].some(term => jobCategory.includes(term))
-      : ['sindh','kpk','balochistan','azad kashmir'].includes(category.toLowerCase())\n        ? (job.tags || []).some(tag => String(tag).toLowerCase() === category.toLowerCase())\n        : jobCategory === category.toLowerCase() || jobCategory.includes(category.toLowerCase()))
+      : ['sindh','punjab','kpk','balochistan','azad kashmir'].includes(category.toLowerCase())\n        ? (job.tags || []).some(tag => String(tag).toLowerCase() === category.toLowerCase())\n        : jobCategory === category.toLowerCase() || jobCategory.includes(category.toLowerCase()))
     const matchesType = jobType === 'All types' || (job.job_type || '').toLowerCase().replace('_', ' ') === jobType.toLowerCase()
     return matchesSearch && matchesCity && matchesCategory && matchesType
   }), [jobs, search, city, category, jobType])
