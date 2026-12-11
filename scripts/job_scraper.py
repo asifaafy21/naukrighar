@@ -120,11 +120,11 @@ def region_for(job, city):
 
 def valid_email(value):
     value = plain(value).lower()
-    return value if re.fullmatch(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", value, re.I) else ""
+    return value if re.fullmatch(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", value, re.I) else ""
 
 def valid_phone(value):
     value = plain(value)
-    digits = re.sub(r"\\D", "", value)
+    digits = re.sub(r"\D", "", value)
     return value[:60] if 7 <= len(digits) <= 15 else ""
 
 def safe_employer_apply_url(value):
