@@ -38,7 +38,7 @@ export default function App() {
       return
     }
     const { data, error } = await supabase.from('jobs')
-      .select('id,title,company_name,city,category,job_type,work_mode,description,last_date,posted_at,is_verified,apply_url,source_name')
+      .select('id,title,company,city,category,job_type,work_mode,description,last_date,posted_at,is_verified,apply_url,source_name,department,salary,experience,qualification,apply_instructions')
       .eq('status', 'published')
       .order('posted_at', { ascending: false })
       .limit(50)
@@ -54,7 +54,7 @@ export default function App() {
   useEffect(() => { loadJobs() }, [])
 
   const filteredJobs = useMemo(() => jobs.filter(job => {
-    const haystack = [job.title, job.company_name, job.city, job.category, job.description].filter(Boolean).join(' ').toLowerCase()
+    const haystack = [job.title, job.company, job.city, job.category, job.description].filter(Boolean).join(' ').toLowerCase()
     const matchesSearch = !search || haystack.includes(search.toLowerCase())
     const matchesCity = city === 'All Pakistan' || (job.city || '').toLowerCase() === city.toLowerCase()
     const matchesCategory = category === 'All' || (job.category || '').toLowerCase().includes(category.toLowerCase().replace(' & software', ''))
