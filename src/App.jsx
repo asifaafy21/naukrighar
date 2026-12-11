@@ -177,7 +177,7 @@ function AdminPanel() {
       <main className="admin-container">
         <div className="admin-heading"><div><span className="admin-kicker">NAUKRIGHAR CONTROL ROOM</span><h1>Admin dashboard</h1><p>Manage job listings and publication status.</p></div>{isAdmin && <button className="admin-secondary" onClick={signOut}>Sign out</button>}</div>
         {message && <div className="admin-message">{message}</div>}
-        {checking ? <div className="admin-panel">Checking secure admin access…</div> : !session ? (
+        {checking ? <div className="admin-panel">Checking secure admin access…</div> : (!session || authMode === 'reset') ? (
           <section className="admin-login admin-panel">
             <div className="admin-lock"><ShieldCheck size={27}/></div>
             <span className="admin-kicker">NAUKRIGHAR OWNER ACCESS</span>
