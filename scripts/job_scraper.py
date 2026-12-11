@@ -97,6 +97,26 @@ def category_for(value, sector):
             return category
     return "Other"
 
+def region_for(job, city):
+    # Only assign a province when the source location explicitly identifies it
+    # or the city is a well-known city in that province.
+    location_text = " ".join([
+        plain(city),
+        plain(first(job, "province", "state", "region", "district")),
+        plain(first(job, "address", "location", "locations")),
+    ]).lower()
+    regions = [
+        ("Sindh", ["sindh", "karachi", "hyderabad", "sukkur", "larkana", "nawabshah", "shaheed benazirabad", "mirpur khas", "thatta", "badin", "khairpur", "jacobabad", "shikarpur", "dadu", "ghotki", "umerkot", "sanghar", "jamshoro", "tharparkar"]),
+        ("KPK", ["khyber pakhtunkhwa", "kpk", "peshawar", "mardan", "abbottabad", "swat", "mansehra", "kohat", "bannu", "dera ismail khan", "charsadda", "nowshera", "swabi", "lower dir", "upper dir"]),
+        ("Balochistan", ["balochistan", "quetta", "gwadar", "turbat", "khuzdar", "chaman", "sibi", "zhob", "loralai", "hub"]),
+        ("Azad Kashmir", ["azad kashmir", "azad jammu", "ajk", "muzaffarabad", "mirpur", "rawalakot", "kotli", "bhimber", "bagh", "poonch", "neelum"]),
+    ]
+    for region, terms in regions:
+        if any(term in location_text for term in terms):
+            return region
+    return None
+
+
 def normalize(job, source_id):
     title = plain(first(job, "title", "job_title", "position", "name"))
     canonical = plain(first(job, "url", "canonical_url", "job_url", "permalink"))
@@ -111,7 +131,7 @@ def normalize(job, source_id):
     city = plain(cities) or "Pakistan"
     if len(city) > 120:
         city = city[:120]
-    category = category_for(first(job, "categories", "category", "field"), first(job, "sector", "job_type"))
+    category = category_for(first(job, "categories", "category", "field"), first(job, "sector", "job_type"))\n    region = region_for(job, cities)
     official_url = plain(first(job, "source_url", "official_source_url", "official_url", "original_url")) or canonical
     if not official_url.startswith(("https://", "http://")):
         official_url = canonical
@@ -161,7 +181,7 @@ def normalize(job, source_id):
         "is_verified": False,
         "source_id": source_id,
         "source_job_id": job_id,
-        "tags": [plain(x) for x in (first(job, "categories", "tags") or []) if plain(x)][:20] if isinstance(first(job, "categories", "tags"), list) else [],
+        "tags": (([plain(x) for x in (first(job, "categories", "tags") or []) if plain(x)] if isinstance(first(job, "categories", "tags"), list) else []) + ([region] if region else []))[:20],
     }
     return payload
 
