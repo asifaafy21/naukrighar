@@ -54,9 +54,10 @@ def first(obj, *keys):
 
 def plain(value):
     if isinstance(value, list):
-        return ", ".join(str(x.get("name", x)) if isinstance(x, dict) else str(x) for x in value if x)
+        return ", ".join(plain(x) for x in value if x)
     if isinstance(value, dict):
-        return str(value.get("name") or value.get("title") or "")
+        # SkillzDunya returns organization/category/location objects, not just strings.
+        return str(value.get("name") or value.get("title") or value.get("label") or "")
     return str(value).strip() if value is not None else ""
 
 def parse_date(value):
@@ -111,7 +112,7 @@ def normalize(job, source_id):
     if len(city) > 120:
         city = city[:120]
     category = category_for(first(job, "categories", "category", "field"), first(job, "sector", "job_type"))
-    official_url = plain(first(job, "source_url", "official_url", "original_url")) or canonical
+    official_url = plain(first(job, "source_url", "official_source_url", "official_url", "original_url")) or canonical
     if not official_url.startswith(("https://", "http://")):
         official_url = canonical
 
@@ -133,6 +134,10 @@ def normalize(job, source_id):
     if direct_apply.startswith(("https://", "http://")):
         apply_url = direct_apply
 
+    apply_instructions = plain(first(job, "how_to_apply", "application_instructions", "apply_instructions"))
+    department = plain(first(job, "department", "organization")) or organization
+    is_newspaper_value = first(job, "is_newspaper", "newspaper")
+    is_newspaper = is_newspaper_value if isinstance(is_newspaper_value, bool) else str(is_newspaper_value).lower() in ("1", "true", "yes")
     payload = {
         "title": title[:250],
         "company": (organization or "See original advertisement")[:250],
@@ -145,11 +150,13 @@ def normalize(job, source_id):
         "source_name": SOURCE_NAME,
         "source_url": official_url,
         "last_date": parse_date(first(job, "last_date", "deadline", "application_deadline", "closing_date")),
-        "is_newspaper": bool(first(job, "newspaper", "is_newspaper", "publication")),
+        "is_newspaper": is_newspaper,
         "status": "published",
         "dedupe_key": dedupe_key,
         "job_type": None,
         "experience": experience[:250] or None,
+        "department": department[:250] or None,
+        "apply_instructions": apply_instructions[:6000] or None,
         "posted_at": parse_timestamp(first(job, "posted_at", "published_at", "publication_date", "date")) or datetime.now(timezone.utc).isoformat(),
         "is_verified": False,
         "source_id": source_id,
@@ -173,9 +180,11 @@ def extract_jobs(body):
     return []
 
 def main():
-    source_rows = sb_get("job_sources", {"select": "id", "source_name": f"eq.{SOURCE_NAME}", "limit": "1"})
+    source_rows = sb_get("job_sources", {"select": "id,is_enabled", "source_name": f"eq.{SOURCE_NAME}", "limit": "1"})
     if not source_rows:
         raise RuntimeError(f"Database source row missing: {SOURCE_NAME}")
+    if not source_rows[0].get("is_enabled"):
+        raise RuntimeError(f"Job source is disabled: {SOURCE_NAME}")
     source_id = source_rows[0]["id"]
 
     imported = 0
