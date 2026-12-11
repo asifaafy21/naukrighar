@@ -70,3 +70,87 @@ footer{background:#111d36}
 .admin-email-form input{width:100%;border:1px solid #dfe5ee;border-radius:8px;padding:12px 13px;background:#fff;color:#1b2b49;font:12px 'DM Sans',sans-serif}
 .admin-email-form button:disabled{opacity:.6}
 @media(max-width:650px){.admin-email-form{align-items:stretch;flex-direction:column}.admin-email-form button{width:100%}}
+
+
+/* NaukriGhar visual refresh — December 2026 */
+:root{font-family:'DM Sans',sans-serif;color:#17223d;background:#fff}
+.header{position:sticky;top:0;box-shadow:0 8px 28px rgba(18,31,67,.07);backdrop-filter:blur(16px)}
+.brand>span:last-child>span{color:#ee9d35}
+.brand-mark{background:linear-gradient(135deg,#6256e8,#272c73);box-shadow:0 8px 20px #383a9a35}
+.nav-links a{position:relative}
+.nav-links a.active:after,.nav-links a:hover:after{content:'';position:absolute;left:0;right:0;bottom:20px;height:3px;border-radius:9px;background:#f2a23a}
+.post-btn,.search-button{background:linear-gradient(110deg,#5c52e8,#343a9b);border-radius:10px;box-shadow:0 8px 20px #4542b32b}
+.post-btn:hover,.search-button:hover{background:linear-gradient(110deg,#4940cb,#252a7b);transform:translateY(-1px)}
+.hero{background:radial-gradient(circle at 80% 18%,#5149c9 0,transparent 34%),linear-gradient(115deg,#171d4d 0%,#272c72 56%,#373a91 100%);min-height:510px;color:#fff}
+.hero:after{border-color:#ffffff20;box-shadow:0 0 0 65px #ffffff08,0 0 0 130px #ffffff05}
+.hero-content{min-height:510px}
+.hero-copy{max-width:650px}
+.hero .eyebrow{color:#ffc66f}
+.hero .eyebrow>span{background:#ffb84e;box-shadow:0 0 0 4px #ffffff20}
+.hero h1{font-size:clamp(42px,5.4vw,66px);line-height:1.08;letter-spacing:-2.8px;color:#fff}
+.hero h1 em{color:#ffc66f}
+.hero-copy>p{color:#d5d8f4;font-size:15px;max-width:520px}
+.hero-points{color:#e2e5ff}
+.hero-art{filter:drop-shadow(0 25px 45px #080d382e)}
+.art-card{border:1px solid #ffffff90;box-shadow:0 25px 70px #070b3b50}
+.art-icon{background:#f1edff;color:#5146c9}
+.art-pill{background:#fff3df;color:#a55d0b}
+.art-footer{color:#5146c9}
+.floating-note{box-shadow:0 16px 40px #070b3b30}
+.hero-ctas{display:flex;align-items:center;gap:12px;margin-top:26px}
+.hero-primary,.hero-secondary{display:inline-flex;align-items:center;gap:9px;padding:13px 18px;border-radius:9px;font-size:12px;font-weight:800;transition:.2s}
+.hero-primary{background:#ffbd59;color:#282653;box-shadow:0 10px 25px #080b3b35}
+.hero-primary:hover{background:#ffd18b;transform:translateY(-2px)}
+.hero-secondary{border:1px solid #ffffff60;color:#fff;background:#ffffff0d}
+.hero-secondary:hover{background:#ffffff20}
+.search-wrap{margin-top:-39px}
+.search-panel{border-radius:14px;box-shadow:0 18px 50px #1017471b;padding:12px}
+.search-button{height:52px}
+.popular button{background:#f0efff;color:#5149b9}
+.section h2,.how-section h2{color:#1e2550}
+.section h2 em,.how-section h2 em{color:#5b50df}
+.eyebrow.dark{color:#7777a8}
+.category-card{border-radius:13px;padding:20px;box-shadow:0 5px 20px #151b4810;transition:transform .2s,border-color .2s,box-shadow .2s}
+.category-card:hover,.category-card.selected{border-color:#8078f0;box-shadow:0 12px 28px #5149c51a;transform:translateY(-3px)}
+.category-icon{border-radius:12px}
+.jobs-section{background:linear-gradient(180deg,#f7f7ff,#fff);padding:76px 0}
+.job-card{border:1px solid #e8e8f6;border-radius:13px;box-shadow:0 5px 18px #191e4b0a;transition:transform .2s,box-shadow .2s}
+.job-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px #191e4b14}
+.company-logo{border-radius:12px;background:linear-gradient(145deg,#eeeaff,#dcd9ff);color:#5148c8}
+.apply-btn{border-radius:9px;background:#f0efff;color:#4941bd}
+.apply-btn:hover{background:#5148d5;color:white}
+.filters{border-radius:12px}
+.how-section{padding-top:78px;padding-bottom:82px}
+.step>span{background:#efedff;color:#544bd0;border-radius:12px}
+.site-footer{background:#171b45;color:#e9eaff;padding:58px 0 0;margin-top:0}
+.footer-main{display:grid;grid-template-columns:1.25fr .7fr .8fr 1.3fr;gap:38px;padding-bottom:42px}
+.footer-brand{color:#fff}
+.footer-brand>span:last-child>span{color:#ffbd59}
+.footer-brand small{color:#aeb1dc}
+.footer-brand .brand-mark{background:linear-gradient(135deg,#756bff,#4440a6)}
+.footer-about p{max-width:270px;color:#b7bbdc;font-size:12px;line-height:1.9;margin-top:18px}
+.footer-column{display:flex;flex-direction:column;gap:13px;font-size:12px;color:#b7bbdc}
+.footer-column b{font-size:13px;color:#fff;margin-bottom:5px}
+.footer-column a:hover{color:#ffbd59}
+.footer-highlight{padding:22px;border:1px solid #ffffff20;background:linear-gradient(135deg,#292e70,#34398a);border-radius:14px}
+.footer-highlight span{font-size:8px;letter-spacing:1.4px;color:#ffca7d;font-weight:800}
+.footer-highlight h3{font:800 19px/1.35 Manrope,sans-serif;color:#fff;margin:12px 0 17px}
+.footer-highlight a{display:inline-flex;align-items:center;gap:7px;color:#ffca7d;font-size:11px;font-weight:800}
+.footer-bottom{border-top:1px solid #ffffff1c;display:flex;justify-content:space-between;gap:15px;padding:18px 0;color:#aeb1d2;font-size:10px}
+@media(max-width:900px){.footer-main{grid-template-columns:1fr 1fr;gap:28px}.hero-art{margin-right:0;transform:scale(.9)}}
+@media(max-width:650px){
+ .header{height:68px}.nav-links{box-shadow:0 18px 28px #10174718}
+ .hero,.hero-content{min-height:unset}.hero-content{padding-top:48px;padding-bottom:76px}
+ .hero-copy{padding:0}.hero h1{font-size:42px;letter-spacing:-2px;margin-top:17px}
+ .hero-copy>p{font-size:13px;line-height:1.75}
+ .hero-art{display:none}.hero-ctas{flex-wrap:wrap}.hero-primary,.hero-secondary{padding:12px 14px}
+ .hero-points{gap:14px;flex-wrap:wrap;font-size:10px}
+ .search-wrap{margin-top:-35px}.search-panel{border-radius:12px}
+ .section{padding-top:65px;padding-bottom:60px}.category-grid{grid-template-columns:1fr 1fr}
+ .category-card{padding:13px;gap:9px}.category-card b{font-size:11px}.category-card small{font-size:9px}
+ .jobs-section{padding:58px 0}.how-section{padding-top:60px;padding-bottom:60px}
+ .footer-main{grid-template-columns:1fr 1fr;gap:24px;padding-bottom:30px}
+ .footer-about,.footer-highlight{grid-column:1/-1}
+ .footer-highlight{padding:18px}.footer-bottom{flex-direction:column;gap:7px}
+}
+@media(max-width:390px){.category-grid{grid-template-columns:1fr}.hero h1{font-size:37px}}
