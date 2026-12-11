@@ -18,7 +18,146 @@ function prettyDate(value) {
   return Number.isNaN(date.getTime()) ? 'Recently posted' : date.toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+
+const ADMIN_EMAIL = 'asifalijamali124365@gmail.com'
+
+function AdminPanel() {
+  const [session, setSession] = useState(null)
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [checking, setChecking] = useState(true)
+  const [message, setMessage] = useState('')
+  const [email, setEmail] = useState(ADMIN_EMAIL)
+  const [jobs, setJobs] = useState([])
+  const [editing, setEditing] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const blankJob = { title: '', company: '', city: '', category: 'Government', job_type: 'full_time', status: 'pending', description: '', apply_url: '', salary: '', last_date: '' }
+  const [form, setForm] = useState(blankJob)
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) { setChecking(false); setMessage('Database connection is not configured.'); return }
+    supabase.auth.getSession().then(({ data }) => setSession(data.session || null))
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession))
+    return () => listener.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    async function verifyAdmin() {
+      setChecking(true)
+      setIsAdmin(false)
+      if (!session?.user) { setChecking(false); return }
+      if ((session.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
+        setMessage('This email is not on the NaukriGhar admin allowlist.')
+        setChecking(false)
+        return
+      }
+      const { data, error } = await supabase.from('admin_users').select('user_id,role').eq('user_id', session.user.id).maybeSingle()
+      if (!active) return
+      if (error) setMessage('Admin permission could not be checked. Please try again.')
+      else if (data) { setIsAdmin(true); setMessage('') }
+      else setMessage('Email verified. Admin activation is the remaining step; your account has not been given admin access yet.')
+      setChecking(false)
+    }
+    verifyAdmin()
+    return () => { active = false }
+  }, [session])
+
+  async function sendLoginLink(event) {
+    event.preventDefault()
+    setMessage('')
+    if (email.trim().toLowerCase() !== ADMIN_EMAIL) { setMessage('Please use the registered admin email address.'); return }
+    const { error } = await supabase.auth.signInWithOtp({
+      email: ADMIN_EMAIL,
+      options: { emailRedirectTo: window.location.origin + '/admin' }
+    })
+    setMessage(error ? error.message : 'Login link sent. Open the email and tap the secure link on this device.')
+  }
+
+  async function loadAdminJobs() {
+    const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false }).limit(200)
+    if (error) setMessage('Jobs could not be loaded. Check your admin access and try again.')
+    else setJobs(data || [])
+  }
+
+  useEffect(() => { if (isAdmin) loadAdminJobs() }, [isAdmin])
+
+  function startEdit(job) {
+    setEditing(job.id)
+    setForm({ title: job.title || '', company: job.company || '', city: job.city || '', category: job.category || 'Other', job_type: job.job_type || 'full_time', status: job.status || 'pending', description: job.description || '', apply_url: job.apply_url || '', salary: job.salary || '', last_date: job.last_date || '' })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  async function saveJob(event) {
+    event.preventDefault()
+    setSaving(true)
+    setMessage('')
+    const payload = { ...form, last_date: form.last_date || null, updated_at: new Date().toISOString() }
+    const result = editing
+      ? await supabase.from('jobs').update(payload).eq('id', editing)
+      : await supabase.from('jobs').insert(payload)
+    if (result.error) setMessage('Save failed: ' + result.error.message)
+    else {
+      setMessage(editing ? 'Job updated.' : 'Job added.')
+      setForm(blankJob); setEditing(null); await loadAdminJobs()
+    }
+    setSaving(false)
+  }
+
+  async function changeStatus(job, status) {
+    const { error } = await supabase.from('jobs').update({ status, updated_at: new Date().toISOString() }).eq('id', job.id)
+    setMessage(error ? 'Could not update job status.' : 'Job status updated.')
+    if (!error) loadAdminJobs()
+  }
+
+  async function deleteJob(job) {
+    if (!window.confirm('Delete this job permanently?')) return
+    const { error } = await supabase.from('jobs').delete().eq('id', job.id)
+    setMessage(error ? 'Could not delete this job.' : 'Job deleted.')
+    if (!error) loadAdminJobs()
+  }
+
+  async function signOut() { await supabase.auth.signOut(); setSession(null); setIsAdmin(false) }
+
+  return (
+    <div className="admin-shell">
+      <header className="admin-top"><a className="brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>ADMIN CONSOLE</small></span></a><a className="admin-back" href="/">← View website</a></header>
+      <main className="admin-container">
+        <div className="admin-heading"><div><span className="admin-kicker">NAUKRIGHAR CONTROL ROOM</span><h1>Admin dashboard</h1><p>Manage job listings and publication status.</p></div>{isAdmin && <button className="admin-secondary" onClick={signOut}>Sign out</button>}</div>
+        {message && <div className="admin-message">{message}</div>}
+        {checking ? <div className="admin-panel">Checking secure admin access…</div> : !session ? (
+          <section className="admin-login admin-panel"><div className="admin-lock"><ShieldCheck size={27}/></div><h2>Secure admin login</h2><p>Sign in with the approved NaukriGhar owner email. A one-time secure link will be sent to your inbox.</p><form onSubmit={sendLoginLink}><label>Admin email</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><button className="admin-primary" type="submit">Send login link <ArrowUpRight size={16}/></button></form><small>Only the approved owner account can access admin tools.</small></section>
+        ) : !isAdmin ? (
+          <section className="admin-panel admin-pending"><ShieldCheck size={30}/><h2>Admin activation pending</h2><p>Your email session is verified, but this account is not yet listed as an administrator. No admin permissions have been granted.</p><button className="admin-secondary" onClick={signOut}>Sign out</button></section>
+        ) : (
+          <>
+            <div className="admin-stats"><div><span>Total jobs</span><b>{jobs.length}</b></div><div><span>Published</span><b>{jobs.filter(j=>j.status==='published').length}</b></div><div><span>Pending review</span><b>{jobs.filter(j=>j.status==='pending').length}</b></div><div><span>Hidden</span><b>{jobs.filter(j=>j.status==='hidden').length}</b></div></div>
+            <section className="admin-panel"><div className="admin-section-title"><div><span className="admin-kicker">{editing ? 'EDIT LISTING' : 'CREATE LISTING'}</span><h2>{editing ? 'Update job' : 'Add a new job'}</h2></div>{editing && <button className="admin-secondary" onClick={()=>{setEditing(null);setForm(blankJob)}}>Cancel edit</button>}</div>
+              <form className="admin-job-form" onSubmit={saveJob}>
+                <label>Job title<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
+                <label>Company<input required value={form.company} onChange={e=>setForm({...form,company:e.target.value})}/></label>
+                <label>City<input required value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
+                <label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Government','IT & Software','Teaching','Medical','Banking','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
+                <label>Job type<select value={form.job_type} onChange={e=>setForm({...form,job_type:e.target.value})}>{[['full_time','Full time'],['part_time','Part time'],['contract','Contract'],['internship','Internship'],['temporary','Temporary'],['freelance','Freelance']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+                <label>Publication status<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="pending">Pending review</option><option value="published">Publish now</option><option value="hidden">Hidden</option></select></label>
+                <label>Salary<input value={form.salary} onChange={e=>setForm({...form,salary:e.target.value})} placeholder="e.g. Rs. 50,000 - 70,000"/></label>
+                <label>Last date<input type="date" value={form.last_date} onChange={e=>setForm({...form,last_date:e.target.value})}/></label>
+                <label className="admin-wide">Apply URL<input type="url" value={form.apply_url} onChange={e=>setForm({...form,apply_url:e.target.value})} placeholder="https://..."/></label>
+                <label className="admin-wide">Job description<textarea rows="5" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+                <div className="admin-wide"><button className="admin-primary" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Add job'}</button></div>
+              </form>
+            </section>
+            <section className="admin-panel admin-list-panel"><div className="admin-section-title"><div><span className="admin-kicker">ALL LISTINGS</span><h2>Manage jobs</h2></div><button className="admin-secondary" onClick={loadAdminJobs}>Refresh</button></div>
+              {jobs.length ? <div className="admin-job-list">{jobs.map(job=><article className="admin-job-row" key={job.id}><div className="admin-job-info"><b>{job.title}</b><span>{job.company} · {job.city}</span><small>{job.status} · {job.category || 'Other'}</small></div><div className="admin-job-actions"><button onClick={()=>startEdit(job)}>Edit</button>{job.status!=='published' && <button onClick={()=>changeStatus(job,'published')}>Publish</button>}{job.status!=='pending' && <button onClick={()=>changeStatus(job,'pending')}>Set pending</button>}{job.status!=='hidden' && <button onClick={()=>changeStatus(job,'hidden')}>Hide</button>}<button className="danger" onClick={()=>deleteJob(job)}>Delete</button></div></article>)}</div> : <p className="admin-empty">No jobs added yet. Use the form above to add the first listing.</p>}
+            </section>
+          </>
+        )}
+      </main>
+    </div>
+  )
+}
+
 export default function App() {
+  if (window.location.pathname.replace(/\\/$/, '') === '/admin') return <AdminPanel />
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -110,7 +249,7 @@ export default function App() {
           <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>Latest <em>jobs</em></h2><p>New openings to help you take the next step.</p></div><button className="refresh-btn" onClick={loadJobs}><RefreshCw size={15}/> Refresh</button></div>
           <div className="filters"><div className="filter-label"><BriefcaseBusiness size={17}/> Filter jobs</div><select value={category} onChange={e=>setCategory(e.target.value)}><option value="All">All categories</option>{categories.map(c=><option key={c.name} value={c.name}>{c.name}</option>)}</select><select value={jobType} onChange={e=>setJobType(e.target.value)}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select><span className="result-count">{filteredJobs.length} opportunities</span></div>
           {notice && <div className="notice">{notice}</div>}
-          {loading ? <div className="empty-state"><div className="loader"/><b>Finding opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{filteredJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company_name||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company_name || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><a className="apply-btn" href={job.apply_url || '#'} target={job.apply_url ? '_blank' : undefined} rel="noreferrer">View job <ArrowUpRight size={16}/></a></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>Good opportunities are on the way</h3><p>There are no published jobs to show just yet. Please check again soon.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types')}}>Clear filters</button></div>}
+          {loading ? <div className="empty-state"><div className="loader"/><b>Finding opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{filteredJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><a className="apply-btn" href={job.apply_url || '#'} target={job.apply_url ? '_blank' : undefined} rel="noreferrer">View job <ArrowUpRight size={16}/></a></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>Good opportunities are on the way</h3><p>There are no published jobs to show just yet. Please check again soon.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types')}}>Clear filters</button></div>}
         </div></section>
 
         <section className="how-section container" id="how"><div className="how-intro"><div className="eyebrow dark">SIMPLE. CLEAR. YOURS.</div><h2>Your next job,<br/><em>in three steps.</em></h2><p>Less searching, more moving forward.</p></div><div className="steps"><div className="step"><span>01</span><div><h3>Discover</h3><p>Search opportunities by role, city and category.</p></div></div><div className="step"><span>02</span><div><h3>Explore</h3><p>Review job details and find the right fit.</p></div></div><div className="step"><span>03</span><div><h3>Apply</h3><p>Follow the employer's application instructions.</p></div></div></div></section>
