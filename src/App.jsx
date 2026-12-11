@@ -244,6 +244,7 @@ export default function App() {
   const [jobType, setJobType] = useState('All types')
   const [mobileMenu, setMobileMenu] = useState(false)
   const [notice, setNotice] = useState('')
+  const [selectedJob, setSelectedJob] = useState(null)
 
   async function loadJobs() {
     setLoading(true)
@@ -271,6 +272,13 @@ export default function App() {
   useEffect(() => { loadJobs() }, [])
 
   useEffect(() => {
+    if (!selectedJob) return
+    function closeOnEscape(event) { if (event.key === 'Escape') setSelectedJob(null) }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [selectedJob])
+
+  useEffect(() => {
     if (!isSupabaseConfigured) return
     try {
       let sessionId = window.localStorage.getItem('naukrighar_visitor_id')
@@ -286,10 +294,17 @@ export default function App() {
   }, [])
 
   const filteredJobs = useMemo(() => jobs.filter(job => {
+    const now = new Date()
+    const withinLastDate = !job.last_date || new Date(job.last_date + 'T23:59:59') >= now
+    const withinExpiry = !job.expires_at || new Date(job.expires_at) >= now
+    if (!withinLastDate || !withinExpiry) return false
     const haystack = [job.title, job.company, job.city, job.category, job.description].filter(Boolean).join(' ').toLowerCase()
     const matchesSearch = !search || haystack.includes(search.toLowerCase())
     const matchesCity = city === 'All Pakistan' || (job.city || '').toLowerCase() === city.toLowerCase()
-    const matchesCategory = category === 'All' || (job.category || '').toLowerCase().includes(category.toLowerCase().replace(' & software', ''))
+    const jobCategory = (job.category || '').toLowerCase().trim()
+    const matchesCategory = category === 'All' || (category === 'IT & Software'
+      ? ['it & software', 'it', 'software'].some(term => jobCategory.includes(term))
+      : jobCategory === category.toLowerCase() || jobCategory.includes(category.toLowerCase()))
     const matchesType = jobType === 'All types' || (job.job_type || '').toLowerCase().replace('_', ' ') === jobType.toLowerCase()
     return matchesSearch && matchesCity && matchesCategory && matchesType
   }), [jobs, search, city, category, jobType])
@@ -343,8 +358,38 @@ export default function App() {
           <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>Latest <em>jobs</em></h2><p>New openings to help you take the next step.</p></div><button className="refresh-btn" onClick={loadJobs}><RefreshCw size={15}/> Refresh</button></div>
           <div className="filters"><div className="filter-label"><BriefcaseBusiness size={17}/> Filter jobs</div><select value={category} onChange={e=>setCategory(e.target.value)}><option value="All">All categories</option>{categories.map(c=><option key={c.name} value={c.name}>{c.name}</option>)}</select><select value={jobType} onChange={e=>setJobType(e.target.value)}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select><span className="result-count">{filteredJobs.length} opportunities</span></div>
           {notice && <div className="notice">{notice}</div>}
-          {loading ? <div className="empty-state"><div className="loader"/><b>Finding opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{filteredJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><a className="apply-btn" href={job.apply_url || '#'} target={job.apply_url ? '_blank' : undefined} rel="noreferrer">View job <ArrowUpRight size={16}/></a></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>Good opportunities are on the way</h3><p>There are no published jobs to show just yet. Please check again soon.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types')}}>Clear filters</button></div>}
+          {loading ? <div className="empty-state"><div className="loader"/><b>Finding opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{filteredJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => setSelectedJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>Good opportunities are on the way</h3><p>There are no published jobs to show just yet. Please check again soon.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types')}}>Clear filters</button></div>}
         </div></section>
+
+        {selectedJob && <div className="job-modal-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) setSelectedJob(null) }}>
+          <section className="job-modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
+            <button className="job-modal-close" type="button" aria-label="Close job details" onClick={() => setSelectedJob(null)}><X size={20}/></button>
+            <div className="job-modal-kicker">JOB DETAILS</div>
+            <h2 id="job-modal-title">{selectedJob.title}</h2>
+            <p className="job-modal-company">{selectedJob.company || 'Employer'}{selectedJob.department ? ' · ' + selectedJob.department : ''}</p>
+            <div className="job-modal-meta">
+              <span><MapPin size={15}/>{selectedJob.city || 'Pakistan'}</span>
+              <span><BriefcaseBusiness size={15}/>{(selectedJob.job_type || 'full_time').replace(/_/g, ' ')}</span>
+              <span><Clock3 size={15}/>{prettyDate(selectedJob.posted_at)}</span>
+            </div>
+            <div className="job-modal-facts">
+              {selectedJob.salary && <div><small>Salary</small><b>{selectedJob.salary}</b></div>}
+              {selectedJob.experience && <div><small>Experience</small><b>{selectedJob.experience}</b></div>}
+              {selectedJob.qualification && <div><small>Qualification</small><b>{selectedJob.qualification}</b></div>}
+              {selectedJob.work_mode && <div><small>Work mode</small><b>{selectedJob.work_mode}</b></div>}
+              {selectedJob.last_date && <div><small>Last date to apply</small><b>{prettyDate(selectedJob.last_date)}</b></div>}
+            </div>
+            {selectedJob.description && <div className="job-modal-section"><h3>Job description</h3><p>{selectedJob.description}</p></div>}
+            {selectedJob.apply_instructions && <div className="job-modal-section"><h3>How to apply</h3><p>{selectedJob.apply_instructions}</p></div>}
+            {selectedJob.source_name && <p className="job-modal-source">Source: {selectedJob.source_url ? <a href={selectedJob.source_url} target="_blank" rel="noreferrer">{selectedJob.source_name}</a> : selectedJob.source_name}</p>}
+            <div className="job-modal-actions">
+              {selectedJob.apply_url
+                ? <a className="hero-primary" href={selectedJob.apply_url} target="_blank" rel="noopener noreferrer">Apply for this job <ArrowUpRight size={16}/></a>
+                : <span className="job-modal-no-apply">Application link is not available. Check the instructions above.</span>}
+              <button className="outline-btn" type="button" onClick={() => setSelectedJob(null)}>Close details</button>
+            </div>
+          </section>
+        </div>}
 
         <section className="how-section container" id="how"><div className="how-intro"><div className="eyebrow dark">SIMPLE. CLEAR. YOURS.</div><h2>Your next job,<br/><em>in three steps.</em></h2><p>Less searching, more moving forward.</p></div><div className="steps"><div className="step"><span>01</span><div><h3>Discover</h3><p>Search opportunities by role, city and category.</p></div></div><div className="step"><span>02</span><div><h3>Explore</h3><p>Review job details and find the right fit.</p></div></div><div className="step"><span>03</span><div><h3>Apply</h3><p>Follow the employer's application instructions.</p></div></div></div></section>
       </main>
