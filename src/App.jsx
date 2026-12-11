@@ -52,7 +52,7 @@ function AdminPanel() {
   const [jobs, setJobs] = useState([])
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
-  const blankJob = { title: '', company: '', city: '', category: 'Government', job_type: 'full_time', work_mode: 'onsite', experience: '', qualification: '', status: 'pending', description: '', apply_instructions: '', apply_url: '', salary: '', last_date: '' }
+  const blankJob = { title: '', company: '', city: '', category: 'Government', job_type: 'full_time', work_mode: 'onsite', experience: '', qualification: '', status: 'pending', description: '', apply_instructions: '', apply_url: '', application_email: '', contact_phone: '', is_verified: false, salary: '', last_date: '' }
   const [form, setForm] = useState(blankJob)
   const [visitorStats, setVisitorStats] = useState({ total: 0, today: 0 })
 
@@ -153,7 +153,7 @@ function AdminPanel() {
 
   function startEdit(job) {
     setEditing(job.id)
-    setForm({ title: job.title || '', company: job.company || '', city: job.city || '', category: job.category || 'Other', job_type: job.job_type || 'full_time', work_mode: job.work_mode || 'onsite', experience: job.experience || '', qualification: job.qualification || '', status: job.status || 'pending', description: job.description || '', apply_instructions: job.apply_instructions || '', apply_url: job.apply_url || '', salary: job.salary || '', last_date: job.last_date || '' })
+    setForm({ title: job.title || '', company: job.company || '', city: job.city || '', category: job.category || 'Other', job_type: job.job_type || 'full_time', work_mode: job.work_mode || 'onsite', experience: job.experience || '', qualification: job.qualification || '', status: job.status || 'pending', description: job.description || '', apply_instructions: job.apply_instructions || '', apply_url: job.apply_url || '', application_email: job.application_email || '', contact_phone: job.contact_phone || '', is_verified: !!job.is_verified, salary: job.salary || '', last_date: job.last_date || '' })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -161,6 +161,12 @@ function AdminPanel() {
     event.preventDefault()
     setSaving(true)
     setMessage('')
+    const hasApplicationChannel = Boolean(form.apply_url.trim() || form.application_email.trim() || form.contact_phone.trim())
+    if (form.status === 'published' && (!hasApplicationChannel || !form.is_verified)) {
+      setMessage('Publish se pehle employer ka official apply link, email ya phone add karein aur verification checkbox confirm karein.')
+      setSaving(false)
+      return
+    }
     const payload = { ...form, last_date: form.last_date || null, updated_at: new Date().toISOString() }
     const result = editing
       ? await supabase.from('jobs').update(payload).eq('id', editing)
@@ -174,6 +180,10 @@ function AdminPanel() {
   }
 
   async function changeStatus(job, status) {
+    if (status === 'published' && (!job.is_verified || !(job.apply_url || job.application_email || job.contact_phone))) {
+      setMessage('Is job ko publish karne se pehle Edit mein official employer contact verify karein.')
+      return
+    }
     const { error } = await supabase.from('jobs').update({ status, updated_at: new Date().toISOString() }).eq('id', job.id)
     setMessage(error ? 'Could not update job status.' : 'Job status updated.')
     if (!error) loadAdminJobs()
@@ -239,14 +249,17 @@ function AdminPanel() {
                 <label>Publication status<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="pending">Pending review</option><option value="published">Publish now</option><option value="hidden">Hidden</option></select></label>
                 <label>Salary<input value={form.salary} onChange={e=>setForm({...form,salary:e.target.value})} placeholder="e.g. Rs. 50,000 - 70,000"/></label>
                 <label>Last date<input type="date" value={form.last_date} onChange={e=>setForm({...form,last_date:e.target.value})}/></label>
-                <label className="admin-wide">Apply URL<input type="url" value={form.apply_url} onChange={e=>setForm({...form,apply_url:e.target.value})} placeholder="https://..."/></label>
+                <label className="admin-wide">Employer ka official apply link<input type="url" value={form.apply_url} onChange={e=>setForm({...form,apply_url:e.target.value})} placeholder="Employer ki apni website ka link"/></label>
+                <label>Official application email<input type="email" value={form.application_email} onChange={e=>setForm({...form,application_email:e.target.value})} placeholder="careers@company.com"/></label>
+                <label>Official contact phone<input type="tel" value={form.contact_phone} onChange={e=>setForm({...form,contact_phone:e.target.value})} placeholder="+92..."/></label>
+                <label className="admin-wide"><span><input type="checkbox" checked={form.is_verified} onChange={e=>setForm({...form,is_verified:e.target.checked})}/> I checked this contact on the employer’s official website or advertisement.</span></label>
                 <label className="admin-wide">Job description<textarea rows="5" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
                 <label className="admin-wide">How to apply<textarea rows="3" value={form.apply_instructions} onChange={e=>setForm({...form,apply_instructions:e.target.value})} placeholder="Explain the application steps"/></label>
                 <div className="admin-wide"><button className="admin-primary" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Add job'}</button></div>
               </form>
             </section>
             <section className="admin-panel admin-list-panel"><div className="admin-section-title"><div><span className="admin-kicker">ALL LISTINGS</span><h2>Manage jobs</h2></div><button className="admin-secondary" onClick={loadAdminJobs}>Refresh</button></div>
-              {jobs.length ? <div className="admin-job-list">{jobs.map(job=><article className="admin-job-row" key={job.id}><div className="admin-job-info"><b>{job.title}</b><span>{job.company} · {job.city}</span><small>{job.status} · {job.category || 'Other'}</small></div><div className="admin-job-actions"><button onClick={()=>startEdit(job)}>Edit</button>{job.status!=='published' && <button onClick={()=>changeStatus(job,'published')}>Publish</button>}{job.status!=='pending' && <button onClick={()=>changeStatus(job,'pending')}>Set pending</button>}{job.status!=='hidden' && <button onClick={()=>changeStatus(job,'hidden')}>Hide</button>}<button className="danger" onClick={()=>deleteJob(job)}>Delete</button></div></article>)}</div> : <p className="admin-empty">No jobs added yet. Use the form above to add the first listing.</p>}
+              {jobs.length ? <div className="admin-job-list">{jobs.map(job=><article className="admin-job-row" key={job.id}><div className="admin-job-info"><b>{job.title}</b><span>{job.company} · {job.city}</span><small>{job.status} · {job.category || 'Other'}</small></div><div className="admin-job-actions"><button onClick={()=>startEdit(job)}>Edit</button>{job.status!=='published' && <button disabled={!job.is_verified || !(job.apply_url || job.application_email || job.contact_phone)} onClick={()=>changeStatus(job,'published')}>Publish</button>}{job.status!=='pending' && <button onClick={()=>changeStatus(job,'pending')}>Set pending</button>}{job.status!=='hidden' && <button onClick={()=>changeStatus(job,'hidden')}>Hide</button>}<button className="danger" onClick={()=>deleteJob(job)}>Delete</button></div></article>)}</div> : <p className="admin-empty">No jobs added yet. Use the form above to add the first listing.</p>}
             </section>
           </>
         )}
@@ -277,7 +290,7 @@ export default function App() {
       return
     }
     const { data, error } = await supabase.from('jobs')
-      .select('id,title,company,city,category,tags,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,source_name,source_url,department,salary,experience,qualification,apply_instructions')
+      .select('id,title,company,city,category,tags,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,application_email,contact_phone,source_name,source_url,department,salary,experience,qualification,apply_instructions')
       .eq('status', 'published')
       .order('posted_at', { ascending: false })
       .limit(50)
@@ -404,9 +417,10 @@ export default function App() {
             {selectedJob.apply_instructions && <div className="job-modal-section"><h3>How to apply</h3><p>{selectedJob.apply_instructions}</p></div>}
             {selectedJob.source_name && <p className="job-modal-source">Source: {safeExternalUrl(selectedJob.source_url) ? <a href={safeExternalUrl(selectedJob.source_url)} target="_blank" rel="noopener noreferrer">{selectedJob.source_name}</a> : selectedJob.source_name}</p>}
             <div className="job-modal-actions">
-              {safeExternalUrl(selectedJob.apply_url)
-                ? <a className="hero-primary" href={safeExternalUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply for this job <ArrowUpRight size={16}/></a>
-                : <span className="job-modal-no-apply">Application link is not available. Check the instructions above.</span>}
+              {safeExternalUrl(selectedJob.apply_url) && <a className="hero-primary" href={safeExternalUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply on employer website <ArrowUpRight size={16}/></a>}
+              {selectedJob.application_email && <a className="hero-primary" href={'mailto:' + selectedJob.application_email}>Email employer <ArrowUpRight size={16}/></a>}
+              {selectedJob.contact_phone && <a className="hero-primary" href={'tel:' + selectedJob.contact_phone}>Call employer <ArrowUpRight size={16}/></a>}
+              {!safeExternalUrl(selectedJob.apply_url) && !selectedJob.application_email && !selectedJob.contact_phone && <span className="job-modal-no-apply">Employer application contact abhi verify nahi hua.</span>}
               <button className="outline-btn" type="button" onClick={() => setSelectedJob(null)}>Close details</button>
             </div>
           </section>
