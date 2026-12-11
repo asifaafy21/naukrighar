@@ -282,3 +282,96 @@ body{background:#fff;color:var(--ng-ink)}
 @media(max-width:1050px){.jobs-editorial-layout{grid-template-columns:150px minmax(0,1fr) 150px;gap:11px}.cutting-paper{padding:13px 10px}.cutting-paper h3{font-size:16px}}
 @media(max-width:760px){.jobs-editorial-layout{grid-template-columns:1fr;gap:14px}.job-list{order:2}.newspaper-cutting{position:static}.newspaper-cutting:first-child{order:1}.newspaper-cutting:last-child{order:3}.jobs-editorial-layout .newspaper-cutting{max-width:none}.cutting-paper{padding:12px 14px}.cutting-paper h3{font-size:17px}.cutting-copy{-webkit-line-clamp:3}.cutting-bottom{flex-direction:row;justify-content:space-between}.hero,.hero-content{min-height:unset}}
 @media(max-width:620px){.hero{background:linear-gradient(120deg,#102a43,#087f70 150%)}.post-btn{background:#087f70}.search-button{background:#087f70;color:#fff}.search-button:hover{background:#06695d;color:#fff}.footer-main{gap:20px}}
+
+
+/* NaukriGhar visual refresh — editorial newspaper + refined job board */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:wght@500;600;700;800&display=swap');
+:root{
+  --ng-ink:#17263b;
+  --ng-navy:#14263d;
+  --ng-teal:#147d72;
+  --ng-teal-soft:#e7f2ef;
+  --ng-gold:#d6a64b;
+  --ng-paper:#fbf7ec;
+  --ng-muted:#687789;
+  font-family:'Plus Jakarta Sans',sans-serif;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;color:#17263b;background:#fff}
+h1,h2,h3,.brand{font-family:'Plus Jakarta Sans',sans-serif}
+.topline{background:#14263d}
+.header{height:82px;box-shadow:0 4px 18px #14263d0a}
+.brand{font-weight:800;letter-spacing:-1px}
+.brand-mark{border-radius:11px;background:#147d72}
+.nav-links{font-size:13px;font-weight:700;color:#536579}
+.hero{background:linear-gradient(112deg,#14263d 0%,#1b4052 58%,#147d72 125%);min-height:465px}
+.hero-content{min-height:465px}
+.hero h1{font-size:clamp(42px,5vw,62px);line-height:1.08;letter-spacing:-2.8px}
+.hero-copy>p{font-size:15px;line-height:1.85}
+.search-panel{border-radius:14px;padding:12px;box-shadow:0 18px 42px #14263d16}
+.search-button,.post-btn{background:#147d72;border-radius:9px}
+.section h2,.how-section h2{letter-spacing:-1.8px}
+.jobs-section{background:#f2f5f7;padding:76px 0 88px}
+.jobs-heading{margin-bottom:28px}
+.filters{border-radius:12px;padding:14px;box-shadow:0 5px 20px #14263d08}
+.jobs-editorial-layout{grid-template-columns:minmax(185px,220px) minmax(0,1fr) minmax(185px,220px);gap:20px;align-items:start}
+.job-list{gap:12px}
+.job-card{padding:20px 18px;border:1px solid #e2e8ee;border-radius:12px;background:#fff;box-shadow:0 5px 18px #14263d08;gap:15px}
+.job-card:hover{transform:translateY(-2px);border-color:#9fc9c1;box-shadow:0 13px 28px #14263d12}
+.company-logo{width:48px;height:48px;border-radius:12px;background:#e7f2ef;color:#147d72}
+.job-title-row h3{font-size:14px;line-height:1.45;font-weight:800;color:#172b43}
+.company-name{font-size:11px;color:#65778a}
+.job-meta span{font-size:9px;color:#718092}
+.apply-btn{border:0;background:#e7f2ef;color:#126c63;border-radius:8px;padding:10px 12px;font-weight:800}
+.apply-btn:hover{background:#147d72;color:white}
+.newspaper-cutting{position:sticky;top:100px}
+.cutting-paper{
+  background-color:#fbf7ec;
+  background-image:repeating-linear-gradient(0deg,#fbf7ec 0px,#fbf7ec 23px,#f4efdf 24px);
+  border:1px solid #d8cfbb;
+  border-top:5px solid #17263b;
+  border-radius:2px;
+  padding:16px 14px 14px;
+  box-shadow:0 12px 26px #17263b16;
+  transform:rotate(-.45deg);
+}
+.newspaper-cutting:last-child .cutting-paper{transform:rotate(.45deg)}
+.cutting-masthead{font:800 17px/1.05 'Source Serif 4',Georgia,serif;letter-spacing:.7px;color:#17263b;border-bottom:3px double #303943;padding:5px 0 9px}
+.cutting-masthead span{font:700 7px 'Plus Jakarta Sans',sans-serif;letter-spacing:2px;color:#6c6a60}
+.cutting-edition{font:700 8px 'Plus Jakarta Sans',sans-serif;letter-spacing:.5px;color:#777467;padding:8px 0 6px}
+.cutting-kicker{background:#17263b;color:#fff;padding:5px 7px;font:800 8px 'Plus Jakarta Sans',sans-serif;letter-spacing:1px}
+.cutting-paper h3{font:800 21px/1.13 'Source Serif 4',Georgia,serif;letter-spacing:-.4px;color:#202b36;margin:12px 0 7px}
+.cutting-employer{font:800 10px 'Plus Jakarta Sans',sans-serif;color:#147d72}
+.cutting-copy{font:11px/1.65 'Source Serif 4',Georgia,serif;color:#55564f;-webkit-line-clamp:7}
+.cutting-bottom{border-top:1px solid #c9c1af;padding-top:9px;font:800 8px 'Plus Jakarta Sans',sans-serif;color:#5e625f}
+.cutting-disclaimer{font:600 7px/1.5 'Plus Jakarta Sans',sans-serif;color:#887e6b}
+.cutting-open{border:1px solid #a9b9ad;background:#fffdf7;color:#147d72;border-radius:6px;padding:9px 6px;font:800 9px 'Plus Jakarta Sans',sans-serif}
+.cutting-open:hover{background:#e7f2ef}
+.site-footer{background:#14263d}
+.admin-shell{font-family:'Plus Jakarta Sans',sans-serif}
+@media(max-width:1050px){
+ .jobs-editorial-layout{grid-template-columns:165px minmax(0,1fr) 165px;gap:12px}
+ .cutting-paper{padding:13px 10px}
+ .cutting-paper h3{font-size:18px}
+ .job-card{padding:16px 13px}
+}
+@media(max-width:760px){
+ .jobs-editorial-layout{grid-template-columns:1fr;gap:13px}
+ .newspaper-cutting{position:static}
+ .newspaper-cutting:first-child{order:1}
+ .job-list{order:2}
+ .newspaper-cutting:last-child{order:3}
+ .cutting-paper,.newspaper-cutting:last-child .cutting-paper{transform:none}
+ .cutting-paper{padding:14px 15px}
+ .cutting-paper h3{font-size:20px}
+ .cutting-copy{-webkit-line-clamp:3}
+ .cutting-bottom{flex-direction:row;justify-content:space-between}
+ .jobs-section{padding:55px 0 62px}
+}
+@media(max-width:620px){
+ .hero,.hero-content{min-height:0}
+ .hero-copy{padding:50px 0 30px}
+ .hero h1{font-size:42px;letter-spacing:-2px}
+ .job-card{padding:14px 12px;border-radius:11px}
+ .job-title-row h3{font-size:12px}
+ .apply-btn{padding:9px 10px;font-size:9px}
+}
