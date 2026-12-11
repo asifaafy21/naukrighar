@@ -278,6 +278,28 @@ function AdminPanel() {
   )
 }
 
+function NewspaperCutting({ job, side, fallbackTitle, onOpen }) {
+  return (
+    <aside className="newspaper-cutting" aria-label={side + ' job notice summary'}>
+      <div className="cutting-paper">
+        <div className="cutting-masthead">NAUKRIGHAR <span>JOB DESK</span></div>
+        <div className="cutting-edition">{job?.source_name || 'TODAY’S OPPORTUNITIES'} <span>• JOB NOTICE</span></div>
+        <div className="cutting-rule" />
+        <span className="cutting-kicker">{side} OPENING</span>
+        <h3>{job?.title || fallbackTitle}</h3>
+        <p className="cutting-employer">{job?.company || 'Explore verified opportunities'}</p>
+        <div className="cutting-copy">{job ? (job.description || job.apply_instructions || 'Open the listing to review eligibility and application details.') : 'Fresh vacancies from government and private employers across Pakistan.'}</div>
+        <div className="cutting-bottom">
+          <span>{job?.city || 'PAKISTAN'}</span>
+          <span>{job?.last_date ? 'LAST DATE ' + prettyDate(job.last_date) : 'LATEST LISTINGS'}</span>
+        </div>
+        <div className="cutting-disclaimer">NAUKRIGHAR JOB SUMMARY · CHECK ORIGINAL NOTICE BEFORE APPLYING</div>
+        {job && <button type="button" className="cutting-open" onClick={() => onOpen(job)}>READ JOB DETAILS <ArrowUpRight size={13}/></button>}
+      </div>
+    </aside>
+  )
+}
+
 export default function App() {
   if (window.location.pathname.replace(/\/$/, '') === '/admin') return <AdminPanel />
   const [jobs, setJobs] = useState([])
@@ -402,7 +424,7 @@ export default function App() {
           <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>Latest <em>jobs</em></h2><p>New openings to help you take the next step.</p></div><button className="refresh-btn" onClick={loadJobs}><RefreshCw size={15}/> Refresh</button></div>
           <div className="filters"><div className="filter-label"><BriefcaseBusiness size={17}/> Filter jobs</div><select value={category} onChange={e=>setCategory(e.target.value)}><option value="All">All categories</option>{categories.map(c=><option key={c.name} value={c.name}>{c.name}</option>)}</select><select value={jobType} onChange={e=>setJobType(e.target.value)}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select><span className="result-count">{filteredJobs.length} opportunities</span></div>
           {notice && <div className="notice">{notice}</div>}
-          {loading ? <div className="empty-state"><div className="loader"/><b>Finding opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{filteredJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => setSelectedJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>Good opportunities are on the way</h3><p>There are no published jobs to show just yet. Please check again soon.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types')}}>Clear filters</button></div>}
+          {loading ? <div className="empty-state"><div className="loader"/><b>Finding opportunities...</b></div> : filteredJobs.length ? <div className="jobs-editorial-layout"><NewspaperCutting job={filteredJobs.find(job => /government|public|authority|department|suthra|nacta|spsc/i.test([job.category,job.company,job.title].join(' '))) || filteredJobs[0]} side="GOVT & SEMI-GOVT" fallbackTitle="Government vacancies" onOpen={setSelectedJob}/><div className="job-list">{filteredJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => setSelectedJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div><NewspaperCutting job={filteredJobs.find(job => !/government|public|authority|department|suthra|nacta|spsc/i.test([job.category,job.company,job.title].join(' ')) && !job.is_newspaper) || filteredJobs[0]} side="PRIVATE SECTOR" fallbackTitle="Private company openings" onOpen={setSelectedJob}/></div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>Good opportunities are on the way</h3><p>There are no published jobs to show just yet. Please check again soon.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types')}}>Clear filters</button></div>}
         </div></section>
 
         {selectedJob && <div className="job-modal-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) setSelectedJob(null) }}>
