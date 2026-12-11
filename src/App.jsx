@@ -315,9 +315,10 @@ export default function App() {
           <div className="hero-pattern" />
           <div className="container hero-content">
             <div className="hero-copy"><div className="eyebrow"><span /> YOUR NEXT CHAPTER STARTS TODAY</div>
-              <h1>Find a job that<br/><em>moves you forward.</em></h1>
-              <p>Discover meaningful opportunities from trusted employers across Pakistan. Your next step starts right here.</p>
-              <div className="hero-points"><span><ShieldCheck size={16}/> Verified opportunities</span><span><MapPin size={16}/> Jobs across Pakistan</span></div>
+              <h1>Pakistan's next big<br/><em>career move starts here.</em></h1>
+              <p>Explore government, private and newspaper vacancies from across Pakistan. Find the right role and take your next step with confidence.</p>
+              <div className="hero-ctas"><a className="hero-primary" href="#jobs">Explore latest jobs <ArrowUpRight size={17}/></a><a className="hero-secondary" href="#categories">Browse categories</a></div>
+              <div className="hero-points"><span><ShieldCheck size={16}/> Curated opportunities</span><span><MapPin size={16}/> All Pakistan</span></div>
             </div>
             <div className="hero-art" aria-hidden="true"><div className="art-circle circle-one"/><div className="art-circle circle-two"/><div className="art-card"><div className="art-card-top"><span className="art-icon"><BriefcaseBusiness/></span><span className="art-pill">New opportunity</span></div><div className="art-line wide"/><div className="art-line mid"/><div className="art-meta"><span/><span/><span/></div><div className="art-footer"><b>YOUR FUTURE</b><ArrowUpRight/></div></div><div className="floating-note"><span className="note-check">✓</span><span><b>Make your move</b><small>Great things start here</small></span></div></div>
           </div>
@@ -347,7 +348,12 @@ export default function App() {
 
         <section className="how-section container" id="how"><div className="how-intro"><div className="eyebrow dark">SIMPLE. CLEAR. YOURS.</div><h2>Your next job,<br/><em>in three steps.</em></h2><p>Less searching, more moving forward.</p></div><div className="steps"><div className="step"><span>01</span><div><h3>Discover</h3><p>Search opportunities by role, city and category.</p></div></div><div className="step"><span>02</span><div><h3>Explore</h3><p>Review job details and find the right fit.</p></div></div><div className="step"><span>03</span><div><h3>Apply</h3><p>Follow the employer's application instructions.</p></div></div></div></section>
       </main>
-      <footer><div className="container footer-inner"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>Helping Pakistan move forward, one opportunity at a time.</p><span>© {new Date().getFullYear()} NaukriGhar</span></div></footer>
+      <footer className="site-footer" id="contact"><div className="container footer-main">
+        <div className="footer-about"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.</p></div>
+        <div className="footer-column"><b>Explore</b><a href="#jobs">Latest jobs</a><a href="#categories">Job categories</a><a href="#how">How it works</a></div>
+        <div className="footer-column"><b>For everyone</b><a href="#jobs">Find a job</a><a href="/admin">Admin portal</a><a href="#contact">Contact</a></div>
+        <div className="footer-highlight"><span>YOUR CAREER, YOUR NEXT CHAPTER</span><h3>Ready for a better opportunity?</h3><a href="#jobs">Start exploring <ArrowUpRight size={16}/></a></div>
+      </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span><span>Made for job seekers across Pakistan.</span></div></footer>
     </div>
   )
 }
