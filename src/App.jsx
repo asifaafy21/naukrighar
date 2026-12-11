@@ -27,6 +27,11 @@ function AdminPanel() {
   const [checking, setChecking] = useState(true)
   const [message, setMessage] = useState('')
   const [email, setEmail] = useState(ADMIN_EMAIL)
+  const [password, setPassword] = useState('')
+  const [authMode, setAuthMode] = useState('login')
+  const [authBusy, setAuthBusy] = useState(false)
+  const [newEmail, setNewEmail] = useState('')
+  const [accountBusy, setAccountBusy] = useState(false)
   const [jobs, setJobs] = useState([])
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -37,7 +42,10 @@ function AdminPanel() {
   useEffect(() => {
     if (!isSupabaseConfigured) { setChecking(false); setMessage('Database connection is not configured.'); return }
     supabase.auth.getSession().then(({ data }) => setSession(data.session || null))
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession))
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession)
+      if (event === 'PASSWORD_RECOVERY') setAuthMode('reset')
+    })
     return () => listener.subscription.unsubscribe()
   }, [])
 
@@ -47,11 +55,6 @@ function AdminPanel() {
       setChecking(true)
       setIsAdmin(false)
       if (!session?.user) { setChecking(false); return }
-      if ((session.user.email || '').toLowerCase() !== ADMIN_EMAIL) {
-        setMessage('This email is not on the NaukriGhar admin allowlist.')
-        setChecking(false)
-        return
-      }
       const { data, error } = await supabase.from('admin_users').select('user_id,role').eq('user_id', session.user.id).maybeSingle()
       if (!active) return
       if (error) setMessage('Admin permission could not be checked. Please try again.')
@@ -63,15 +66,56 @@ function AdminPanel() {
     return () => { active = false }
   }, [session])
 
-  async function sendLoginLink(event) {
+  async function handleAuth(event) {
     event.preventDefault()
     setMessage('')
-    if (email.trim().toLowerCase() !== ADMIN_EMAIL) { setMessage('Please use the registered admin email address.'); return }
-    const { error } = await supabase.auth.signInWithOtp({
-      email: ADMIN_EMAIL,
-      options: { emailRedirectTo: window.location.origin + '/admin' }
-    })
-    setMessage(error ? error.message : 'Login link sent. Open the email and tap the secure link on this device.')
+    setAuthBusy(true)
+    const cleanEmail = email.trim().toLowerCase()
+    let error = null
+    if (authMode === 'signup') {
+      if (cleanEmail !== ADMIN_EMAIL) {
+        setMessage('First admin account ke liye approved owner email hi use karein.')
+        setAuthBusy(false)
+        return
+      }
+      const result = await supabase.auth.signUp({
+        email: cleanEmail,
+        password,
+        options: { emailRedirectTo: window.location.origin + '/admin' }
+      })
+      error = result.error
+      if (!error) setMessage('Account request created. Inbox mein verification email khol kar account confirm karein, phir login karein.')
+    } else if (authMode === 'forgot') {
+      const result = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: window.location.origin + '/admin'
+      })
+      error = result.error
+      if (!error) setMessage('Password reset link email kar diya gaya hai. Link isi website par open karein.')
+    } else if (authMode === 'reset') {
+      const result = await supabase.auth.updateUser({ password })
+      error = result.error
+      if (!error) {
+        setPassword('')
+        setAuthMode('login')
+        setMessage('Password update ho gaya. Ab naye password se login karein.')
+        await supabase.auth.signOut()
+      }
+    } else {
+      const result = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
+      error = result.error
+      if (!error) setMessage('')
+    }
+    if (error) setMessage(error.message)
+    setAuthBusy(false)
+  }
+
+  async function changeAccountEmail(event) {
+    event.preventDefault()
+    setAccountBusy(true)
+    setMessage('')
+    const { error } = await supabase.auth.updateUser({ email: newEmail.trim().toLowerCase() })
+    setMessage(error ? error.message : 'Email change request bhej di gayi hai. Naye email par aane wali confirmation complete karein.')
+    setAccountBusy(false)
   }
 
   async function loadAdminJobs() {
@@ -134,13 +178,37 @@ function AdminPanel() {
         <div className="admin-heading"><div><span className="admin-kicker">NAUKRIGHAR CONTROL ROOM</span><h1>Admin dashboard</h1><p>Manage job listings and publication status.</p></div>{isAdmin && <button className="admin-secondary" onClick={signOut}>Sign out</button>}</div>
         {message && <div className="admin-message">{message}</div>}
         {checking ? <div className="admin-panel">Checking secure admin access…</div> : !session ? (
-          <section className="admin-login admin-panel"><div className="admin-lock"><ShieldCheck size={27}/></div><h2>Secure admin login</h2><p>Sign in with the approved NaukriGhar owner email. A one-time secure link will be sent to your inbox.</p><form onSubmit={sendLoginLink}><label>Admin email</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><button className="admin-primary" type="submit">Send login link <ArrowUpRight size={16}/></button></form><small>Only the approved owner account can access admin tools.</small></section>
+          <section className="admin-login admin-panel">
+            <div className="admin-lock"><ShieldCheck size={27}/></div>
+            <span className="admin-kicker">NAUKRIGHAR OWNER ACCESS</span>
+            <h2>{authMode === 'signup' ? 'Create admin account' : authMode === 'forgot' ? 'Forgot password?' : authMode === 'reset' ? 'Set a new password' : 'Welcome back'}</h2>
+            <p>{authMode === 'signup' ? 'Owner account banane ke liye approved email aur strong password use karein.' : authMode === 'forgot' ? 'Apna account email dein. Password reset link inbox mein bhej diya jayega.' : authMode === 'reset' ? 'Apne admin account ke liye naya strong password set karein.' : 'Apne admin email aur password se secure login karein.'}</p>
+            <form onSubmit={handleAuth}>
+              {authMode !== 'reset' && <><label>Email address</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></>}
+              {(authMode === 'login' || authMode === 'signup' || authMode === 'reset') && <><label>Password {authMode !== 'login' && <span>(minimum 8 characters)</span>}</label><input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}/></>}
+              <button className="admin-primary" type="submit" disabled={authBusy}>{authBusy ? 'Please wait…' : authMode === 'signup' ? 'Create account' : authMode === 'forgot' ? 'Send reset link' : authMode === 'reset' ? 'Update password' : 'Login to dashboard'} <ArrowUpRight size={16}/></button>
+            </form>
+            <div className="admin-auth-links">
+              {authMode === 'login' && <><button type="button" onClick={()=>setAuthMode('signup')}>Create account</button><button type="button" onClick={()=>setAuthMode('forgot')}>Forgot password?</button></>}
+              {authMode !== 'login' && <button type="button" onClick={()=>{setAuthMode('login');setPassword('')}}>Back to login</button>}
+            </div>
+            <small>Admin access sirf database mein approved admin account ko milega. Email verification security ke liye enabled rahegi.</small>
+          </section>
         ) : !isAdmin ? (
           <section className="admin-panel admin-pending"><ShieldCheck size={30}/><h2>Admin activation pending</h2><p>Your email session is verified, but this account is not yet listed as an administrator. No admin permissions have been granted.</p><button className="admin-secondary" onClick={signOut}>Sign out</button></section>
         ) : (
           <>
             <div className="admin-stats"><div><span>Total jobs</span><b>{jobs.length}</b></div><div><span>Published</span><b>{jobs.filter(j=>j.status==='published').length}</b></div><div><span>Pending review</span><b>{jobs.filter(j=>j.status==='pending').length}</b></div><div><span>Hidden</span><b>{jobs.filter(j=>j.status==='hidden').length}</b></div></div>
             <div className="admin-stats visitor-stats"><div><span>Total tracked visits</span><b>{visitorStats.total}</b></div><div><span>Today's visitors</span><b>{visitorStats.today}</b></div></div>
+            <section className="admin-panel admin-account-panel">
+              <div className="admin-section-title"><div><span className="admin-kicker">ACCOUNT SETTINGS</span><h2>Admin account</h2></div></div>
+              <p className="admin-current-email">Current email: <b>{session?.user?.email}</b></p>
+              <form className="admin-email-form" onSubmit={changeAccountEmail}>
+                <label>Change email address<input type="email" value={newEmail} onChange={e=>setNewEmail(e.target.value)} placeholder="Enter your new email" required/></label>
+                <button className="admin-secondary" type="submit" disabled={accountBusy}>{accountBusy ? 'Sending…' : 'Request email change'}</button>
+              </form>
+              <p className="admin-help-text">Email tabdeel karne ke liye naye inbox mein confirmation link complete karna hoga.</p>
+            </section>
             <section className="admin-panel"><div className="admin-section-title"><div><span className="admin-kicker">{editing ? 'EDIT LISTING' : 'CREATE LISTING'}</span><h2>{editing ? 'Update job' : 'Add a new job'}</h2></div>{editing && <button className="admin-secondary" onClick={()=>{setEditing(null);setForm(blankJob)}}>Cancel edit</button>}</div>
               <form className="admin-job-form" onSubmit={saveJob}>
                 <label>Job title<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
@@ -211,10 +279,9 @@ export default function App() {
         if (!sessionId) return
         window.localStorage.setItem('naukrighar_visitor_id', sessionId)
       }
-      supabase.from('page_visits').upsert(
-        { session_id: sessionId, page_path: window.location.pathname || '/' },
-        { onConflict: 'session_id,visited_on,page_path', ignoreDuplicates: true }
-      ).then(({ error }) => { if (error) console.warn('Visitor tracking unavailable:', error.message) })
+      supabase.from('page_visits')
+        .insert({ session_id: sessionId, page_path: window.location.pathname || '/' })
+        .then(({ error }) => { if (error && error.code !== '23505') console.warn('Visitor tracking unavailable:', error.message) })
     } catch (error) { console.warn('Visitor tracking unavailable:', error) }
   }, [])
 
