@@ -32,6 +32,7 @@ function AdminPanel() {
   const [saving, setSaving] = useState(false)
   const blankJob = { title: '', company: '', city: '', category: 'Government', job_type: 'full_time', status: 'pending', description: '', apply_url: '', salary: '', last_date: '' }
   const [form, setForm] = useState(blankJob)
+  const [visitorStats, setVisitorStats] = useState({ total: 0, today: 0 })
 
   useEffect(() => {
     if (!isSupabaseConfigured) { setChecking(false); setMessage('Database connection is not configured.'); return }
@@ -79,7 +80,15 @@ function AdminPanel() {
     else setJobs(data || [])
   }
 
-  useEffect(() => { if (isAdmin) loadAdminJobs() }, [isAdmin])
+  useEffect(() => { if (isAdmin) { loadAdminJobs(); loadVisitorStats() } }, [isAdmin])
+
+  async function loadVisitorStats() {
+    const [{ count, error }, { data, error: todayError }] = await Promise.all([
+      supabase.from('page_visits').select('*', { count: 'exact', head: true }),
+      supabase.from('page_visits').select('session_id').eq('visited_on', new Date().toISOString().slice(0, 10))
+    ])
+    if (!error && !todayError) setVisitorStats({ total: count || 0, today: new Set((data || []).map(row => row.session_id)).size })
+  }
 
   function startEdit(job) {
     setEditing(job.id)
@@ -131,6 +140,7 @@ function AdminPanel() {
         ) : (
           <>
             <div className="admin-stats"><div><span>Total jobs</span><b>{jobs.length}</b></div><div><span>Published</span><b>{jobs.filter(j=>j.status==='published').length}</b></div><div><span>Pending review</span><b>{jobs.filter(j=>j.status==='pending').length}</b></div><div><span>Hidden</span><b>{jobs.filter(j=>j.status==='hidden').length}</b></div></div>
+            <div className="admin-stats visitor-stats"><div><span>Total tracked visits</span><b>{visitorStats.total}</b></div><div><span>Today's visitors</span><b>{visitorStats.today}</b></div></div>
             <section className="admin-panel"><div className="admin-section-title"><div><span className="admin-kicker">{editing ? 'EDIT LISTING' : 'CREATE LISTING'}</span><h2>{editing ? 'Update job' : 'Add a new job'}</h2></div>{editing && <button className="admin-secondary" onClick={()=>{setEditing(null);setForm(blankJob)}}>Cancel edit</button>}</div>
               <form className="admin-job-form" onSubmit={saveJob}>
                 <label>Job title<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
@@ -191,6 +201,22 @@ export default function App() {
   }
 
   useEffect(() => { loadJobs() }, [])
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return
+    try {
+      let sessionId = window.localStorage.getItem('naukrighar_visitor_id')
+      if (!sessionId) {
+        sessionId = window.crypto?.randomUUID?.()
+        if (!sessionId) return
+        window.localStorage.setItem('naukrighar_visitor_id', sessionId)
+      }
+      supabase.from('page_visits').upsert(
+        { session_id: sessionId, page_path: window.location.pathname || '/' },
+        { onConflict: 'session_id,visited_on,page_path', ignoreDuplicates: true }
+      ).then(({ error }) => { if (error) console.warn('Visitor tracking unavailable:', error.message) })
+    } catch (error) { console.warn('Visitor tracking unavailable:', error) }
+  }, [])
 
   const filteredJobs = useMemo(() => jobs.filter(job => {
     const haystack = [job.title, job.company, job.city, job.category, job.description].filter(Boolean).join(' ').toLowerCase()
