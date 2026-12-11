@@ -8,9 +8,14 @@ const categories = [
   { name: 'Teaching', icon: GraduationCap },
   { name: 'Medical', icon: HeartPulse },
   { name: 'Banking', icon: Building2 },
+  { name: 'Army', icon: ShieldCheck },
+  { name: 'Engineering', icon: Code2 },
+  { name: 'Finance', icon: Building2 },
+  { name: 'Police', icon: ShieldCheck },
+  { name: 'Sales', icon: Users },
   { name: 'Other', icon: Users },
 ]
-const cities = ['All Pakistan', 'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Peshawar', 'Quetta', 'Multan', 'Faisalabad']
+const cities = ['All Pakistan', 'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Peshawar', 'Quetta', 'Multan', 'Faisalabad', 'Gujranwala', 'Hyderabad', 'Sialkot', 'Remote']
 
 function safeExternalUrl(value) {
   try {
@@ -221,7 +226,7 @@ function AdminPanel() {
                 <label>Job title<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
                 <label>Company<input required value={form.company} onChange={e=>setForm({...form,company:e.target.value})}/></label>
                 <label>City<input required value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
-                <label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Government','IT & Software','Teaching','Medical','Banking','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
+                <label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Government','IT & Software','IT','Teaching','Medical','Banking','Army','Engineering','Finance','Police','Sales','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
                 <label>Job type<select value={form.job_type} onChange={e=>setForm({...form,job_type:e.target.value})}>{[['full_time','Full time'],['part_time','Part time'],['contract','Contract'],['internship','Internship'],['temporary','Temporary'],['freelance','Freelance']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
                 <label>Work mode<select value={form.work_mode} onChange={e=>setForm({...form,work_mode:e.target.value})}>{[['onsite','On-site'],['remote','Remote'],['hybrid','Hybrid']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
                 <label>Experience<input value={form.experience} onChange={e=>setForm({...form,experience:e.target.value})} placeholder="e.g. 2 years"/></label>
