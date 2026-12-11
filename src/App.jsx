@@ -13,6 +13,10 @@ const categories = [
   { name: 'Finance', icon: Building2 },
   { name: 'Police', icon: ShieldCheck },
   { name: 'Sales', icon: Users },
+  { name: 'Sindh', icon: MapPin },
+  { name: 'KPK', icon: MapPin },
+  { name: 'Balochistan', icon: MapPin },
+  { name: 'Azad Kashmir', icon: MapPin },
   { name: 'Other', icon: Users },
 ]
 const cities = ['All Pakistan', 'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Peshawar', 'Quetta', 'Multan', 'Faisalabad', 'Gujranwala', 'Hyderabad', 'Sialkot', 'Remote']
@@ -272,7 +276,7 @@ export default function App() {
       return
     }
     const { data, error } = await supabase.from('jobs')
-      .select('id,title,company,city,category,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,source_name,source_url,department,salary,experience,qualification,apply_instructions')
+      .select('id,title,company,city,category,tags,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,source_name,source_url,department,salary,experience,qualification,apply_instructions')
       .eq('status', 'published')
       .order('posted_at', { ascending: false })
       .limit(50)
@@ -320,7 +324,7 @@ export default function App() {
     const jobCategory = (job.category || '').toLowerCase().trim()
     const matchesCategory = category === 'All' || (category === 'IT & Software'
       ? ['it & software', 'it', 'software'].some(term => jobCategory.includes(term))
-      : jobCategory === category.toLowerCase() || jobCategory.includes(category.toLowerCase()))
+      : ['sindh','kpk','balochistan','azad kashmir'].includes(category.toLowerCase())\n        ? (job.tags || []).some(tag => String(tag).toLowerCase() === category.toLowerCase())\n        : jobCategory === category.toLowerCase() || jobCategory.includes(category.toLowerCase()))
     const matchesType = jobType === 'All types' || (job.job_type || '').toLowerCase().replace('_', ' ') === jobType.toLowerCase()
     return matchesSearch && matchesCity && matchesCategory && matchesType
   }), [jobs, search, city, category, jobType])
