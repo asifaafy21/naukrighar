@@ -18,8 +18,8 @@ SOURCE_NAME = "SkillzDunya Pakistan Jobs API"
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 HEADERS = {
+    # Supabase sb_secret_* keys are API keys, not JWTs: send apikey only.
     "apikey": SERVICE_KEY,
-    "Authorization": f"Bearer {SERVICE_KEY}",
     "Content-Type": "application/json",
     "Prefer": "resolution=merge-duplicates,return=minimal",
 }
