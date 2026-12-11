@@ -33,7 +33,7 @@ function safeEmployerApplyUrl(value) {
   const safe = safeExternalUrl(value)
   if (!safe) return ''
   try {
-    const host = new URL(safe).hostname.toLowerCase().replace(/^www\\./, '')
+    const host = new URL(safe).hostname.toLowerCase().replace(/^www\./, '')
     const blocked = ['skillzdunya.com', 'facebook.com', 'google.com', 'rozee.pk', 'mustakbil.com', 'paperpk.com', 'jobz.pk', 'ilmkidunya.com']
     return blocked.some(domain => host === domain || host.endsWith('.' + domain)) ? '' : safe
   } catch { return '' }
