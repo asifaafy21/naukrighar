@@ -118,73 +118,111 @@ def region_for(job, city):
     return None
 
 
+def valid_email(value):
+    value = plain(value).lower()
+    return value if re.fullmatch(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", value, re.I) else ""
+
+def valid_phone(value):
+    value = plain(value)
+    digits = re.sub(r"\\D", "", value)
+    return value[:60] if 7 <= len(digits) <= 15 else ""
+
+def safe_employer_apply_url(value):
+    value = plain(value)
+    if not value.startswith(("https://", "http://")):
+        return ""
+    try:
+        parsed = urlparse(value)
+        host = (parsed.hostname or "").lower().removeprefix("www.")
+        blocked = (
+            "skillzdunya.com", "facebook.com", "google.com", "rozee.pk",
+            "mustakbil.com", "paperpk.com", "jobz.pk", "ilmkidunya.com",
+        )
+        if not parsed.hostname or any(host == domain or host.endswith("." + domain) for domain in blocked):
+            return ""
+        return value
+    except ValueError:
+        return ""
+
 def normalize(job, source_id):
     title = plain(first(job, "title", "job_title", "position", "name"))
     canonical = plain(first(job, "url", "canonical_url", "job_url", "permalink"))
     slug = plain(first(job, "slug", "id", "job_id"))
     organization = plain(first(job, "organization", "company", "employer", "department", "company_name"))
-    if not title or not canonical:
+    if not title or not canonical or not organization:
         return None
-    if not canonical.startswith("https://"):
+    if not canonical.startswith(("https://", "http://")):
         return None
 
     cities = first(job, "cities", "city", "location", "locations")
     city = plain(cities) or "Pakistan"
     if len(city) > 120:
         city = city[:120]
-    category = category_for(first(job, "categories", "category", "field"), first(job, "sector", "job_type"))\n    region = region_for(job, cities)
-    official_url = plain(first(job, "source_url", "official_source_url", "official_url", "original_url")) or canonical
-    if not official_url.startswith(("https://", "http://")):
-        official_url = canonical
+    category = category_for(first(job, "categories", "category", "field"), first(job, "sector", "job_type"))
+    region = region_for(job, cities)
 
-    description = plain(first(job, "description", "excerpt", "summary", "details"))
-    if not description:
-        description = f"{title} at {organization or 'the listed employer'}."
-    attribution = f"Source: SkillzDunya. View the original listing and advertisement: {canonical}"
-    if attribution not in description:
-        description = (description + "\n\n" + attribution)[:12000]
+    # Only accept fields explicitly labelled as employer application channels.
+    # Never use the aggregator's canonical listing as an Apply destination.
+    apply_url = safe_employer_apply_url(first(
+        job, "official_apply_url", "employer_apply_url", "career_page_url",
+        "application_url", "apply_url",
+    ))
+    application_email = valid_email(first(
+        job, "application_email", "official_email", "hr_email",
+        "recruitment_email", "contact_email",
+    ))
+    contact_phone = valid_phone(first(
+        job, "application_phone", "official_phone", "hr_phone",
+        "employer_phone", "contact_phone",
+    ))
+    if not any((apply_url, application_email, contact_phone)):
+        return None
+
+    salary = plain(first(job, "salary", "salary_range", "pay"))
+    qualification = plain(first(job, "qualification", "qualifications", "education", "education_requirement"))
+    experience = plain(first(job, "experience", "experience_required", "experience_range"))
+    details = [f"{title} at {organization} in {city}."]
+    if qualification:
+        details.append(f"Qualification listed: {qualification[:400]}.")
+    if experience:
+        details.append(f"Experience listed: {experience[:200]}.")
+    description = " ".join(details) + " Details are summarized by NaukriGhar from the source listing."
+    apply_instructions = plain(first(job, "application_instructions", "apply_instructions", "how_to_apply"))
 
     identity = slug or canonical
     dedupe_key = "skillzdunya:" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
     job_id = str(slug or hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:32])
-    salary = plain(first(job, "salary", "salary_range", "pay"))
-    qualification = plain(first(job, "qualification", "qualifications", "education", "education_requirement"))
-    experience = plain(first(job, "experience", "experience_required", "experience_range"))
-    apply_url = canonical
-    direct_apply = plain(first(job, "apply_url", "application_url", "how_to_apply_url"))
-    if direct_apply.startswith(("https://", "http://")):
-        apply_url = direct_apply
-
-    apply_instructions = plain(first(job, "how_to_apply", "application_instructions", "apply_instructions"))
     department = plain(first(job, "department", "organization")) or organization
     is_newspaper_value = first(job, "is_newspaper", "newspaper")
     is_newspaper = is_newspaper_value if isinstance(is_newspaper_value, bool) else str(is_newspaper_value).lower() in ("1", "true", "yes")
-    payload = {
+
+    return {
         "title": title[:250],
-        "company": (organization or "See original advertisement")[:250],
+        "company": organization[:250],
         "city": city,
         "category": category,
-        "description": description,
+        "description": description[:3000],
         "qualification": qualification[:2000] or None,
         "salary": salary[:250] or None,
-        "apply_url": apply_url,
+        "apply_url": apply_url or None,
+        "application_email": application_email or None,
+        "contact_phone": contact_phone or None,
         "source_name": SOURCE_NAME,
-        "source_url": official_url,
+        "source_url": canonical,
         "last_date": parse_date(first(job, "last_date", "deadline", "application_deadline", "closing_date")),
         "is_newspaper": is_newspaper,
-        "status": "published",
+        "status": "pending",
         "dedupe_key": dedupe_key,
         "job_type": None,
         "experience": experience[:250] or None,
         "department": department[:250] or None,
-        "apply_instructions": apply_instructions[:6000] or None,
+        "apply_instructions": apply_instructions[:3000] or None,
         "posted_at": parse_timestamp(first(job, "posted_at", "published_at", "publication_date", "date")) or datetime.now(timezone.utc).isoformat(),
         "is_verified": False,
         "source_id": source_id,
         "source_job_id": job_id,
         "tags": (([plain(x) for x in (first(job, "categories", "tags") or []) if plain(x)] if isinstance(first(job, "categories", "tags"), list) else []) + ([region] if region else []))[:20],
     }
-    return payload
 
 def extract_jobs(body):
     if isinstance(body, list):
