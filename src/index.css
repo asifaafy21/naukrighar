@@ -6,3 +6,67 @@
 /* Admin workspace */
 .admin-shell{min-height:100vh;background:#f3f5fa;color:#18243d;font-family:'DM Sans',sans-serif}.admin-top{height:76px;background:#101d3b;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1120px)/2))}.admin-top .brand{color:#fff}.admin-top .brand>span:last-child>span{color:#e6bd70}.admin-top .brand-mark{background:#d6a94e;color:#14213d;box-shadow:none}.admin-top .brand small{color:#aab5cc}.admin-back{font-size:12px;color:#d7dfef;font-weight:600}.admin-container{width:min(1120px,calc(100% - 40px));margin:42px auto 80px}.admin-heading,.admin-section-title{display:flex;align-items:center;justify-content:space-between;gap:18px}.admin-kicker{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#a47a2c}.admin-heading h1{font:800 34px/1.15 Manrope,sans-serif;letter-spacing:-1px;margin:9px 0 6px;color:#14213d}.admin-heading p{font-size:13px;color:#78839a;margin:0}.admin-panel{background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:25px;margin-top:20px;box-shadow:0 8px 30px #17284a08}.admin-message{padding:13px 16px;background:#fff8e9;border:1px solid #f0dfb8;border-radius:9px;color:#76591d;font-size:12px;margin-top:18px;line-height:1.6}.admin-login{max-width:460px;margin:35px auto;text-align:center;padding:34px}.admin-lock{width:58px;height:58px;margin:auto;background:#eef1f8;color:#253d6b;border-radius:16px;display:grid;place-items:center}.admin-login h2,.admin-pending h2{font:800 21px Manrope;margin:17px 0 8px;color:#172746}.admin-login p,.admin-pending p{font-size:12px;line-height:1.7;color:#78839a}.admin-login form{text-align:left;display:grid;gap:9px;margin-top:22px}.admin-login label,.admin-job-form label{font-size:11px;font-weight:700;color:#46536b;display:grid;gap:7px}.admin-login input,.admin-job-form input,.admin-job-form select,.admin-job-form textarea{width:100%;border:1px solid #dfe5ee;border-radius:8px;padding:12px 13px;background:#fff;color:#1b2b49;font:12px 'DM Sans',sans-serif;outline:none}.admin-login input:focus,.admin-job-form input:focus,.admin-job-form textarea:focus,.admin-job-form select:focus{border-color:#c5a45e;box-shadow:0 0 0 3px #c5a45e20}.admin-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;background:#182b50;color:#fff;padding:12px 17px;font-size:12px;font-weight:700;cursor:pointer}.admin-primary:hover{background:#243d6c}.admin-primary:disabled{opacity:.6;cursor:wait}.admin-login small{display:block;margin-top:18px;color:#9aa3b3;font-size:10px}.admin-pending{text-align:center;padding:42px;color:#a47a2c}.admin-pending p{max-width:440px;margin:0 auto 20px}.admin-secondary{border:1px solid #dce2ec;background:#fff;color:#40516f;padding:9px 13px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}.admin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:20px}.admin-stats>div{background:#fff;border:1px solid #e3e8f0;border-radius:12px;padding:17px 19px}.admin-stats span,.admin-stats b{display:block}.admin-stats span{font-size:11px;color:#78839a}.admin-stats b{font:800 27px Manrope;color:#182b50;margin-top:7px}.admin-section-title{margin-bottom:22px}.admin-section-title h2{font:800 20px Manrope;color:#182b50;margin:6px 0 0}.admin-job-form{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.admin-wide{grid-column:1/-1}.admin-job-form textarea{resize:vertical}.admin-job-list{display:grid}.admin-job-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-top:1px solid #edf0f5}.admin-job-info{display:grid;gap:5px;min-width:0}.admin-job-info b{font-size:13px;color:#1b2c4c}.admin-job-info span{font-size:11px;color:#697790}.admin-job-info small{font-size:10px;color:#a47a2c;text-transform:capitalize}.admin-job-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.admin-job-actions button{border:1px solid #dfe5ee;background:#fff;border-radius:6px;padding:7px 9px;font-size:10px;color:#40516f;cursor:pointer}.admin-job-actions button:hover{border-color:#c5a45e;color:#182b50}.admin-job-actions button.danger{color:#b34444;border-color:#f0dada}.admin-empty{font-size:12px;color:#8792a5;padding:15px 0}.admin-list-panel{margin-bottom:35px}
 @media(max-width:650px){.admin-top{height:66px;padding:0 17px}.admin-container{width:calc(100% - 28px);margin:27px auto 55px}.admin-heading h1{font-size:27px}.admin-panel{padding:17px;margin-top:14px}.admin-stats{grid-template-columns:repeat(2,1fr);gap:8px}.admin-stats>div{padding:13px}.admin-stats b{font-size:23px}.admin-job-form{grid-template-columns:1fr;gap:13px}.admin-wide{grid-column:auto}.admin-job-row{align-items:flex-start;flex-direction:column}.admin-job-actions{justify-content:flex-start}.admin-login{margin:24px auto;padding:24px 18px}.admin-section-title h2{font-size:18px}}
+
+
+/* Refreshed NaukriGhar visual identity */
+:root{--ng-ink:#15243d;--ng-blue:#2459d3;--ng-blue-dark:#183f9d;--ng-sky:#eaf1ff;--ng-gold:#f3b544}
+.topline{background:#111d36;color:#dce6fb}
+.topline-right i{background:#8da9e7}
+.header{height:82px;border-bottom-color:#e7ecf5;box-shadow:0 5px 22px #14284b08}
+.brand>span:last-child>span{color:#2459d3}
+.brand-mark{background:#2459d3;box-shadow:0 6px 15px #2459d333}
+.nav-links a.active,.nav-links a:hover{color:#2459d3}
+.post-btn,.search-button{background:#2459d3;border-radius:9px;box-shadow:0 7px 16px #2459d326}
+.post-btn:hover,.search-button:hover{background:#183f9d}
+.hero{background:linear-gradient(118deg,#101d38 0%,#172c52 58%,#234c91 100%);min-height:480px}
+.hero:after{border-color:#ffffff20;box-shadow:0 0 0 65px #ffffff09,0 0 0 130px #ffffff06}
+.hero-content{min-height:480px}
+.hero-copy{max-width:620px}
+.hero .eyebrow{color:#f6c76d}
+.hero .eyebrow>span{background:#f3b544;box-shadow:0 0 0 4px #f3b54425}
+.hero h1{color:#fff;letter-spacing:-2.9px}
+.hero h1 em{color:#f3bd57}
+.hero-copy>p{color:#d1dcf0}
+.hero-points{color:#e3eaf8}
+.hero-points svg{color:#f3bd57}
+.art-circle{border-color:#ffffff30}
+.art-card{border:1px solid #ffffff35;box-shadow:0 24px 60px #07152c70}
+.art-icon{background:#eaf1ff;color:#2459d3}
+.art-pill{background:#fff4dc;color:#99620a}
+.art-footer{color:#2459d3}
+.floating-note{box-shadow:0 15px 40px #07152c38}
+.search-panel{border-radius:14px;box-shadow:0 18px 48px #14284b1a;border-color:#e1e8f5;padding:12px}
+.search-field,.select-field{color:#2459d3}
+.search-button{background:#f3b544;color:#17243b;box-shadow:none}
+.search-button:hover{background:#e8a62c;color:#17243b}
+.popular button{background:#edf2ff;color:#365b9c}
+.section{padding-top:100px;padding-bottom:90px}
+.eyebrow.dark{color:#6680b2}
+.section h2,.how-section h2{color:#172746}
+.section h2 em,.how-section h2 em{color:#2459d3}
+.category-card{border-radius:13px;padding:19px;border-color:#e5eaf4;box-shadow:0 5px 18px #15294b08}
+.category-card:hover,.category-card.selected{border-color:#9bb6f4;background:#f6f8ff;box-shadow:0 12px 25px #2459d315}
+.category-arrow,.text-link{color:#2459d3}
+.jobs-section{background:#f4f7fc}
+.filters{border-radius:12px;border-color:#e2e8f3}
+.refresh-btn,.outline-btn{border-color:#d5def0;color:#2459d3;border-radius:8px}
+.job-card{border-radius:13px;border-color:#e3e9f3;box-shadow:0 4px 15px #15294b07}
+.job-card:hover{border-color:#a8bdf0;box-shadow:0 12px 28px #1c3e8015}
+.company-logo{background:#eaf1ff;color:#2459d3;border-radius:12px}
+.verified{color:#2459d3;background:#edf2ff}
+.apply-btn{border-color:#cbd8f4;color:#2459d3;border-radius:8px}
+.empty-icon{background:#eaf1ff;color:#2459d3}
+.step>span{color:#2459d3}
+footer{background:#111d36}
+.footer-brand .brand-mark{background:#f3b544;color:#17243b}
+@media(max-width:620px){.header{height:68px}.nav-links{top:67px}.hero{min-height:0}.hero-content{min-height:0}.hero-copy{padding-top:49px}.hero h1{font-size:42px}.section{padding-top:72px;padding-bottom:65px}.search-button{background:#f3b544;color:#17243b}}
+.admin-auth-links{display:flex;justify-content:space-between;gap:12px;margin-top:15px}
+.admin-auth-links button{border:0;background:transparent;color:#2459d3;font-size:11px;font-weight:700;cursor:pointer;padding:6px 0}
+.admin-account-panel{margin-top:18px}
+.admin-current-email,.admin-help-text{font-size:11px;color:#758198;line-height:1.6}
+.admin-current-email b{color:#1b2b49}
+.admin-email-form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.admin-email-form label{display:grid;gap:7px;flex:1;min-width:220px;font-size:11px;font-weight:700;color:#46536b}
+.admin-email-form input{width:100%;border:1px solid #dfe5ee;border-radius:8px;padding:12px 13px;background:#fff;color:#1b2b49;font:12px 'DM Sans',sans-serif}
+.admin-email-form button:disabled{opacity:.6}
+@media(max-width:650px){.admin-email-form{align-items:stretch;flex-direction:column}.admin-email-form button{width:100%}}
