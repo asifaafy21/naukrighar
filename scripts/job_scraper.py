@@ -107,6 +107,7 @@ def region_for(job, city):
     ]).lower()
     regions = [
         ("Sindh", ["sindh", "karachi", "hyderabad", "sukkur", "larkana", "nawabshah", "shaheed benazirabad", "mirpur khas", "thatta", "badin", "khairpur", "jacobabad", "shikarpur", "dadu", "ghotki", "umerkot", "sanghar", "jamshoro", "tharparkar"]),
+        ("Punjab", ["punjab", "lahore", "rawalpindi", "multan", "faisalabad", "gujranwala", "sialkot", "bahawalpur", "sargodha", "sheikhupura", "rahim yar khan", "dera ghazi khan", "jhang", "kasur", "okara", "sahiwal", "chiniot", "attock", "chakwal", "mianwali", "khushab", "vehari", "muzaffargarh", "layyah", "rajanpur", "narowal", "hafizabad", "mandi bahauddin", "gujrat", "toba tek singh", "pakpattan", "lodhran", "bhakkar", "nankana sahib"]),
         ("KPK", ["khyber pakhtunkhwa", "kpk", "peshawar", "mardan", "abbottabad", "swat", "mansehra", "kohat", "bannu", "dera ismail khan", "charsadda", "nowshera", "swabi", "lower dir", "upper dir"]),
         ("Balochistan", ["balochistan", "quetta", "gwadar", "turbat", "khuzdar", "chaman", "sibi", "zhob", "loralai", "hub"]),
         ("Azad Kashmir", ["azad kashmir", "azad jammu", "ajk", "muzaffarabad", "mirpur", "rawalakot", "kotli", "bhimber", "bagh", "poonch", "neelum"]),
