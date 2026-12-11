@@ -12,6 +12,13 @@ const categories = [
 ]
 const cities = ['All Pakistan', 'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Peshawar', 'Quetta', 'Multan', 'Faisalabad']
 
+function safeExternalUrl(value) {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : ''
+  } catch { return '' }
+}
+
 function prettyDate(value) {
   if (!value) return 'Recently posted'
   const date = new Date(value)
@@ -35,7 +42,7 @@ function AdminPanel() {
   const [jobs, setJobs] = useState([])
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
-  const blankJob = { title: '', company: '', city: '', category: 'Government', job_type: 'full_time', status: 'pending', description: '', apply_url: '', salary: '', last_date: '' }
+  const blankJob = { title: '', company: '', city: '', category: 'Government', job_type: 'full_time', work_mode: 'onsite', experience: '', qualification: '', status: 'pending', description: '', apply_instructions: '', apply_url: '', salary: '', last_date: '' }
   const [form, setForm] = useState(blankJob)
   const [visitorStats, setVisitorStats] = useState({ total: 0, today: 0 })
 
@@ -136,7 +143,7 @@ function AdminPanel() {
 
   function startEdit(job) {
     setEditing(job.id)
-    setForm({ title: job.title || '', company: job.company || '', city: job.city || '', category: job.category || 'Other', job_type: job.job_type || 'full_time', status: job.status || 'pending', description: job.description || '', apply_url: job.apply_url || '', salary: job.salary || '', last_date: job.last_date || '' })
+    setForm({ title: job.title || '', company: job.company || '', city: job.city || '', category: job.category || 'Other', job_type: job.job_type || 'full_time', work_mode: job.work_mode || 'onsite', experience: job.experience || '', qualification: job.qualification || '', status: job.status || 'pending', description: job.description || '', apply_instructions: job.apply_instructions || '', apply_url: job.apply_url || '', salary: job.salary || '', last_date: job.last_date || '' })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -216,11 +223,15 @@ function AdminPanel() {
                 <label>City<input required value={form.city} onChange={e=>setForm({...form,city:e.target.value})}/></label>
                 <label>Category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{['Government','IT & Software','Teaching','Medical','Banking','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
                 <label>Job type<select value={form.job_type} onChange={e=>setForm({...form,job_type:e.target.value})}>{[['full_time','Full time'],['part_time','Part time'],['contract','Contract'],['internship','Internship'],['temporary','Temporary'],['freelance','Freelance']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+                <label>Work mode<select value={form.work_mode} onChange={e=>setForm({...form,work_mode:e.target.value})}>{[['onsite','On-site'],['remote','Remote'],['hybrid','Hybrid']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+                <label>Experience<input value={form.experience} onChange={e=>setForm({...form,experience:e.target.value})} placeholder="e.g. 2 years"/></label>
+                <label>Qualification<input value={form.qualification} onChange={e=>setForm({...form,qualification:e.target.value})} placeholder="e.g. Bachelor's degree"/></label>
                 <label>Publication status<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="pending">Pending review</option><option value="published">Publish now</option><option value="hidden">Hidden</option></select></label>
                 <label>Salary<input value={form.salary} onChange={e=>setForm({...form,salary:e.target.value})} placeholder="e.g. Rs. 50,000 - 70,000"/></label>
                 <label>Last date<input type="date" value={form.last_date} onChange={e=>setForm({...form,last_date:e.target.value})}/></label>
                 <label className="admin-wide">Apply URL<input type="url" value={form.apply_url} onChange={e=>setForm({...form,apply_url:e.target.value})} placeholder="https://..."/></label>
                 <label className="admin-wide">Job description<textarea rows="5" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+                <label className="admin-wide">How to apply<textarea rows="3" value={form.apply_instructions} onChange={e=>setForm({...form,apply_instructions:e.target.value})} placeholder="Explain the application steps"/></label>
                 <div className="admin-wide"><button className="admin-primary" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Add job'}</button></div>
               </form>
             </section>
@@ -256,7 +267,7 @@ export default function App() {
       return
     }
     const { data, error } = await supabase.from('jobs')
-      .select('id,title,company,city,category,job_type,work_mode,description,last_date,posted_at,is_verified,apply_url,source_name,department,salary,experience,qualification,apply_instructions')
+      .select('id,title,company,city,category,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,source_name,source_url,department,salary,experience,qualification,apply_instructions')
       .eq('status', 'published')
       .order('posted_at', { ascending: false })
       .limit(50)
@@ -320,7 +331,7 @@ export default function App() {
             <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
             <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
           </nav>
-          <div className="nav-actions"><a className="employer-link" href="mailto:jobs@naukrighar.pk">For Employers</a><a className="post-btn" href="mailto:jobs@naukrighar.pk?subject=Post%20a%20job">Post a Job <ArrowUpRight size={16}/></a></div>
+          <div className="nav-actions"><a className="employer-link" href="/admin">Admin portal</a><a className="post-btn" href="/admin">Post a Job <ArrowUpRight size={16}/></a></div>
           <button className="menu-btn" aria-label="Toggle menu" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
         </div>
       </header>
@@ -381,10 +392,10 @@ export default function App() {
             </div>
             {selectedJob.description && <div className="job-modal-section"><h3>Job description</h3><p>{selectedJob.description}</p></div>}
             {selectedJob.apply_instructions && <div className="job-modal-section"><h3>How to apply</h3><p>{selectedJob.apply_instructions}</p></div>}
-            {selectedJob.source_name && <p className="job-modal-source">Source: {selectedJob.source_url ? <a href={selectedJob.source_url} target="_blank" rel="noreferrer">{selectedJob.source_name}</a> : selectedJob.source_name}</p>}
+            {selectedJob.source_name && <p className="job-modal-source">Source: {safeExternalUrl(selectedJob.source_url) ? <a href={safeExternalUrl(selectedJob.source_url)} target="_blank" rel="noopener noreferrer">{selectedJob.source_name}</a> : selectedJob.source_name}</p>}
             <div className="job-modal-actions">
-              {selectedJob.apply_url
-                ? <a className="hero-primary" href={selectedJob.apply_url} target="_blank" rel="noopener noreferrer">Apply for this job <ArrowUpRight size={16}/></a>
+              {safeExternalUrl(selectedJob.apply_url)
+                ? <a className="hero-primary" href={safeExternalUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply for this job <ArrowUpRight size={16}/></a>
                 : <span className="job-modal-no-apply">Application link is not available. Check the instructions above.</span>}
               <button className="outline-btn" type="button" onClick={() => setSelectedJob(null)}>Close details</button>
             </div>
