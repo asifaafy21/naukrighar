@@ -6,6 +6,23 @@
     <meta name="theme-color" content="#0b6b55" />
     <meta name="description" content="Find the latest government and private jobs across Pakistan with NaukriGhar." />
     <title>NaukriGhar — Find your next opportunity</title>
+    <script>
+      (function () {
+        function showStartupError(message) {
+          var root = document.getElementById('root');
+          if (!root) return;
+          root.innerHTML = '<main style="max-width:680px;margin:12vh auto;padding:24px;font:16px/1.6 system-ui;color:#173b30"><h1 style="color:#0b765d">NaukriGhar is starting…</h1><p>The page could not load correctly. Please refresh once. If it continues, share this error with support:</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f3;padding:14px;border-radius:8px;color:#7b2525"></pre></main>';
+          root.querySelector('pre').textContent = String(message || 'Unknown startup error');
+        }
+        window.addEventListener('error', function (event) {
+          showStartupError(event.message || (event.target && event.target.src) || 'A page resource failed to load');
+        });
+        window.addEventListener('unhandledrejection', function (event) {
+          var reason = event.reason;
+          showStartupError(reason && (reason.stack || reason.message) || reason || 'Unhandled promise rejection');
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
