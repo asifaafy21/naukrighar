@@ -386,7 +386,6 @@ export default function App() {
             <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
             <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
           </nav>
-          <div className="nav-actions"><a className="employer-link" href="/admin">Admin portal</a><a className="post-btn" href="/admin">Post a Job <ArrowUpRight size={16}/></a></div>
           <button className="menu-btn" aria-label="Toggle menu" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
         </div>
       </header>
@@ -463,7 +462,7 @@ export default function App() {
       <footer className="site-footer" id="contact"><div className="container footer-main">
         <div className="footer-about"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.</p></div>
         <div className="footer-column"><b>Explore</b><a href="#jobs">Latest jobs</a><a href="#categories">Job categories</a><a href="#how">How it works</a></div>
-        <div className="footer-column"><b>For everyone</b><a href="#jobs">Find a job</a><a href="/admin">Admin portal</a><a href="#contact">Contact</a></div>
+        <div className="footer-column"><b>For everyone</b><a href="#jobs">Find a job</a><a href="#contact">Contact</a></div>
         <div className="footer-highlight"><span>YOUR CAREER, YOUR NEXT CHAPTER</span><h3>Ready for a better opportunity?</h3><a href="#jobs">Start exploring <ArrowUpRight size={16}/></a></div>
       </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span><span>Made for job seekers across Pakistan.</span></div></footer>
     </div>
