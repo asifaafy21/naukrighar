@@ -29,6 +29,16 @@ function safeExternalUrl(value) {
   } catch { return '' }
 }
 
+function safeEmployerApplyUrl(value) {
+  const safe = safeExternalUrl(value)
+  if (!safe) return ''
+  try {
+    const host = new URL(safe).hostname.toLowerCase().replace(/^www\\./, '')
+    const blocked = ['skillzdunya.com', 'facebook.com', 'google.com', 'rozee.pk', 'mustakbil.com', 'paperpk.com', 'jobz.pk', 'ilmkidunya.com']
+    return blocked.some(domain => host === domain || host.endsWith('.' + domain)) ? '' : safe
+  } catch { return '' }
+}
+
 function prettyDate(value) {
   if (!value) return 'Recently posted'
   const date = new Date(value)
@@ -161,13 +171,13 @@ function AdminPanel() {
     event.preventDefault()
     setSaving(true)
     setMessage('')
-    const hasApplicationChannel = Boolean(form.apply_url.trim() || form.application_email.trim() || form.contact_phone.trim())
+    const safeApplyUrl = safeEmployerApplyUrl(form.apply_url)\n    const hasApplicationChannel = Boolean(safeApplyUrl || form.application_email.trim() || form.contact_phone.trim())
     if (form.status === 'published' && (!hasApplicationChannel || !form.is_verified)) {
       setMessage('Publish se pehle employer ka official apply link, email ya phone add karein aur verification checkbox confirm karein.')
       setSaving(false)
       return
     }
-    const payload = { ...form, last_date: form.last_date || null, updated_at: new Date().toISOString() }
+    const payload = { ...form, apply_url: safeApplyUrl || null, last_date: form.last_date || null, updated_at: new Date().toISOString() }
     const result = editing
       ? await supabase.from('jobs').update(payload).eq('id', editing)
       : await supabase.from('jobs').insert(payload)
@@ -180,7 +190,7 @@ function AdminPanel() {
   }
 
   async function changeStatus(job, status) {
-    if (status === 'published' && (!job.is_verified || !(job.apply_url || job.application_email || job.contact_phone))) {
+    if (status === 'published' && (!job.is_verified || !(safeEmployerApplyUrl(job.apply_url) || job.application_email || job.contact_phone))) {
       setMessage('Is job ko publish karne se pehle Edit mein official employer contact verify karein.')
       return
     }
@@ -417,10 +427,10 @@ export default function App() {
             {selectedJob.apply_instructions && <div className="job-modal-section"><h3>How to apply</h3><p>{selectedJob.apply_instructions}</p></div>}
             {selectedJob.source_name && <p className="job-modal-source">Source: {safeExternalUrl(selectedJob.source_url) ? <a href={safeExternalUrl(selectedJob.source_url)} target="_blank" rel="noopener noreferrer">{selectedJob.source_name}</a> : selectedJob.source_name}</p>}
             <div className="job-modal-actions">
-              {safeExternalUrl(selectedJob.apply_url) && <a className="hero-primary" href={safeExternalUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply on employer website <ArrowUpRight size={16}/></a>}
+              {safeEmployerApplyUrl(selectedJob.apply_url) && <a className="hero-primary" href={safeEmployerApplyUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply on employer website <ArrowUpRight size={16}/></a>}
               {selectedJob.application_email && <a className="hero-primary" href={'mailto:' + selectedJob.application_email}>Email employer <ArrowUpRight size={16}/></a>}
               {selectedJob.contact_phone && <a className="hero-primary" href={'tel:' + selectedJob.contact_phone}>Call employer <ArrowUpRight size={16}/></a>}
-              {!safeExternalUrl(selectedJob.apply_url) && !selectedJob.application_email && !selectedJob.contact_phone && <span className="job-modal-no-apply">Employer application contact abhi verify nahi hua.</span>}
+              {!safeEmployerApplyUrl(selectedJob.apply_url) && !selectedJob.application_email && !selectedJob.contact_phone && <span className="job-modal-no-apply">Employer application contact abhi verify nahi hua.</span>}
               <button className="outline-btn" type="button" onClick={() => setSelectedJob(null)}>Close details</button>
             </div>
           </section>
