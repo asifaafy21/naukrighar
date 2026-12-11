@@ -157,7 +157,7 @@ function AdminPanel() {
 }
 
 export default function App() {
-  if (window.location.pathname.replace(/\\/$/, '') === '/admin') return <AdminPanel />
+  if (window.location.pathname.replace(/\/$/, '') === '/admin') return <AdminPanel />
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
