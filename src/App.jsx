@@ -23,9 +23,9 @@ const categories = [
 const cities = ['All Pakistan', 'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Peshawar', 'Quetta', 'Multan', 'Faisalabad', 'Gujranwala', 'Hyderabad', 'Sialkot', 'Remote']
 
 const heroSlides = [
-  { image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=1000&q=85', alt: 'Professional woman exploring career opportunities', role: 'Find your next opportunity' },
-  { image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1000&q=85', alt: 'Professional woman ready for her next career step', role: 'Build your future with confidence' },
-  { image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1000&q=85', alt: 'Professional man exploring new career opportunities', role: 'Discover jobs across Pakistan' },
+  { image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=1600&h=900&q=88', alt: 'Professional woman exploring career opportunities', role: 'Find Your Next Opportunity' },
+  { image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1600&h=900&q=88', alt: 'Professional woman ready for her next career step', role: 'Build Your Future With Confidence' },
+  { image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1600&h=900&q=88', alt: 'Professional man exploring new career opportunities', role: 'Discover Jobs Across Pakistan' },
 ]
 
 function safeExternalUrl(value) {
