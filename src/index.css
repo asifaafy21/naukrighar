@@ -1494,3 +1494,12 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
 .footer-highlight a,.footer-column a:hover{color:#75d5ad!important}
 .expired-badge{background:#fff0e8!important;color:#a94316!important}
 @media(max-width:620px){.menu-btn{color:var(--ng-green-dark)!important}.view-all-jobs{background:var(--ng-green)!important;color:#071b14!important}.public-pagination button{background:var(--ng-green)!important;color:#071b14!important}}
+
+
+/* Restore the original full-width photographic homepage banner */
+.hero{
+  background:
+    linear-gradient(0deg,rgba(17,26,24,.66),rgba(17,26,24,.40)),
+    url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=2000&q=88')
+    center 52%/cover no-repeat!important;
+}
