@@ -1228,7 +1228,7 @@ body{background:#f5f7fa;color:#24364b}
 
 /* Adsterra placements */
 .adsterra-unit{display:flex;align-items:center;justify-content:center;max-width:100%;overflow:hidden;margin:18px auto;text-align:center}
-.homepage-ad-slot{width:100%;display:flex;justify-content:center;align-items:center;margin:18px auto 8px;min-height:50px}
+.homepage-ad-slot{width:100%;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:18px auto 8px;min-height:50px}
 .homepage-ad-slot .desktop-banner{display:flex}
 .homepage-ad-slot .mobile-banner{display:none}
 .sidebar-ad-slot{display:flex;justify-content:center;align-items:center;padding:12px 0}
