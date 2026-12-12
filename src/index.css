@@ -825,3 +825,9 @@ body{background:#f5f7fa;color:#24364b}
 .public-pagination button{border:1px solid #d7e1ee;background:#fff;color:#2459a0;border-radius:7px;padding:9px 13px;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
 .public-pagination button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:620px){.admin-dashboard-tabs button{flex:1}.public-pagination{align-items:flex-start;flex-direction:column}.public-pagination>div{width:100%}.public-pagination button{flex:1}}
+
+
+/* Expired vacancy archive */
+.expired-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#fff0e8;color:#b94b16;font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.expired-notice{margin:18px 0;padding:13px 15px;border:1px solid #f2c9ae;border-radius:12px;background:#fff7f1;color:#874018;font-size:14px;line-height:1.55}
+.job-title-row .expired-badge{flex-shrink:0}
