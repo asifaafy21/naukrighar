@@ -178,14 +178,14 @@ def extract_detail(url, source):
                 if image.width < 450 or image.height < 220:
                     continue
                 try:
-                    text = pytesseract.image_to_string(image, lang="eng+urd", timeout=10)
+                    text = pytesseract.image_to_string(image, lang="eng+urd", timeout=6)
                 except Exception:
-                    text = pytesseract.image_to_string(image, lang="eng", timeout=10)
+                    text = pytesseract.image_to_string(image, lang="eng", timeout=6)
                 if len(clean(text)) > 35:
                     ocr_parts.append(clean(text))
             except Exception as exc:
                 print(f"  OCR skipped {image_url}: {str(exc)[:100]}")
-            if len(ocr_parts) >= 4:
+            if len(ocr_parts) >= 2:
                 break
 
     for tag in soup(["script", "style", "nav", "footer", "header", "noscript"]):
@@ -331,7 +331,7 @@ def discover(source):
             continue
         candidates.append((label, href))
     seen, records = set(), []
-    for label, href in candidates[:20]:
+    for label, href in candidates[:12 if source.get("source_type") == "newspaper" else 20]:
         key = canonical(href)
         if key in seen:
             continue
