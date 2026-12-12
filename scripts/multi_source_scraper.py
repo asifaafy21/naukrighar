@@ -6,6 +6,7 @@ and linked job-detail pages. Unverified discoveries stay pending; only jobs
 with a direct employer/recruitment application route can be published.
 """
 import hashlib
+import io
 import json
 import os
 import re
@@ -17,6 +18,8 @@ from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
+from PIL import Image
+import pytesseract
 
 SUPABASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SERVICE_KEY = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
@@ -134,42 +137,115 @@ def extract_detail(url, source):
     title = clean(title_tag.get_text(" ", strip=True) if title_tag else "")
     if not title or len(title) > 240:
         return []
+
+    # Newspaper article pages often contain the actual vacancy only as an image
+    # cutting. OCR the large ad images so contacts, deadlines and application
+    # instructions can be extracted instead of saving the article headline alone.
+    ocr_parts = []
+    if source.get("source_type") == "newspaper":
+        seen_images = set()
+        for img in soup.find_all("img"):
+            raw = (img.get("src") or img.get("data-src") or img.get("data-lazy-src")
+                   or img.get("data-original") or "")
+            if not raw and img.get("srcset"):
+                raw = img.get("srcset").split(",")[0].strip().split(" ")[0]
+            image_url = urljoin(response.url, raw) if raw else ""
+            if not image_url or image_url in seen_images:
+                continue
+            seen_images.add(image_url)
+            try:
+                image_response = HTTP.get(image_url, timeout=8)
+                if not image_response.ok or len(image_response.content) > 8_000_000:
+                    continue
+                image = Image.open(io.BytesIO(image_response.content)).convert("L")
+                if image.width < 450 or image.height < 220:
+                    continue
+                try:
+                    text = pytesseract.image_to_string(image, lang="eng+urd", timeout=10)
+                except Exception:
+                    text = pytesseract.image_to_string(image, lang="eng", timeout=10)
+                if len(clean(text)) > 35:
+                    ocr_parts.append(clean(text))
+            except Exception as exc:
+                print(f"  OCR skipped {image_url}: {str(exc)[:100]}")
+            if len(ocr_parts) >= 4:
+                break
+
     for tag in soup(["script", "style", "nav", "footer", "header", "noscript"]):
         tag.decompose()
-    body = clean(soup.get_text(" ", strip=True))
-    if len(body) < 120:
+    page_text = clean(soup.get_text(" ", strip=True))
+    body = clean(page_text + " " + " ".join(ocr_parts))
+    if len(body) < 80:
         return []
-    # Employer names are accepted only from explicit page metadata/labels.
+
     company = ""
     for key in ("og:site_name", "author"):
         meta = soup.find("meta", attrs={"property": key}) or soup.find("meta", attrs={"name": key})
-        if meta and clean(meta.get("content")):
-            company = clean(meta.get("content"))
+        candidate = clean(meta.get("content")) if meta else ""
+        if candidate and not re.search(r"(dailyads|asami|pakrozgar|skillzdunya|pakistan jobs bank)", candidate, re.I):
+            company = candidate
             break
-    m = re.search(r"(?:Employer|Organization|Company|Department)\s*[:：-]\s*([A-Z][A-Za-z0-9&().,' -]{2,90})", body)
-    if not company and m:
-        company = m.group(1).strip()
-    # Never invent an employer from the source brand.
+    company_match = re.search(
+        r"(?:Employer|Organization|Company|Department|Institute)\\s*[:：-]\\s*([A-Z][A-Za-z0-9&().,' -]{2,90})",
+        body, re.I
+    )
+    if company_match:
+        company = company_match.group(1).strip(" .,-")
+    if not company:
+        company_match = re.search(
+            r"^([A-Z][A-Za-z0-9&().,' -]{2,75}?)\\s+(?:jobs?|vacancies|recruitment|careers?)\\b",
+            title, re.I
+        )
+        if company_match:
+            company = company_match.group(1).strip(" .,-")
     if not company:
         return []
+
+    source_host = (urlparse(source.get("homepage_url", "")).hostname or "").lower()
+    blocked_hosts = (
+        "dailyads.pk", "asami.pk", "pakrozgar.pk", "skillzdunya.com",
+        "pakistanjobsbank.com", "rozee.pk", "mustakbil.com", "paperpk.com",
+        "jobz.pk", "ilmkidunya.com", "facebook.com", "google.com",
+        "youtube.com", "youtu.be", "instagram.com", "linkedin.com",
+        "tiktok.com", "x.com", "twitter.com"
+    )
     apply_url = None
     for a in soup.find_all("a", href=True):
         label = clean(a.get_text(" ", strip=True)).lower()
         href = urljoin(response.url, a["href"])
-        if any(k in label for k in ("apply online", "apply now", "online application", "submit application")):
-            if urlparse(href).scheme in ("http", "https"):
+        parsed = urlparse(href)
+        host = (parsed.hostname or "").lower()
+        apply_words = ("apply", "career", "recruit", "application", "vacancy", "job portal", "register")
+        path_words = ("/careers", "/career", "/apply", "/recruit", "/job-application")
+        if parsed.scheme not in ("http", "https") or not host:
+            continue
+        if any(host == blocked or host.endswith("." + blocked) for blocked in blocked_hosts):
+            continue
+        if any(word in label for word in apply_words) or any(word in parsed.path.lower() for word in path_words):
+            if canonical(href) != canonical(response.url):
                 apply_url = href
                 break
+
     deadline = None
-    dm = re.search(r"(?:last date|closing date|deadline|apply before)\s*[:：-]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+[A-Za-z]+\s+\d{4})", body, re.I)
-    if dm:
-        raw = dm.group(1)
-        for fmt in ("%d-%m-%Y", "%d/%m/%Y", "%d-%m-%y", "%d/%m/%y", "%d %B %Y", "%d %b %Y"):
+    date_patterns = (
+        r"(?:last date|closing date|deadline|apply before|applications? close(?:s)? on)\\s*[:：-]?\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\d{1,2}\\s+[A-Za-z]+\\s+\\d{4}|\\d{1,2}\\s+[A-Za-z]{3,9},?\\s+\\d{4})",
+        r"(?:last date|deadline)\\D{0,12}(\\d{4}-\\d{2}-\\d{2})"
+    )
+    for pattern in date_patterns:
+        dm = re.search(pattern, body, re.I)
+        if not dm:
+            continue
+        raw = dm.group(1).replace(",", "")
+        for fmt in ("%d-%m-%Y", "%d/%m/%Y", "%d-%m-%y", "%d/%m/%y",
+                    "%d %B %Y", "%d %b %Y", "%d %B %Y", "%Y-%m-%d"):
             try:
                 deadline = datetime.strptime(raw, fmt).date().isoformat()
                 break
             except ValueError:
                 pass
+        if deadline:
+            break
+
     return [{
         "title": title, "company": company, "city": "Pakistan",
         "description": body[:5000], "last_date": deadline,
@@ -239,45 +315,46 @@ def normalize(item, source):
     url = clean(item.get("source_url"))
     if not title or not company or not url or not url.startswith("http"):
         return None
-    # Exclude editorial/help pages that are not actual vacancies.
-    if re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation)\b", title, re.I):
+    # Reject category/index/editorial pages; keep individual vacancy notices.
+    if re.search(r"\\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|jobs by newspaper|jobs by testing agencies|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job)\\b", title, re.I):
         return None
     deadline = date_value(item.get("last_date"))
-    if deadline and date.fromisoformat(deadline) < TODAY:
-        return None
     apply_url = clean(item.get("apply_url"))
     if apply_url and not apply_url.startswith(("https://", "http://")):
         apply_url = ""
     apply_host = (urlparse(apply_url).hostname or "").lower()
-    blocked_hosts = ("skillzdunya.com", "rozee.pk", "mustakbil.com", "paperpk.com", "jobz.pk", "ilmkidunya.com", "facebook.com", "google.com", "linkedin.com", "indeed.com", "glassdoor.com")
+    blocked_hosts = (
+        "skillzdunya.com", "pakrozgar.pk", "dailyads.pk", "asami.pk",
+        "pakistanjobsbank.com", "rozee.pk", "mustakbil.com", "paperpk.com",
+        "jobz.pk", "ilmkidunya.com", "facebook.com", "google.com",
+        "linkedin.com", "youtube.com", "youtu.be", "instagram.com",
+        "tiktok.com", "x.com", "twitter.com"
+    )
     if apply_host and any(apply_host == host or apply_host.endswith("." + host) for host in blocked_hosts):
-        apply_url = ""
-        apply_host = ""
-    source_host = (urlparse(source["homepage_url"]).hostname or "").lower()
-    # A portal's own apply link is acceptable only for official recruitment sources.
-    official_types = {"government", "private"}
-    direct_route = bool(apply_url and source["source_type"] in official_types and
-                        (apply_host == source_host or apply_host.endswith("." + source_host)))
-    # Aggregator/newspaper leads remain pending until an employer channel is confirmed.
-    email = email_from(item.get("description", "")) if source["source_type"] == "newspaper" else None
-    phone = phone_from(item.get("description", "")) if source["source_type"] == "newspaper" else None
-    verified = bool(direct_route)
-    status = "published" if verified else "pending"
-    if not apply_url:
         apply_url = None
+    description = clean(item.get("description"))
+    # A job is verified when the ad/page provides at least one usable application
+    # channel: employer application link, application email, or contact phone.
+    email = email_from(description)
+    phone = phone_from(description)
+    verified = bool(apply_url or email or phone)
+    status = "expired" if deadline and date.fromisoformat(deadline) < TODAY else ("published" if verified else "pending")
     identity = canonical(url)
     dedupe = source["source_name"].lower().replace(" ", "-") + ":" + hashlib.sha256(identity.encode()).hexdigest()
-    description = clean(item.get("description")) or f"{title} at {company}. See original listing for full details."
+    if not description:
+        description = f"{title} at {company}. See the original advertisement for full details."
     return {
         "title": title[:250], "company": company[:250],
         "city": clean(item.get("city"))[:120] or "Pakistan",
         "category": "Other", "description": description[:5000],
         "qualification": clean(item.get("qualification"))[:2000] or None,
         "salary": clean(item.get("salary"))[:250] or None,
-        "apply_url": apply_url, "application_email": email, "contact_phone": phone,
-        "source_name": source["source_name"], "source_url": url,
-        "last_date": deadline, "is_newspaper": source["source_type"] == "newspaper",
-        "status": status, "dedupe_key": dedupe, "posted_at": datetime.now(timezone.utc).isoformat(),
+        "apply_url": apply_url or None, "application_email": email,
+        "contact_phone": phone, "source_name": source["source_name"],
+        "source_url": url, "last_date": deadline,
+        "is_newspaper": source["source_type"] == "newspaper",
+        "status": status, "dedupe_key": dedupe,
+        "posted_at": datetime.now(timezone.utc).isoformat(),
         "is_verified": verified, "source_id": source["id"],
         "source_job_id": hashlib.sha256(identity.encode()).hexdigest()[:32],
         "experience": clean(item.get("experience"))[:250] or None,
@@ -285,7 +362,14 @@ def normalize(item, source):
         "tags": [source["source_type"]],
     }
 
+def archive_expired_jobs():
+    now = datetime.now(timezone.utc).isoformat()
+    for old_status in ("published", "pending"):
+        sb("PATCH", "jobs", {"status": "eq." + old_status, "last_date": "lt." + TODAY.isoformat()},
+           {"status": "expired", "updated_at": now})
+
 def main():
+    archive_expired_jobs()
     sources = sb("GET", "job_sources", {"select": "*", "is_enabled": "eq.true", "order": "source_name"})
     total, failures = 0, 0
     for source in sources:
@@ -322,6 +406,7 @@ def main():
                    "status": "error", "error": message})
             except Exception:
                 pass
+    archive_expired_jobs()
     print(f"Multi-source run complete: {total} saved; {failures} source errors.")
     if failures == len(sources) and sources:
         raise RuntimeError("Every enabled source failed")
