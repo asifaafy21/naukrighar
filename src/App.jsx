@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Search, MapPin, BriefcaseBusiness, Clock3, ArrowUpRight, Menu, X, ShieldCheck, Building2, GraduationCap, HeartPulse, Landmark, Code2, Users, RefreshCw } from 'lucide-react'
+import { Search, MapPin, BriefcaseBusiness, Clock3, ArrowUpRight, MoreVertical, X, ShieldCheck, Building2, GraduationCap, HeartPulse, Landmark, Code2, Users, RefreshCw } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabaseClient'
 
 const categories = [
@@ -21,6 +21,12 @@ const categories = [
   { name: 'Other', icon: Users },
 ]
 const cities = ['All Pakistan', 'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Peshawar', 'Quetta', 'Multan', 'Faisalabad', 'Gujranwala', 'Hyderabad', 'Sialkot', 'Remote']
+
+const heroSlides = [
+  { image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=1000&q=85', alt: 'Professional woman exploring career opportunities', role: 'Find your next opportunity' },
+  { image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1000&q=85', alt: 'Professional woman ready for her next career step', role: 'Build your future with confidence' },
+  { image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1000&q=85', alt: 'Professional man exploring new career opportunities', role: 'Discover jobs across Pakistan' },
+]
 
 function safeExternalUrl(value) {
   try {
@@ -385,6 +391,7 @@ export default function App() {
   const [category, setCategory] = useState('All')
   const [jobType, setJobType] = useState('All types')
   const [mobileMenu, setMobileMenu] = useState(false)
+  const [heroSlide, setHeroSlide] = useState(0)
   const [notice, setNotice] = useState('')
   const [selectedJob, setSelectedJob] = useState(null)
   const [shareNotice, setShareNotice] = useState('')
@@ -461,6 +468,7 @@ export default function App() {
   }
 
   useEffect(() => { loadJobs() }, [])
+  useEffect(() => { const timer = window.setInterval(() => setHeroSlide(index => (index + 1) % heroSlides.length), 3000); return () => window.clearInterval(timer) }, [])
   useEffect(() => { if(!isSupabaseConfigured)return; supabase.from('site_settings').select('settings').eq('id',1).maybeSingle().then(({data})=>{if(data?.settings)setSiteSettings(data.settings)}) }, [])
   useEffect(() => { if(siteSettings.favicon_url){let link=document.querySelector("link[rel~='icon']");if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link)}link.href=siteSettings.favicon_url} }, [siteSettings.favicon_url])
 
@@ -531,12 +539,13 @@ export default function App() {
       <header className="header">
         <div className="container nav">
           <a className="brand" href="#">{siteSettings.logo_url ? <img className="brand-dp" src={siteSettings.logo_url} alt="Website logo"/> : <img className="brand-dp" src="/naukrighar-dp.svg" alt="NaukriGhar logo"/>}<span>{siteSettings.site_name||'NaukriGhar'}<small>FIND · APPLY · GROW</small></span></a>
-          <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
+          <button className={mobileMenu ? 'menu-btn menu-btn-open' : 'menu-btn'} aria-label="Open full menu" aria-expanded={mobileMenu} onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X size={23}/> : <MoreVertical size={25}/>}</button>
+          <nav className={mobileMenu ? 'nav-links open' : 'nav-links'} aria-hidden={!mobileMenu}>
             <a className="active" href="#jobs" onClick={() => setMobileMenu(false)}>Find Jobs</a>
             <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
             <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>{expiredArchive ? <a href="/" onClick={() => setMobileMenu(false)}>Live jobs</a> : <a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>}
+            <a href="#contact" onClick={() => setMobileMenu(false)}>Contact</a>
           </nav>
-          <button className="menu-btn" aria-label="Toggle menu" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
         </div>
       </header>
 
@@ -550,7 +559,11 @@ export default function App() {
               <div className="hero-ctas"><a className="hero-primary" href="#jobs">Explore latest jobs <ArrowUpRight size={17}/></a><a className="hero-secondary" href="#categories">Browse categories</a></div>
               <div className="hero-points"><span><ShieldCheck size={16}/> Curated opportunities</span><span><MapPin size={16}/> All Pakistan</span></div>
             </div>
-            <div className="hero-art" aria-hidden="true"><div className="art-circle circle-one"/><div className="art-circle circle-two"/><div className="art-card"><div className="art-card-top"><span className="art-icon"><BriefcaseBusiness/></span><span className="art-pill">New opportunity</span></div><div className="art-line wide"/><div className="art-line mid"/><div className="art-meta"><span/><span/><span/></div><div className="art-footer"><b>YOUR FUTURE</b><ArrowUpRight/></div></div><div className="floating-note"><span className="note-check">✓</span><span><b>Make your move</b><small>Great things start here</small></span></div></div>
+            <div className="hero-slideshow" aria-label="Career opportunities">
+              <img key={heroSlides[heroSlide].image} className="hero-slide-image" src={heroSlides[heroSlide].image} alt={heroSlides[heroSlide].alt}/>
+              <div className="hero-slide-caption"><span>NAUKRIGHAR CAREERS</span><b>{heroSlides[heroSlide].role}</b></div>
+              <div className="hero-slide-dots" aria-label="Slide indicators">{heroSlides.map((slide,index)=><button key={slide.image} type="button" aria-label={'Show slide '+(index+1)} className={heroSlide===index?'active':''} onClick={()=>setHeroSlide(index)}/>)}</div>
+            </div>
           </div>
         </section>
 
@@ -628,7 +641,7 @@ export default function App() {
         <div className="footer-column"><b>Explore</b><a href="#jobs">Latest jobs</a><a href="#categories">Job categories</a><a href="#how">How it works</a></div>
         <div className="footer-column"><b>For everyone</b><a href="#jobs">Find a job</a><a href="#contact">Contact</a></div>
         <div className="footer-highlight"><span>YOUR CAREER, YOUR NEXT CHAPTER</span><h3>{siteSettings.footer_cta || 'Ready for a better opportunity?'}</h3><a href="#jobs">Start exploring <ArrowUpRight size={16}/></a></div>
-      </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span><span>Made for job seekers across Pakistan.</span></div></footer>
+      </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span></div></footer>
     </div>
   )
 }
