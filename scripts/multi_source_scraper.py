@@ -75,7 +75,15 @@ def phone_from(text):
     matches = re.findall(r"(?:\+92|0092|0)\s?[0-9][0-9\s().-]{7,14}", text or "")
     for item in matches:
         digits = re.sub(r"\D", "", item)
-        if 10 <= len(digits) <= 13:
+        if digits.startswith("0092"):
+            national = digits[4:]
+            if len(national) in (10, 11):
+                return item.strip()
+        elif digits.startswith("92"):
+            national = digits[2:]
+            if len(national) in (10, 11):
+                return item.strip()
+        elif digits.startswith("0") and not digits.startswith("00") and len(digits) in (10, 11):
             return item.strip()
     return None
 
@@ -360,6 +368,10 @@ def normalize(item, source):
     url = clean(item.get("source_url"))
     if not title or not company or not url or not url.startswith("http"):
         return None
+    if source.get("source_name") == "KPPSC" and title.lower().strip() in (
+        "khyber pakhtunkhwa public service commission", "kp public service commission"
+    ):
+        return None
     # Reject category/index/editorial pages; keep individual vacancy notices.
     if re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|jobs by newspaper|jobs by testing agencies|search jobs in pakistan|support a project|projects of skmt|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi|kpk|sindh|punjab|balochistan)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job|(?:fpsc|ppsc|spsc|bpsc|kppsc|ajkpsc) jobs|pak army jobs|police jobs in pakistan|bank jobs in pakistan|teaching jobs in pakistan|railway jobs in pakistan|national job portal jobs)\b", title, re.I):
         return None
@@ -370,6 +382,9 @@ def normalize(item, source):
     if apply_url and not apply_url.startswith(("https://", "http://")):
         apply_url = ""
     apply_host = (urlparse(apply_url).hostname or "").lower()
+    if apply_url and re.search(r"\.(?:jpg|jpeg|png|gif|webp|svg|pdf)(?:$|[?#])", urlparse(apply_url).path, re.I):
+        apply_url = None
+        apply_host = ""
     blocked_hosts = (
         "skillzdunya.com", "pakrozgar.pk", "dailyads.pk", "asami.pk",
         "pakistanjobsbank.com", "rozee.pk", "mustakbil.com", "paperpk.com",
