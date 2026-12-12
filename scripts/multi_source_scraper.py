@@ -169,6 +169,13 @@ def extract_detail(url, source):
             image_url = urljoin(response.url, raw) if raw else ""
             if not image_url or image_url in seen_images:
                 continue
+            image_parts = urlparse(image_url)
+            page_host = (urlparse(response.url).hostname or "").lower()
+            image_host = (image_parts.hostname or "").lower()
+            if image_parts.scheme not in ("http", "https") or not image_host:
+                continue
+            if image_host != page_host and not image_host.endswith("." + page_host):
+                continue
             seen_images.add(image_url)
             try:
                 image_response = HTTP.get(image_url, timeout=8)
