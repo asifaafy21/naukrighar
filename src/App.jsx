@@ -371,7 +371,8 @@ export default function App() {
     const jobCategory = (job.category || '').toLowerCase().trim()
     const matchesCategory = category === 'All' || (category === 'IT & Software'
       ? ['it & software', 'it', 'software'].some(term => jobCategory.includes(term))
-      : ['sindh','punjab','kpk','balochistan','azad kashmir'].includes(category.toLowerCase())\n        ? (job.tags || []).some(tag => String(tag).toLowerCase() === category.toLowerCase())\n        : jobCategory === category.toLowerCase() || jobCategory.includes(category.toLowerCase()))
+      : ['sindh','punjab','kpk','balochistan','azad kashmir'].includes(category.toLowerCase())
+        ? (job.tags || []).some(tag => String(tag).toLowerCase() === category.toLowerCase())\n        : jobCategory === category.toLowerCase() || jobCategory.includes(category.toLowerCase()))
     const matchesType = jobType === 'All types' || (job.job_type || '').toLowerCase().replace('_', ' ') === jobType.toLowerCase()
     return matchesSearch && matchesCity && matchesCategory && matchesType
   }), [jobs, search, city, category, jobType])
