@@ -312,6 +312,47 @@ export default function App() {
   const [mobileMenu, setMobileMenu] = useState(false)
   const [notice, setNotice] = useState('')
   const [selectedJob, setSelectedJob] = useState(null)
+  const [shareNotice, setShareNotice] = useState('')
+
+  function openJob(job) {
+    setSelectedJob(job)
+    setShareNotice('')
+    const url = new URL(window.location.href)
+    url.searchParams.set('job', job.id)
+    window.history.pushState({ jobId: job.id }, '', url)
+  }
+
+  function closeJob() {
+    setSelectedJob(null)
+    setShareNotice('')
+    const url = new URL(window.location.href)
+    url.searchParams.delete('job')
+    window.history.pushState({}, '', url)
+  }
+
+  async function shareJob(job) {
+    const url = new URL(window.location.href)
+    url.searchParams.set('job', job.id)
+    const shareUrl = url.toString()
+    const shareData = { title: `${job.title} | NaukriGhar`, text: `${job.title} at ${job.company || 'Employer'} — view job details on NaukriGhar`, url: shareUrl }
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData)
+        setShareNotice('')
+      } else {
+        await navigator.clipboard.writeText(shareUrl)
+        setShareNotice('Job link copied. Ab WhatsApp par share kar dein.')
+      }
+    } catch (error) {
+      if (error?.name === 'AbortError') return
+      try {
+        await navigator.clipboard.writeText(shareUrl)
+        setShareNotice('Job link copied. Ab WhatsApp par share kar dein.')
+      } catch {
+        setShareNotice('Is job ka link: ' + shareUrl)
+      }
+    }
+  }
 
   async function loadJobs() {
     setLoading(true)
@@ -339,8 +380,23 @@ export default function App() {
   useEffect(() => { loadJobs() }, [])
 
   useEffect(() => {
+    if (!jobs.length) return
+    const jobId = new URLSearchParams(window.location.search).get('job')
+    if (jobId) setSelectedJob(jobs.find(job => String(job.id) === jobId) || null)
+  }, [jobs])
+
+  useEffect(() => {
+    function syncJobFromUrl() {
+      const jobId = new URLSearchParams(window.location.search).get('job')
+      setSelectedJob(jobId ? jobs.find(job => String(job.id) === jobId) || null : null)
+    }
+    window.addEventListener('popstate', syncJobFromUrl)
+    return () => window.removeEventListener('popstate', syncJobFromUrl)
+  }, [jobs])
+
+  useEffect(() => {
     if (!selectedJob) return
-    function closeOnEscape(event) { if (event.key === 'Escape') setSelectedJob(null) }
+    function closeOnEscape(event) { if (event.key === 'Escape') closeJob() }
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [selectedJob])
@@ -426,12 +482,12 @@ export default function App() {
           <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>Latest <em>jobs</em></h2><p>New openings to help you take the next step.</p></div><button className="refresh-btn" onClick={loadJobs}><RefreshCw size={15}/> Refresh</button></div>
           <div className="filters"><div className="filter-label"><BriefcaseBusiness size={17}/> Filter jobs</div><select value={category} onChange={e=>setCategory(e.target.value)}><option value="All">All categories</option>{categories.map(c=><option key={c.name} value={c.name}>{c.name}</option>)}</select><select value={jobType} onChange={e=>setJobType(e.target.value)}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select><span className="result-count">{filteredJobs.length} opportunities</span></div>
           {notice && <div className="notice">{notice}</div>}
-          {loading ? <div className="empty-state"><div className="loader"/><b>Finding opportunities...</b></div> : filteredJobs.length ? <div className="jobs-editorial-layout"><NewspaperCutting job={filteredJobs.find(job => /government|public|authority|department|suthra|nacta|spsc/i.test([job.category,job.company,job.title].join(' '))) || filteredJobs[0]} side="GOVT & SEMI-GOVT" fallbackTitle="Government vacancies" onOpen={setSelectedJob}/><div className="job-list">{filteredJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => setSelectedJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div><NewspaperCutting job={filteredJobs.find(job => !/government|public|authority|department|suthra|nacta|spsc/i.test([job.category,job.company,job.title].join(' ')) && !job.is_newspaper) || filteredJobs[0]} side="PRIVATE SECTOR" fallbackTitle="Private company openings" onOpen={setSelectedJob}/></div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>Good opportunities are on the way</h3><p>There are no published jobs to show just yet. Please check again soon.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types')}}>Clear filters</button></div>}
+          {loading ? <div className="empty-state"><div className="loader"/><b>Finding opportunities...</b></div> : filteredJobs.length ? <div className="jobs-editorial-layout"><NewspaperCutting job={filteredJobs.find(job => /government|public|authority|department|suthra|nacta|spsc/i.test([job.category,job.company,job.title].join(' '))) || filteredJobs[0]} side="GOVT & SEMI-GOVT" fallbackTitle="Government vacancies" onOpen={openJob}/><div className="job-list">{filteredJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div><NewspaperCutting job={filteredJobs.find(job => !/government|public|authority|department|suthra|nacta|spsc/i.test([job.category,job.company,job.title].join(' ')) && !job.is_newspaper) || filteredJobs[0]} side="PRIVATE SECTOR" fallbackTitle="Private company openings" onOpen={openJob}/></div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>Good opportunities are on the way</h3><p>There are no published jobs to show just yet. Please check again soon.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types')}}>Clear filters</button></div>}
         </div></section>
 
-        {selectedJob && <div className="job-modal-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) setSelectedJob(null) }}>
+        {selectedJob && <div className="job-modal-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) closeJob() }}>
           <section className="job-modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
-            <button className="job-modal-close" type="button" aria-label="Close job details" onClick={() => setSelectedJob(null)}><X size={20}/></button>
+            <button className="job-modal-close" type="button" aria-label="Close job details" onClick={() => closeJob()}><X size={20}/></button>
             <div className="job-modal-kicker">JOB DETAILS</div>
             <h2 id="job-modal-title">{selectedJob.title}</h2>
             <p className="job-modal-company">{selectedJob.company || 'Employer'}{selectedJob.department ? ' · ' + selectedJob.department : ''}</p>
@@ -451,11 +507,13 @@ export default function App() {
             {selectedJob.apply_instructions && <div className="job-modal-section"><h3>How to apply</h3><p>{selectedJob.apply_instructions}</p></div>}
             {selectedJob.source_name && <p className="job-modal-source">Source: {safeExternalUrl(selectedJob.source_url) ? <a href={safeExternalUrl(selectedJob.source_url)} target="_blank" rel="noopener noreferrer">{selectedJob.source_name}</a> : selectedJob.source_name}</p>}
             <div className="job-modal-actions">
+              <button className="outline-btn share-job-btn" type="button" onClick={() => shareJob(selectedJob)}><ArrowUpRight size={16}/> Share this job</button>
+              {shareNotice && <span className="share-job-notice">{shareNotice}</span>}
               {safeEmployerApplyUrl(selectedJob.apply_url) && <a className="hero-primary" href={safeEmployerApplyUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply on employer website <ArrowUpRight size={16}/></a>}
               {selectedJob.application_email && <a className="hero-primary" href={'mailto:' + selectedJob.application_email}>Email employer <ArrowUpRight size={16}/></a>}
               {selectedJob.contact_phone && <a className="hero-primary" href={'tel:' + selectedJob.contact_phone}>Call employer <ArrowUpRight size={16}/></a>}
               {!safeEmployerApplyUrl(selectedJob.apply_url) && !selectedJob.application_email && !selectedJob.contact_phone && <span className="job-modal-no-apply">Employer application contact abhi verify nahi hua.</span>}
-              <button className="outline-btn" type="button" onClick={() => setSelectedJob(null)}>Close details</button>
+              <button className="outline-btn" type="button" onClick={() => closeJob()}>Close details</button>
             </div>
           </section>
         </div>}
