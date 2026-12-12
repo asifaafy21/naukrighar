@@ -33,9 +33,11 @@ function safeEmployerApplyUrl(value) {
   const safe = safeExternalUrl(value)
   if (!safe) return ''
   try {
-    const host = new URL(safe).hostname.toLowerCase().replace(/^www\./, '')
+    const parsed = new URL(safe)
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, '')
+    const allowedBopRozee = host === 'rozee.pk' && parsed.pathname.toLowerCase().includes('/the-bank-of-punjab-bop-segment-head-digital-lending')
     const blocked = ['skillzdunya.com', 'facebook.com', 'google.com', 'rozee.pk', 'mustakbil.com', 'paperpk.com', 'jobz.pk', 'ilmkidunya.com']
-    return blocked.some(domain => host === domain || host.endsWith('.' + domain)) ? '' : safe
+    return blocked.some(domain => host === domain || host.endsWith('.' + domain)) && !allowedBopRozee ? '' : safe
   } catch { return '' }
 }
 
