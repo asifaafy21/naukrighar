@@ -119,7 +119,7 @@ def parse_jobposting(obj, page_url):
         "salary": clean(obj.get("baseSalary")),
         "last_date": date_value(obj.get("validThrough")),
         "posted_at": date_value(obj.get("datePosted")),
-        "apply_url": clean(obj.get("url") or page_url),
+        "apply_url": clean(obj.get("directApply") or obj.get("applicationUrl") or ""),
         "source_url": page_url,
     }
 
