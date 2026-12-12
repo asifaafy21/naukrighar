@@ -409,6 +409,7 @@ export default function App() {
   const [mobileMenu, setMobileMenu] = useState(false)
   const [heroSlide, setHeroSlide] = useState(0)
   const [activeHowStep, setActiveHowStep] = useState(0)
+  const [showCareerGuide, setShowCareerGuide] = useState(false)
   const [notice, setNotice] = useState('')
   const [selectedJob, setSelectedJob] = useState(null)
   const [shareNotice, setShareNotice] = useState('')
@@ -569,7 +570,7 @@ export default function App() {
             <a className="active" href="#jobs" onClick={() => setMobileMenu(false)}>Find Jobs</a>
             <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
             <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
-            <a href="#career-guide" onClick={() => setMobileMenu(false)}>Career guide & blog</a>{expiredArchive ? <a href="/" onClick={() => setMobileMenu(false)}>Live jobs</a> : <a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>}
+            <a href="#career-guide" onClick={event => { event.preventDefault(); setShowCareerGuide(true); setMobileMenu(false); window.setTimeout(() => document.getElementById('career-guide')?.scrollIntoView({behavior:'smooth',block:'start'}), 50) }}>Career guide & blog</a>{expiredArchive ? <a href="/" onClick={() => setMobileMenu(false)}>Live jobs</a> : <a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>}
             <a href="#contact" onClick={() => setMobileMenu(false)}>Contact</a>
           </nav>
         </div>
@@ -675,8 +676,9 @@ export default function App() {
             <button type="button" className={activeHowStep===2?'step how-step active':'step how-step'} aria-expanded={activeHowStep===2} onClick={()=>setActiveHowStep(activeHowStep===2?-1:2)}><span>03</span><div><h3>Apply <b>{activeHowStep===2?'−':'+'}</b></h3><p>Follow the employer's application instructions.</p>{activeHowStep===2&&<div className="how-step-detail">Job details mein diya gaya official apply link, email ya phone use karein. Apna CV aur documents tayyar rakhein, form sahi bharein aur application submit karne ke baad confirmation sambhal kar rakhein. NaukriGhar par job dekhna free hai; hiring ka faisla employer karta hai.</div>}</div></button>
           </div>
         </section>
-        <section className="career-guide-section container" id="career-guide">
+        {showCareerGuide && <section className="career-guide-section container" id="career-guide" aria-label="NaukriGhar career guide and blog">
           <div className="career-guide-card">
+            <button className="career-guide-close" type="button" onClick={() => setShowCareerGuide(false)} aria-label="Close career guide"><X size={18}/> Close</button>
             <div className="career-guide-kicker">NAUKRIGHAR CAREER GUIDE · JOB SEEKER TIPS</div>
             <h2>Pakistan mein apni dream job kaise dhoondein?</h2>
             <p className="career-guide-lead">Sahi job sirf milti nahi — use samajh kar, tayyari ke saath hasil kiya jata hai. NaukriGhar aapko opportunities dhoondhne aur behtar faisla karne mein madad deta hai.</p>
@@ -690,11 +692,11 @@ export default function App() {
               <a className="career-guide-cta" href="#jobs">Latest jobs explore karein <ArrowUpRight size={16}/></a>
             </div>
           </div>
-        </section>
+        </section>}
       </main>
       <footer className="site-footer" id="contact"><div className="container footer-main">
         <div className="footer-about"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.'}</p></div>
-        <div className="footer-column"><b>Explore</b><a href="#jobs">Latest jobs</a><a href="#categories">Job categories</a><a href="#how">How it works</a><a href="#career-guide">Career guide & blog</a></div>
+        <div className="footer-column"><b>Explore</b><a href="#jobs">Latest jobs</a><a href="#categories">Job categories</a><a href="#how">How it works</a><a href="#career-guide" onClick={event => { event.preventDefault(); setShowCareerGuide(true); window.setTimeout(() => document.getElementById('career-guide')?.scrollIntoView({behavior:'smooth',block:'start'}), 50) }}>Career guide & blog</a></div>
         <div className="footer-column"><b>Contact</b><a href="#jobs">Find a job</a><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a></div>
         <div className="footer-highlight"><span>YOUR CAREER, YOUR NEXT CHAPTER</span><h3>{siteSettings.footer_cta || 'Ready for a better opportunity?'}</h3><a href="#jobs">Start exploring <ArrowUpRight size={16}/></a></div>
       </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span></div></footer>
