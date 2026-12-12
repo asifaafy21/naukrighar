@@ -408,6 +408,7 @@ export default function App() {
   const [jobType, setJobType] = useState('All types')
   const [mobileMenu, setMobileMenu] = useState(false)
   const [heroSlide, setHeroSlide] = useState(0)
+  const [activeHowStep, setActiveHowStep] = useState(0)
   const [notice, setNotice] = useState('')
   const [selectedJob, setSelectedJob] = useState(null)
   const [shareNotice, setShareNotice] = useState('')
@@ -567,7 +568,8 @@ export default function App() {
           <nav className={mobileMenu ? 'nav-links open' : 'nav-links'} aria-hidden={!mobileMenu}>
             <a className="active" href="#jobs" onClick={() => setMobileMenu(false)}>Find Jobs</a>
             <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
-            <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>{expiredArchive ? <a href="/" onClick={() => setMobileMenu(false)}>Live jobs</a> : <a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>}
+            <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
+            <a href="#career-guide" onClick={() => setMobileMenu(false)}>Career guide & blog</a>{expiredArchive ? <a href="/" onClick={() => setMobileMenu(false)}>Live jobs</a> : <a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>}
             <a href="#contact" onClick={() => setMobileMenu(false)}>Contact</a>
           </nav>
         </div>
@@ -665,11 +667,34 @@ export default function App() {
           </section>
         </div>}
 
-        <section className="how-section container" id="how"><div className="how-intro"><div className="eyebrow dark">SIMPLE. CLEAR. YOURS.</div><h2>Your next job,<br/><em>in three steps.</em></h2><p>Less searching, more moving forward.</p></div><div className="steps"><div className="step"><span>01</span><div><h3>Discover</h3><p>Search opportunities by role, city and category.</p></div></div><div className="step"><span>02</span><div><h3>Explore</h3><p>Review job details and find the right fit.</p></div></div><div className="step"><span>03</span><div><h3>Apply</h3><p>Follow the employer's application instructions.</p></div></div></div></section>
+        <section className="how-section container" id="how">
+          <div className="how-intro"><div className="eyebrow dark">SIMPLE. CLEAR. YOURS.</div><h2>Your next job,<br/><em>in three steps.</em></h2><p>Har step par tap karein aur jaaniye ke NaukriGhar aapki job search ko kaise asaan banata hai.</p></div>
+          <div className="steps how-interactive">
+            <button type="button" className={activeHowStep===0?'step how-step active':'step how-step'} aria-expanded={activeHowStep===0} onClick={()=>setActiveHowStep(activeHowStep===0?-1:0)}><span>01</span><div><h3>Discover <b>{activeHowStep===0?'−':'+'}</b></h3><p>Search opportunities by role, city and category.</p>{activeHowStep===0&&<div className="how-step-detail">Search bar mein job title, skill ya company likhein. City select karein, ya Government, Teaching, Banking aur IT jaisi categories par tap karke relevant vacancies dekhein.</div>}</div></button>
+            <button type="button" className={activeHowStep===1?'step how-step active':'step how-step'} aria-expanded={activeHowStep===1} onClick={()=>setActiveHowStep(activeHowStep===1?-1:1)}><span>02</span><div><h3>Explore <b>{activeHowStep===1?'−':'+'}</b></h3><p>Review job details and find the right fit.</p>{activeHowStep===1&&<div className="how-step-detail">Kisi bhi job par “View job” dabayein. Yahan company, location, qualification, experience, salary (agar di gayi ho), last date aur apply karne ka tareeqa parhein. Deadline aur original employer notice zaroor check karein.</div>}</div></button>
+            <button type="button" className={activeHowStep===2?'step how-step active':'step how-step'} aria-expanded={activeHowStep===2} onClick={()=>setActiveHowStep(activeHowStep===2?-1:2)}><span>03</span><div><h3>Apply <b>{activeHowStep===2?'−':'+'}</b></h3><p>Follow the employer's application instructions.</p>{activeHowStep===2&&<div className="how-step-detail">Job details mein diya gaya official apply link, email ya phone use karein. Apna CV aur documents tayyar rakhein, form sahi bharein aur application submit karne ke baad confirmation sambhal kar rakhein. NaukriGhar par job dekhna free hai; hiring ka faisla employer karta hai.</div>}</div></button>
+          </div>
+        </section>
+        <section className="career-guide-section container" id="career-guide">
+          <div className="career-guide-card">
+            <div className="career-guide-kicker">NAUKRIGHAR CAREER GUIDE · JOB SEEKER TIPS</div>
+            <h2>Pakistan mein apni dream job kaise dhoondein?</h2>
+            <p className="career-guide-lead">Sahi job sirf milti nahi — use samajh kar, tayyari ke saath hasil kiya jata hai. NaukriGhar aapko opportunities dhoondhne aur behtar faisla karne mein madad deta hai.</p>
+            <div className="career-guide-body">
+              <h3>1. Apna career goal clear karein</h3><p>Sab se pehle sochiye ke aap kis field mein kaam karna chahte hain: government, private, teaching, banking, IT, medical ya koi aur sector. Apni education, skills, experience aur preferred city ko madde nazar rakhein.</p>
+              <h3>2. Rozana relevant jobs check karein</h3><p>NaukriGhar par job title, company, city aur category ke zariye vacancies explore karein. Sirf title na dekhein — qualification, experience, location aur last date bhi parhein taa-ke aap apne liye munasib vacancy chun sakein.</p>
+              <h3>3. CV aur documents tayyar rakhein</h3><p>Apna CV updated, saaf aur mukhtasar rakhein. Education certificates, experience letters aur zaroori documents ki readable copies tayyar rakhein. Har job ke mutabiq CV mein relevant skills ko numaya karein.</p>
+              <h3>4. Apply karne se pehle details verify karein</h3><p>Application sirf job notice mein diye gaye official employer link, email ya contact ke zariye bhejein. Employer aur vacancy ki authenticity check karein. Kisi ko job ke badle advance fee, password, OTP ya banking details na dein.</p>
+              <h3>5. Deadline se pehle apply karein</h3><p>Last date ka intezar na karein. Form submit karne se pehle spelling, contact number aur attached documents dobara check karein. Submission ka confirmation ya reference number save kar lein.</p>
+              <div className="career-guide-note"><b>NaukriGhar ka wada:</b> Hum Pakistan ki government aur private job opportunities ko aik jagah explore karne mein aapki madad karte hain. Final eligibility, deadline aur hiring details ke liye hamesha original employer advertisement ko zaroor dekhein.</div>
+              <a className="career-guide-cta" href="#jobs">Latest jobs explore karein <ArrowUpRight size={16}/></a>
+            </div>
+          </div>
+        </section>
       </main>
       <footer className="site-footer" id="contact"><div className="container footer-main">
         <div className="footer-about"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.'}</p></div>
-        <div className="footer-column"><b>Explore</b><a href="#jobs">Latest jobs</a><a href="#categories">Job categories</a><a href="#how">How it works</a></div>
+        <div className="footer-column"><b>Explore</b><a href="#jobs">Latest jobs</a><a href="#categories">Job categories</a><a href="#how">How it works</a><a href="#career-guide">Career guide & blog</a></div>
         <div className="footer-column"><b>Contact</b><a href="#jobs">Find a job</a><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a></div>
         <div className="footer-highlight"><span>YOUR CAREER, YOUR NEXT CHAPTER</span><h3>{siteSettings.footer_cta || 'Ready for a better opportunity?'}</h3><a href="#jobs">Start exploring <ArrowUpRight size={16}/></a></div>
       </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span></div></footer>
