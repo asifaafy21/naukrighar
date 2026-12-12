@@ -375,6 +375,14 @@ export default function App() {
   const [shareNotice, setShareNotice] = useState('')
   const [showAllJobs, setShowAllJobs] = useState(false)
   const [visibleCount, setVisibleCount] = useState(20)
+  const [siteSettings, setSiteSettings] = useState({})
+  const [refreshingJobs, setRefreshingJobs] = useState(false)
+  const [publicPage, setPublicPage] = useState(1)
+  const publicPageSize = 20
+  const [siteSettings, setSiteSettings] = useState({})
+  const [refreshingJobs, setRefreshingJobs] = useState(false)
+  const [publicPage, setPublicPage] = useState(1)
+  const publicPageSize = 20
 
   function openJob(job) {
     setSelectedJob(job)
@@ -418,11 +426,12 @@ export default function App() {
 
   async function loadJobs() {
     setLoading(true)
+    setRefreshingJobs(true)
     setNotice('')
     if (!isSupabaseConfigured) {
       setJobs([])
       setNotice('Website design is ready. Database connection will be enabled during deployment setup.')
-      setLoading(false)
+      setLoading(false); setRefreshingJobs(false)
       return
     }
     const { data, error } = await supabase.from('jobs')
@@ -437,9 +446,12 @@ export default function App() {
       setJobs(data || [])
     }
     setLoading(false)
+    setRefreshingJobs(false)
   }
 
   useEffect(() => { loadJobs() }, [])
+  useEffect(() => { if(!isSupabaseConfigured)return; supabase.from('site_settings').select('settings').eq('id',1).maybeSingle().then(({data})=>{if(data?.settings)setSiteSettings(data.settings)}) }, [])
+  useEffect(() => { if(siteSettings.favicon_url){let link=document.querySelector("link[rel~='icon']");if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link)}link.href=siteSettings.favicon_url} }, [siteSettings.favicon_url])
 
   useEffect(() => {
     if (!jobs.length) return
@@ -498,15 +510,16 @@ export default function App() {
 
   const availableCities = useMemo(() => [...new Set(jobs.flatMap(job => (job.city || '').split(',').map(value => value.trim()).filter(Boolean)))].filter(value => value && value.toLowerCase() !== 'pakistan').sort((a,b) => a.localeCompare(b)), [jobs])
   const categoryCount = name => jobs.filter(job => { const value=(job.category||'').toLowerCase(); return name==='All' || (name==='IT & Software' ? ['it','it & software','software'].some(x=>value.includes(x)) : value===name.toLowerCase() || value.includes(name.toLowerCase())) }).length
-  const shownJobs = showAllJobs ? filteredJobs.slice(0, visibleCount) : filteredJobs.slice(0, 4)
+  const publicPageCount = Math.max(1, Math.ceil(filteredJobs.length / publicPageSize))
+  const shownJobs = showAllJobs ? filteredJobs.slice((publicPage-1)*publicPageSize, publicPage*publicPageSize) : filteredJobs.slice(0, 4)
 
   return (
     <div className="site-shell">
-      <div className="brand-cover"><img src="/naukrighar-cover.svg" alt="NaukriGhar — Find, Apply, Grow" /></div>
-      <div className="topline"><div className="container topline-inner"><span>Pakistan's opportunities, all in one place</span><span className="topline-right">Government <i /> Private <i /> Newspaper jobs</span></div></div>
+      {siteSettings.banner_url && <div className="brand-cover"><img src={siteSettings.banner_url} alt={(siteSettings.site_name||'NaukriGhar')+' banner'} /></div>}
+      <div className="topline"><div className="container topline-inner"><span>{siteSettings.top_line || 'Pakistan’s opportunities, all in one place'}</span><span className="topline-right">Government <i /> Private <i /> Newspaper jobs</span></div></div>
       <header className="header">
         <div className="container nav">
-          <a className="brand" href="#"><img className="brand-dp" src="/naukrighar-dp.svg" alt="NaukriGhar logo" /><span>Naukri<span>Ghar</span><small>FIND · APPLY · GROW</small></span></a>
+          <a className="brand" href="#">{siteSettings.logo_url ? <img className="brand-dp" src={siteSettings.logo_url} alt="Website logo"/> : <img className="brand-dp" src="/naukrighar-dp.svg" alt="NaukriGhar logo"/>}<span>{siteSettings.site_name||'NaukriGhar'}<small>FIND · APPLY · GROW</small></span></a>
           <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
             <a className="active" href="#jobs" onClick={() => setMobileMenu(false)}>Find Jobs</a>
             <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
@@ -521,8 +534,8 @@ export default function App() {
           <div className="hero-pattern" />
           <div className="container hero-content">
             <div className="hero-copy"><div className="eyebrow"><span /> YOUR NEXT CHAPTER STARTS TODAY</div>
-              <h1>Pakistan's next big<br/><em>career move starts here.</em></h1>
-              <p>Explore government, private and newspaper vacancies from across Pakistan. Find the right role and take your next step with confidence.</p>
+              <h1>{siteSettings.hero_title || <>Pakistan's next big<br/><em>career move starts here.</em></>}</h1>
+              <p>{siteSettings.hero_subtitle || 'Explore government, private and newspaper vacancies from across Pakistan. Find the right role and take your next step with confidence.'}</p>
               <div className="hero-ctas"><a className="hero-primary" href="#jobs">Explore latest jobs <ArrowUpRight size={17}/></a><a className="hero-secondary" href="#categories">Browse categories</a></div>
               <div className="hero-points"><span><ShieldCheck size={16}/> Curated opportunities</span><span><MapPin size={16}/> All Pakistan</span></div>
             </div>
@@ -532,34 +545,34 @@ export default function App() {
 
         <section className="search-wrap container" aria-label="Search jobs">
           <div className="search-panel">
-            <div className="search-field"><Search size={20}/><input value={search} onChange={e => {setSearch(e.target.value);setShowAllJobs(true);setVisibleCount(20)}} placeholder="Job title, skill or company" aria-label="Search by job title, skill or company"/></div>
+            <div className="search-field"><Search size={20}/><input value={search} onChange={e => {setSearch(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}} placeholder="Job title, skill or company" aria-label="Search by job title, skill or company"/></div>
             <div className="search-divider"/>
-            <div className="select-field"><MapPin size={19}/><select value={city} onChange={e => {setCity(e.target.value);setShowAllJobs(true);setVisibleCount(20)}} aria-label="Select city">{cities.map(c => <option key={c}>{c}</option>)}</select></div>
+            <div className="select-field"><MapPin size={19}/><select value={city} onChange={e => {setCity(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}} aria-label="Select city">{cities.map(c => <option key={c}>{c}</option>)}</select></div>
             <button className="search-button" onClick={() => document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}><Search size={18}/> Search jobs</button>
           </div>
           <div className="popular"><b>Popular:</b>{['Government jobs','Teaching','Banking','IT jobs'].map((item,i)=><button key={item} onClick={()=>{setCategory(['Government','Teaching','Banking','IT & Software'][i]);setShowAllJobs(true);setVisibleCount(20);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>{item}</button>)}</div>
         </section>
 
         <section className="jobs-section" id="jobs"><div className="container">
-          <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>{showAllJobs || category !== 'All' || city !== 'All Pakistan' ? 'Explore ' : 'Just arrived — '}<em>{category !== 'All' ? category : city !== 'All Pakistan' ? city : 'latest jobs'}</em></h2><p>{showAllJobs ? 'Browse all matching vacancies. Use the side filters to narrow your search.' : 'Only the 4 newest openings appear here. Browse categories or locations for more.'}</p></div><button className="refresh-btn" onClick={loadJobs}><RefreshCw size={15}/> Refresh</button></div>
+          <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>{showAllJobs || category !== 'All' || city !== 'All Pakistan' ? 'Explore ' : 'Just arrived — '}<em>{category !== 'All' ? category : city !== 'All Pakistan' ? city : 'latest jobs'}</em></h2><p>{showAllJobs ? 'Browse all matching vacancies. Use the side filters to narrow your search.' : 'Only the 4 newest openings appear here. Browse categories or locations for more.'}</p></div><button className="refresh-btn" onClick={loadJobs} disabled={refreshingJobs}><RefreshCw size={15} className={refreshingJobs?'spin':''}/> {refreshingJobs?'Refreshing…':'Refresh'}</button></div>
           <div className="jobs-browse-layout">
             <aside className="jobs-sidebar">
               <div className="browse-panel" id="categories"><div className="browse-panel-heading"><BriefcaseBusiness size={17}/><b>Browse categories</b></div>
-                <button className={category==='All'?'browse-link active':'browse-link'} onClick={()=>{setCategory('All');setShowAllJobs(true);setVisibleCount(20)}}><span>All categories</span><small>{jobs.length}</small></button>
-                {categories.map(({name,icon:Icon})=><button key={name} className={category===name?'browse-link active':'browse-link'} onClick={()=>{setCategory(category===name?'All':name);setShowAllJobs(true);setVisibleCount(20)}}><span><Icon size={15}/>{name}</span><small>{categoryCount(name)}</small></button>)}
+                <button className={category==='All'?'browse-link active':'browse-link'} onClick={()=>{setCategory('All');setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><span>All categories</span><small>{jobs.length}</small></button>
+                {categories.map(({name,icon:Icon})=><button key={name} className={category===name?'browse-link active':'browse-link'} onClick={()=>{setCategory(category===name?'All':name);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><span><Icon size={15}/>{name}</span><small>{categoryCount(name)}</small></button>)}
               </div>
               <div className="browse-panel"><div className="browse-panel-heading"><MapPin size={17}/><b>Browse locations</b></div>
-                <button className={city==='All Pakistan'?'browse-link active':'browse-link'} onClick={()=>{setCity('All Pakistan');setShowAllJobs(true);setVisibleCount(20)}}><span>All Pakistan</span><small>{jobs.length}</small></button>
-                {availableCities.map(name=><button key={name} className={city===name?'browse-link active':'browse-link'} onClick={()=>{setCity(city===name?'All Pakistan':name);setShowAllJobs(true);setVisibleCount(20)}}><span><MapPin size={14}/>{name}</span><small>{jobs.filter(job=>(job.city||'').toLowerCase().includes(name.toLowerCase())).length}</small></button>)}
+                <button className={city==='All Pakistan'?'browse-link active':'browse-link'} onClick={()=>{setCity('All Pakistan');setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><span>All Pakistan</span><small>{jobs.length}</small></button>
+                {availableCities.map(name=><button key={name} className={city===name?'browse-link active':'browse-link'} onClick={()=>{setCity(city===name?'All Pakistan':name);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><span><MapPin size={14}/>{name}</span><small>{jobs.filter(job=>(job.city||'').toLowerCase().includes(name.toLowerCase())).length}</small></button>)}
               </div>
               {(category!=='All'||city!=='All Pakistan'||search||jobType!=='All types')&&<button className="clear-browse" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false);setVisibleCount(20)}}>Clear all filters</button>}
             </aside>
             <div className="job-results">
-              <div className="results-toolbar"><div><b>{filteredJobs.length}</b> matching jobs <span>·</span> {showAllJobs?'All matching vacancies':'Latest 4 vacancies'}</div><select value={jobType} onChange={e=>{setJobType(e.target.value);setShowAllJobs(true);setVisibleCount(20)}}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select></div>
+              <div className="results-toolbar"><div><b>{filteredJobs.length}</b> matching jobs <span>·</span> {showAllJobs?'All matching vacancies':'Latest 4 vacancies'}</div><select value={jobType} onChange={e=>{setJobType(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select></div>
               {notice && <div className="notice">{notice}</div>}
-              {loading ? <div className="empty-state"><div className="loader"/><b>Finding fresh opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{shownJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>No matching jobs right now</h3><p>Try another category or location to see more opportunities.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false)}}>Clear filters</button></div>}
+              {loading ? <div className="empty-state"><div className="loader"/><b>Finding fresh opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{shownJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{job.company_logo_url ? <img src={job.company_logo_url} alt={job.company+' logo'}/> : (job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>No matching jobs right now</h3><p>Try another category or location to see more opportunities.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false)}}>Clear filters</button></div>}
               {!loading && filteredJobs.length>4 && !showAllJobs && <button className="view-all-jobs" onClick={()=>{setShowAllJobs(true);setVisibleCount(20)}}>View all {filteredJobs.length} jobs <ArrowUpRight size={17}/></button>}
-              {!loading && showAllJobs && visibleCount<filteredJobs.length && <button className="view-all-jobs" onClick={()=>setVisibleCount(value=>value+20)}>Load 20 more jobs <ArrowUpRight size={17}/></button>}
+              {!loading && showAllJobs && filteredJobs.length>publicPageSize && <div className="public-pagination"><span>Page {publicPage} of {publicPageCount} · Showing {shownJobs.length} of {filteredJobs.length}</span><div><button type="button" disabled={publicPage<=1} onClick={()=>{setPublicPage(p=>Math.max(1,p-1));document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>← Previous</button><button type="button" disabled={publicPage>=publicPageCount} onClick={()=>{setPublicPage(p=>Math.min(publicPageCount,p+1));document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>Next →</button></div></div>}
             </div>
           </div>
         </div></section>
@@ -600,10 +613,10 @@ export default function App() {
         <section className="how-section container" id="how"><div className="how-intro"><div className="eyebrow dark">SIMPLE. CLEAR. YOURS.</div><h2>Your next job,<br/><em>in three steps.</em></h2><p>Less searching, more moving forward.</p></div><div className="steps"><div className="step"><span>01</span><div><h3>Discover</h3><p>Search opportunities by role, city and category.</p></div></div><div className="step"><span>02</span><div><h3>Explore</h3><p>Review job details and find the right fit.</p></div></div><div className="step"><span>03</span><div><h3>Apply</h3><p>Follow the employer's application instructions.</p></div></div></div></section>
       </main>
       <footer className="site-footer" id="contact"><div className="container footer-main">
-        <div className="footer-about"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.</p></div>
+        <div className="footer-about"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.'}</p></div>
         <div className="footer-column"><b>Explore</b><a href="#jobs">Latest jobs</a><a href="#categories">Job categories</a><a href="#how">How it works</a></div>
         <div className="footer-column"><b>For everyone</b><a href="#jobs">Find a job</a><a href="#contact">Contact</a></div>
-        <div className="footer-highlight"><span>YOUR CAREER, YOUR NEXT CHAPTER</span><h3>Ready for a better opportunity?</h3><a href="#jobs">Start exploring <ArrowUpRight size={16}/></a></div>
+        <div className="footer-highlight"><span>YOUR CAREER, YOUR NEXT CHAPTER</span><h3>{siteSettings.footer_cta || 'Ready for a better opportunity?'}</h3><a href="#jobs">Start exploring <ArrowUpRight size={16}/></a></div>
       </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span><span>Made for job seekers across Pakistan.</span></div></footer>
     </div>
   )
