@@ -436,10 +436,11 @@ export default function App() {
 
   return (
     <div className="site-shell">
+      <div className="brand-cover"><img src="/naukrighar-cover.svg" alt="NaukriGhar — Find, Apply, Grow" /></div>
       <div className="topline"><div className="container topline-inner"><span>Pakistan's opportunities, all in one place</span><span className="topline-right">Government <i /> Private <i /> Newspaper jobs</span></div></div>
       <header className="header">
         <div className="container nav">
-          <a className="brand" href="#"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a>
+          <a className="brand" href="#"><img className="brand-dp" src="/naukrighar-dp.svg" alt="NaukriGhar logo" /><span>Naukri<span>Ghar</span><small>FIND · APPLY · GROW</small></span></a>
           <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
             <a className="active" href="#jobs" onClick={() => setMobileMenu(false)}>Find Jobs</a>
             <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
