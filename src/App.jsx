@@ -449,7 +449,7 @@ function NewspaperCutting({ job, side, fallbackTitle, onOpen }) {
 
 export default function App() {
   if (window.location.pathname.replace(/\/$/, '') === '/admin') return <AdminPanel />
-  const expiredArchive = window.location.pathname.replace(/\/$/, '') === '/expired-jobs'
+  const expiredArchive = false
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -531,7 +531,7 @@ export default function App() {
     }
     const { data, error } = await supabase.from('jobs')
       .select('id,title,company,city,category,tags,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,application_email,contact_phone,source_name,source_url,department,salary,experience,qualification,apply_instructions,company_logo_url,status')
-      .eq('status', expiredArchive ? 'expired' : 'published')
+      .in('status', ['published', 'expired'])
       .order('posted_at', { ascending: false })
       .limit(300)
     if (error) {
@@ -588,9 +588,6 @@ export default function App() {
 
   const filteredJobs = useMemo(() => jobs.filter(job => {
     const now = new Date()
-    const withinLastDate = !job.last_date || new Date(job.last_date + 'T23:59:59') >= now
-    const withinExpiry = !job.expires_at || new Date(job.expires_at) >= now
-    if (!expiredArchive && (!withinLastDate || !withinExpiry)) return false
     const haystack = [job.title, job.company, job.city, job.category, job.description].filter(Boolean).join(' ').toLowerCase()
     const matchesSearch = !search || haystack.includes(search.toLowerCase())
     const matchesCity = city === 'All Pakistan' || (job.city || '').toLowerCase().split(',').map(x => x.trim()).includes(city.toLowerCase()) || (job.city || '').toLowerCase().includes(city.toLowerCase())
@@ -629,7 +626,7 @@ export default function App() {
               {openMenuSection === 'locations' && <div className="menu-filter-options"><button type="button" className={city === 'All Pakistan' ? 'menu-filter-option selected' : 'menu-filter-option'} onClick={() => {setCity('All Pakistan');setShowAllJobs(true);setPublicPage(1);setMobileMenu(false);setOpenMenuSection('')}}><span>All Pakistan</span>{city === 'All Pakistan' && <Check size={15}/>}</button>{locationOptions.map(name => <button type="button" key={name} className={city === name ? 'menu-filter-option selected' : 'menu-filter-option'} onClick={() => {setCity(name);setShowAllJobs(true);setPublicPage(1);setMobileMenu(false);setOpenMenuSection('')}}><span><MapPin size={14}/>{name}</span>{city === name && <Check size={15}/>}</button>)}</div>}
             </div>
             <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
-            <a href="#career-guide" onClick={event => { event.preventDefault(); setShowCareerGuide(true); setMobileMenu(false); window.setTimeout(() => document.getElementById('career-guide')?.scrollIntoView({behavior:'smooth',block:'start'}), 50) }}>Career guide & blog</a>{expiredArchive ? <a href="/" onClick={() => setMobileMenu(false)}>Live jobs</a> : <a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>}
+            <a href="#career-guide" onClick={event => { event.preventDefault(); setShowCareerGuide(true); setMobileMenu(false); window.setTimeout(() => document.getElementById('career-guide')?.scrollIntoView({behavior:'smooth',block:'start'}), 50) }}>Career guide & blog</a><a href="#jobs" onClick={() => setMobileMenu(false)}>Jobs</a>
             <a href="#contact" onClick={() => setMobileMenu(false)}>Contact</a>
           </nav>
         </div>
@@ -678,7 +675,7 @@ export default function App() {
             <div className="job-results">
               <div className="results-toolbar"><div><b>{filteredJobs.length}</b> matching jobs <span>·</span> {showAllJobs?'All matching vacancies':'Latest 4 vacancies'}</div><select value={jobType} onChange={e=>{setJobType(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select></div>
               {notice && <div className="notice">{notice}</div>}
-              {loading ? <div className="empty-state"><div className="loader"/><b>Finding fresh opportunities...</b></div> : filteredJobs.length ? <><div className="job-list">{shownJobs.map((job)=><article className="job-card" key={job.id}><div className="company-logo">{job.company_logo_url ? <img src={job.company_logo_url} alt={job.company+' logo'}/> : (job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{expiredArchive && <span className="expired-badge">Expired</span>}{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div>{!expiredArchive && shownJobs.length > 0 && <AdsterraNative/>}</> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>No matching jobs right now</h3><p>Try another category or location to see more opportunities.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false)}}>Clear filters</button></div>}
+              {loading ? <div className="empty-state"><div className="loader"/><b>Finding fresh opportunities...</b></div> : filteredJobs.length ? <><div className="job-list">{shownJobs.map((job)=><article className="job-card" key={job.id}><div className="company-logo">{job.company_logo_url ? <img src={job.company_logo_url} alt={job.company+' logo'}/> : (job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{((job.last_date && new Date(job.last_date + 'T23:59:59') < new Date()) || (job.expires_at && new Date(job.expires_at) < new Date()) || job.status === 'expired') && <span className="expired-badge">Expired</span>}{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div>{!expiredArchive && shownJobs.length > 0 && <AdsterraNative/>}</> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>No matching jobs right now</h3><p>Try another category or location to see more opportunities.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false)}}>Clear filters</button></div>}
               {!loading && filteredJobs.length>4 && !showAllJobs && <button className="view-all-jobs" onClick={()=>{setShowAllJobs(true);setVisibleCount(20)}}>View all {filteredJobs.length} jobs <ArrowUpRight size={17}/></button>}
               {!loading && showAllJobs && filteredJobs.length>publicPageSize && <div className="public-pagination"><span>Page {publicPage} of {publicPageCount} · Showing {shownJobs.length} of {filteredJobs.length}</span><div><button type="button" disabled={publicPage<=1} onClick={()=>{setPublicPage(p=>Math.max(1,p-1));document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>← Previous</button><button type="button" disabled={publicPage>=publicPageCount} onClick={()=>{setPublicPage(p=>Math.min(publicPageCount,p+1));document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>Next →</button></div></div>}
             </div>
