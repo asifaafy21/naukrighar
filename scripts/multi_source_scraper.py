@@ -334,7 +334,7 @@ def normalize(item, source):
     if not title or not company or not url or not url.startswith("http"):
         return None
     # Reject category/index/editorial pages; keep individual vacancy notices.
-    if re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|jobs by newspaper|jobs by testing agencies|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job)\b", title, re.I):
+    if re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|jobs by newspaper|jobs by testing agencies|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi|kpk|sindh|punjab|balochistan)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job|(?:fpsc|ppsc|spsc|bpsc|kppsc|ajkpsc) jobs|pak army jobs|police jobs in pakistan|bank jobs in pakistan|teaching jobs in pakistan|railway jobs in pakistan|national job portal jobs)\b", title, re.I):
         return None
     deadline = date_value(item.get("last_date"))
     apply_url = clean(item.get("apply_url"))
