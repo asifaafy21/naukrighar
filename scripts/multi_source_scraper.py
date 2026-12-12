@@ -16,7 +16,6 @@ from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin, urlparse
-from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -69,7 +68,7 @@ def date_value(value):
     s = normalize_digits(value).strip().replace("،", ",")
     for urdu, english in URDU_MONTHS.items():
         s = s.replace(urdu, english)
-    s = re.sub(r"\\s+", " ", s)
+    s = re.sub(r"\s+", " ", s)
     for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%d.%m.%Y",
                 "%d-%m-%y", "%d/%m/%y", "%d.%m.%y",
                 "%d %B %Y", "%d %b %Y", "%B %d, %Y", "%b %d, %Y"):
@@ -89,14 +88,14 @@ def date_value(value):
 
 def email_from(text):
     normalized = normalize_digits(text)
-    m = re.search(r"[A-Z0-9._%+-]+\\s*@\\s*[A-Z0-9.-]+\\s*\\.\\s*[A-Z]{2,}", normalized, re.I)
-    return re.sub(r"\\s+", "", m.group(0)).lower() if m else None
+    m = re.search(r"[A-Z0-9._%+-]+\s*@\s*[A-Z0-9.-]+\s*\.\s*[A-Z]{2,}", normalized, re.I)
+    return re.sub(r"\s+", "", m.group(0)).lower() if m else None
 
 def phone_from(text):
     normalized = normalize_digits(text)
-    matches = re.findall(r"(?:\\+92|0092|0)\\s?[0-9][0-9\\s().-]{7,16}", normalized)
+    matches = re.findall(r"(?:\+92|0092|0)\s?[0-9][0-9\s().-]{7,16}", normalized)
     for item in matches:
-        digits = re.sub(r"\\D", "", item)
+        digits = re.sub(r"\D", "", item)
         if digits.startswith("0092"):
             digits = "0" + digits[4:]
         elif digits.startswith("92") and len(digits) >= 12:
@@ -229,7 +228,7 @@ def extract_detail(url, source):
         return []
 
     company = ""
-    aggregator_names = r"(dailyads|asami|pakrozgar|skillzdunya|pakistan jobs bank|rozee|mustakbil|paperpk|jobz\\.pk|ilmkidunya)"
+    aggregator_names = r"(dailyads|asami|pakrozgar|skillzdunya|pakistan jobs bank|rozee|mustakbil|paperpk|jobz\.pk|ilmkidunya)"
     for key in ("og:site_name", "author"):
         meta = soup.find("meta", attrs={"property": key}) or soup.find("meta", attrs={"name": key})
         candidate = clean(meta.get("content")) if meta else ""
@@ -292,7 +291,7 @@ def extract_detail(url, source):
 
     deadline = None
     date_patterns = (
-        r"(?:last date|closing date|deadline|apply before|applications? close(?:s)? on|last date to apply|آخری تاریخ|درخواست دینے کی آخری تاریخ)\\s*[:：-]?\\s*(\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}|\\d{1,2}\\s+[A-Za-zآ-ی]+\\s+\\d{4}|\\d{4}-\\d{2}-\\d{2})",
+        r"(?:last date|closing date|deadline|apply before|applications? close(?:s)? on|last date to apply|آخری تاریخ|درخواست دینے کی آخری تاریخ)\s*[:：-]?\s*(\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{1,2}\s+[A-Za-zآ-ی]+\s+\d{4}|\d{4}-\d{2}-\d{2})",
     )
     for pattern in date_patterns:
         dm = re.search(pattern, normalize_digits(body), re.I)
@@ -386,7 +385,7 @@ def normalize(item, source):
     ):
         return None
     # Reject category/index/editorial pages and generic page headings.
-    generic_title = re.search(r"\\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|latest jobs in pakistan|jobs by newspaper|jobs by testing agencies|search jobs in pakistan|support a project|projects of skmt|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi|kpk|sindh|punjab|balochistan)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job|(?:fpsc|ppsc|spsc|bpsc|kppsc|ajkpsc) jobs|pak army jobs|police jobs in pakistan|bank jobs in pakistan|teaching jobs in pakistan|railway jobs in pakistan|national job portal jobs|your first job starts|latest jobs 20\\d{2})\\b", title, re.I)
+    generic_title = re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|latest jobs in pakistan|jobs by newspaper|jobs by testing agencies|search jobs in pakistan|support a project|projects of skmt|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi|kpk|sindh|punjab|balochistan)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job|(?:fpsc|ppsc|spsc|bpsc|kppsc|ajkpsc) jobs|pak army jobs|police jobs in pakistan|bank jobs in pakistan|teaching jobs in pakistan|railway jobs in pakistan|national job portal jobs|your first job starts|latest jobs 20\d{2})\b", title, re.I)
     path = urlparse(url).path.lower().rstrip("/")
     index_paths = ("/jobs", "/jobs/in/karachi", "/jobs/in/lahore", "/jobs/in/islamabad",
                    "/jobs/private", "/jobs/remote", "/freshers-jobs", "/female-jobs",
