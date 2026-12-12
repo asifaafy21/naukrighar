@@ -531,7 +531,7 @@ export default function App() {
           <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
             <a className="active" href="#jobs" onClick={() => setMobileMenu(false)}>Find Jobs</a>
             <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
-            <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a><a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>
+            <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>{expiredArchive ? <a href="/" onClick={() => setMobileMenu(false)}>Live jobs</a> : <a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>}
           </nav>
           <button className="menu-btn" aria-label="Toggle menu" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
         </div>
