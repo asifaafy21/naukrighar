@@ -965,3 +965,13 @@ body{background:#f5f7fa;color:#24364b}
 .admin-message{border-radius:12px;border:1px solid #c9def8;background:#edf5ff;color:#174b88;padding:13px 16px}
 @media(max-width:850px){.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-welcome-card{align-items:flex-start;flex-direction:column}.admin-overview-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.admin-top{height:66px;padding:0 14px}.admin-container{padding:25px 13px 45px}.admin-heading{align-items:flex-start;gap:14px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.admin-stats>div{padding:15px}.admin-stats b{font-size:25px}.visitor-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-welcome-card{padding:22px 19px}.admin-welcome-card h2{font-size:21px}.admin-quick-actions{width:100%}.admin-quick-actions button{flex:1}.admin-overview-panel{padding:17px}.admin-account-panel,.admin-list-panel,.admin-site-editor,.admin-editor-panel{padding:17px}.admin-job-actions{flex-wrap:wrap}}
+
+
+/* Make every footer text element pure white for clear contrast */
+.site-footer,
+.site-footer *:not(svg):not(path) { color: #fff !important; }
+.site-footer a,
+.site-footer a:visited,
+.site-footer a:hover,
+.site-footer a:focus { color: #fff !important; }
+.site-footer .footer-highlight span { color: #fff !important; }
