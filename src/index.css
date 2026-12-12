@@ -1458,3 +1458,39 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
 .header .menu-filter-option.selected,.header .menu-filter-option:hover{background:#1b5747!important;color:#fff!important}
 .header .menu-filter-toggle:hover{color:#a6e5d1!important}
 .expired-badge{background:#fff0e8!important;color:#a74717!important;border:1px solid #f3c8ad!important}
+
+
+/* NaukriGhar brand alignment: green, deep navy and warm white */
+:root{--ng-green:#07966f;--ng-green-dark:#067a5c;--ng-green-soft:#e9f7f1;--ng-navy:#17182f}
+.topline{background:var(--ng-navy)!important}
+.brand>span:last-child,.brand>span:last-child>span,.footer-brand>span:last-child,.footer-brand>span:last-child>span{color:var(--ng-navy)!important}
+.brand-dp{border-radius:12px;background:#e9f7f1}
+.brand-mark,.footer-brand .brand-mark{background:var(--ng-green)!important;color:#fff!important}
+.menu-btn{color:var(--ng-green-dark)!important;border-color:#cce9dd!important}
+.nav-links a.active,.nav-links a:hover,.text-link{color:var(--ng-green-dark)!important}
+.post-btn,.search-button,.hero-primary{background:var(--ng-green)!important;color:#071b14!important}
+.post-btn:hover,.search-button:hover,.hero-primary:hover{background:var(--ng-green-dark)!important;color:#fff!important}
+.hero{background:linear-gradient(105deg,#f5fbf8 0%,#e8f6ef 58%,#bfe8d4 100%)!important;color:var(--ng-navy)}
+.hero h1,.section h2,.how-section h2{color:var(--ng-navy)}
+.hero h1 em,.section h2 em,.how-section h2 em{color:var(--ng-green-dark)!important}
+.hero .eyebrow,.eyebrow{color:var(--ng-green-dark)!important}
+.hero .eyebrow>span{background:var(--ng-green)!important}
+.hero-points svg{color:var(--ng-green)!important}
+.art-icon,.art-pill,.note-check{background:var(--ng-green-soft)!important;color:var(--ng-green-dark)!important}
+.category-card:hover,.category-card.selected{border-color:#80c9a9!important;background:#f4fbf7!important}
+.category-icon,.tone-0,.tone-1,.tone-5{background:var(--ng-green-soft)!important;color:var(--ng-green-dark)!important}
+.jobs-section{background:#f5f8f6!important}
+.refresh-btn,.outline-btn{border-color:#b9dfcd!important;color:var(--ng-green-dark)!important}
+.view-all-jobs{background:var(--ng-green)!important;color:#071b14!important;border:1px solid var(--ng-green)!important;font-weight:900}
+.view-all-jobs:hover{background:var(--ng-green-dark)!important;color:#fff!important;border-color:var(--ng-green-dark)!important}
+.public-pagination{border-color:#d7e9df!important;background:#fff!important}
+.public-pagination button{border-color:#b9dfcd!important;background:var(--ng-green)!important;color:#071b14!important}
+.public-pagination button:hover:not(:disabled){background:var(--ng-green-dark)!important;color:#fff!important}
+.public-pagination button:disabled{opacity:.4}
+.how-section{background:#f5f8f6!important}
+.step{border-left-color:#b9dfcd!important}
+.step>span{color:var(--ng-green-dark)!important}
+.footer-main,.site-footer,footer{background:var(--ng-navy)!important}
+.footer-highlight a,.footer-column a:hover{color:#75d5ad!important}
+.expired-badge{background:#fff0e8!important;color:#a94316!important}
+@media(max-width:620px){.menu-btn{color:var(--ng-green-dark)!important}.view-all-jobs{background:var(--ng-green)!important;color:#071b14!important}.public-pagination button{background:var(--ng-green)!important;color:#071b14!important}}
