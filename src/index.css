@@ -1263,3 +1263,16 @@ body{background:#f5f7fa;color:#24364b}
   .nav-links.open{max-height:calc(100dvh - 80px);overflow-y:auto}
   .menu-filter-toggle{min-height:46px;font-size:13px}
 }
+
+
+/* Keep the full navigation and its category/location pickers inside the three-dot menu on every screen */
+.header .menu-btn{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #dbeafe;border-radius:10px;background:#fff;color:#123c7c;cursor:pointer}
+.header .nav-links{display:none;position:absolute;top:calc(100% + 6px);left:auto;right:0;width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 100px);overflow-y:auto;flex-direction:column;align-items:stretch;gap:0;padding:10px;background:#fff;border:1px solid #e1e8f2;border-radius:12px;box-shadow:0 16px 36px #0b2d5520}
+.header .nav-links.open{display:flex}
+.header .nav-links>a{padding:12px;border-radius:7px}
+.header .nav-links>a:hover{background:#f3f7fc}
+.menu-filter-group{width:100%;flex:none}
+@media(max-width:620px){
+  .header .menu-btn{display:grid;width:40px;height:40px;padding:0}
+  .header .nav-links{left:0;right:0;top:65px;width:100%;max-height:calc(100dvh - 80px)}
+}
