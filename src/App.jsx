@@ -313,6 +313,8 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [selectedJob, setSelectedJob] = useState(null)
   const [shareNotice, setShareNotice] = useState('')
+  const [showAllJobs, setShowAllJobs] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(20)
 
   function openJob(job) {
     setSelectedJob(job)
@@ -367,7 +369,7 @@ export default function App() {
       .select('id,title,company,city,category,tags,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,application_email,contact_phone,source_name,source_url,department,salary,experience,qualification,apply_instructions')
       .eq('status', 'published')
       .order('posted_at', { ascending: false })
-      .limit(50)
+      .limit(300)
     if (error) {
       setNotice('Jobs could not be loaded right now. Please try again shortly.')
       setJobs([])
@@ -423,7 +425,7 @@ export default function App() {
     if (!withinLastDate || !withinExpiry) return false
     const haystack = [job.title, job.company, job.city, job.category, job.description].filter(Boolean).join(' ').toLowerCase()
     const matchesSearch = !search || haystack.includes(search.toLowerCase())
-    const matchesCity = city === 'All Pakistan' || (job.city || '').toLowerCase() === city.toLowerCase()
+    const matchesCity = city === 'All Pakistan' || (job.city || '').toLowerCase().split(',').map(x => x.trim()).includes(city.toLowerCase()) || (job.city || '').toLowerCase().includes(city.toLowerCase())
     const jobCategory = (job.category || '').toLowerCase().trim()
     const matchesCategory = category === 'All' || (category === 'IT & Software'
       ? ['it & software', 'it', 'software'].some(term => jobCategory.includes(term))
@@ -433,6 +435,10 @@ export default function App() {
     const matchesType = jobType === 'All types' || (job.job_type || '').toLowerCase().replace('_', ' ') === jobType.toLowerCase()
     return matchesSearch && matchesCity && matchesCategory && matchesType
   }), [jobs, search, city, category, jobType])
+
+  const availableCities = useMemo(() => [...new Set(jobs.flatMap(job => (job.city || '').split(',').map(value => value.trim()).filter(Boolean)))].filter(value => value && value.toLowerCase() !== 'pakistan').sort((a,b) => a.localeCompare(b)), [jobs])
+  const categoryCount = name => jobs.filter(job => { const value=(job.category||'').toLowerCase(); return name==='All' || (name==='IT & Software' ? ['it','it & software','software'].some(x=>value.includes(x)) : value===name.toLowerCase() || value.includes(name.toLowerCase())) }).length
+  const shownJobs = showAllJobs ? filteredJobs.slice(0, visibleCount) : filteredJobs.slice(0, 4)
 
   return (
     <div className="site-shell">
@@ -474,16 +480,28 @@ export default function App() {
           <div className="popular"><b>Popular:</b>{['Government jobs','Teaching','Banking','IT jobs'].map((item,i)=><button key={item} onClick={()=>{setCategory(['Government','Teaching','Banking','IT & Software'][i]);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>{item}</button>)}</div>
         </section>
 
-        <section className="section container" id="categories">
-          <div className="section-heading"><div><div className="eyebrow dark">EXPLORE OPPORTUNITIES</div><h2>Browse by <em>category</em></h2><p>Find the field that fits your ambition.</p></div><a className="text-link" href="#jobs">Explore all jobs <ArrowUpRight size={16}/></a></div>
-          <div className="category-grid">{categories.map(({name,icon:Icon},i)=><button key={name} className={category===name?'category-card selected':'category-card'} onClick={()=>{setCategory(category===name?'All':name);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}><span className={'category-icon tone-'+i}><Icon size={21}/></span><span><b>{name}</b><small>Explore opportunities</small></span><ArrowUpRight className="category-arrow" size={17}/></button>)}</div>
-        </section>
-
         <section className="jobs-section" id="jobs"><div className="container">
-          <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>Latest <em>jobs</em></h2><p>New openings to help you take the next step.</p></div><button className="refresh-btn" onClick={loadJobs}><RefreshCw size={15}/> Refresh</button></div>
-          <div className="filters"><div className="filter-label"><BriefcaseBusiness size={17}/> Filter jobs</div><select value={category} onChange={e=>setCategory(e.target.value)}><option value="All">All categories</option>{categories.map(c=><option key={c.name} value={c.name}>{c.name}</option>)}</select><select value={jobType} onChange={e=>setJobType(e.target.value)}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select><span className="result-count">{filteredJobs.length} opportunities</span></div>
-          {notice && <div className="notice">{notice}</div>}
-          {loading ? <div className="empty-state"><div className="loader"/><b>Finding opportunities...</b></div> : filteredJobs.length ? <div className="jobs-editorial-layout"><NewspaperCutting job={filteredJobs.find(job => /government|public|authority|department|suthra|nacta|spsc/i.test([job.category,job.company,job.title].join(' '))) || filteredJobs[0]} side="GOVT & SEMI-GOVT" fallbackTitle="Government vacancies" onOpen={openJob}/><div className="job-list">{filteredJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div><NewspaperCutting job={filteredJobs.find(job => !/government|public|authority|department|suthra|nacta|spsc/i.test([job.category,job.company,job.title].join(' ')) && !job.is_newspaper) || filteredJobs[0]} side="PRIVATE SECTOR" fallbackTitle="Private company openings" onOpen={openJob}/></div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>Good opportunities are on the way</h3><p>There are no published jobs to show just yet. Please check again soon.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types')}}>Clear filters</button></div>}
+          <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>{showAllJobs || category !== 'All' || city !== 'All Pakistan' ? 'Explore ' : 'Just arrived — '}<em>{category !== 'All' ? category : city !== 'All Pakistan' ? city : 'latest jobs'}</em></h2><p>{showAllJobs ? 'Browse all matching vacancies. Use the side filters to narrow your search.' : 'Only the 4 newest openings appear here. Browse categories or locations for more.'}</p></div><button className="refresh-btn" onClick={loadJobs}><RefreshCw size={15}/> Refresh</button></div>
+          <div className="jobs-browse-layout">
+            <aside className="jobs-sidebar">
+              <div className="browse-panel"><div className="browse-panel-heading"><BriefcaseBusiness size={17}/><b>Browse categories</b></div>
+                <button className={category==='All'?'browse-link active':'browse-link'} onClick={()=>{setCategory('All');setShowAllJobs(true);setVisibleCount(20)}}><span>All categories</span><small>{jobs.length}</small></button>
+                {categories.map(({name,icon:Icon})=><button key={name} className={category===name?'browse-link active':'browse-link'} onClick={()=>{setCategory(category===name?'All':name);setShowAllJobs(true);setVisibleCount(20)}}><span><Icon size={15}/>{name}</span><small>{categoryCount(name)}</small></button>)}
+              </div>
+              <div className="browse-panel"><div className="browse-panel-heading"><MapPin size={17}/><b>Browse locations</b></div>
+                <button className={city==='All Pakistan'?'browse-link active':'browse-link'} onClick={()=>{setCity('All Pakistan');setShowAllJobs(true);setVisibleCount(20)}}><span>All Pakistan</span><small>{jobs.length}</small></button>
+                {availableCities.map(name=><button key={name} className={city===name?'browse-link active':'browse-link'} onClick={()=>{setCity(city===name?'All Pakistan':name);setShowAllJobs(true);setVisibleCount(20)}}><span><MapPin size={14}/>{name}</span><small>{jobs.filter(job=>(job.city||'').toLowerCase().includes(name.toLowerCase())).length}</small></button>)}
+              </div>
+              {(category!=='All'||city!=='All Pakistan'||search||jobType!=='All types')&&<button className="clear-browse" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false);setVisibleCount(20)}}>Clear all filters</button>}
+            </aside>
+            <div className="job-results">
+              <div className="results-toolbar"><div><b>{filteredJobs.length}</b> matching jobs <span>·</span> {showAllJobs?'All matching vacancies':'Latest 4 vacancies'}</div><select value={jobType} onChange={e=>{setJobType(e.target.value);setShowAllJobs(true);setVisibleCount(20)}}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select></div>
+              {notice && <div className="notice">{notice}</div>}
+              {loading ? <div className="empty-state"><div className="loader"/><b>Finding fresh opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{shownJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{(job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>No matching jobs right now</h3><p>Try another category or location to see more opportunities.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false)}}>Clear filters</button></div>}
+              {!loading && filteredJobs.length>4 && !showAllJobs && <button className="view-all-jobs" onClick={()=>{setShowAllJobs(true);setVisibleCount(20)}}>View all {filteredJobs.length} jobs <ArrowUpRight size={17}/></button>}
+              {!loading && showAllJobs && visibleCount<filteredJobs.length && <button className="view-all-jobs" onClick={()=>setVisibleCount(value=>value+20)}>Load 20 more jobs <ArrowUpRight size={17}/></button>}
+            </div>
+          </div>
         </div></section>
 
         {selectedJob && <div className="job-modal-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) closeJob() }}>
