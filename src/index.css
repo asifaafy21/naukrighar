@@ -1512,3 +1512,7 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
   -webkit-text-fill-color:#ffffff!important;
   text-shadow:0 3px 20px rgba(0,0,0,.72)!important;
 }
+
+
+/* Ads disabled: remove empty ad containers and their reserved whitespace */
+.homepage-ad-slot,.sidebar-ad-slot,.adsterra-unit,.adsterra-native{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
