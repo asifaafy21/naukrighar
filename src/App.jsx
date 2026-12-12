@@ -290,6 +290,22 @@ function AdminPanel() {
           <>
             <div className="admin-stats"><div><span>Total jobs</span><b>{jobs.length}</b></div><div><span>Published</span><b>{jobs.filter(j=>j.status==='published').length}</b></div><div><span>Pending review</span><b>{jobs.filter(j=>j.status==='pending').length}</b></div><div><span>Hidden</span><b>{jobs.filter(j=>j.status==='hidden').length}</b></div><div><span>Expired</span><b>{jobs.filter(j=>j.status==='expired').length}</b></div></div>
             <div className="admin-stats visitor-stats"><div><span>Total tracked visits</span><b>{visitorStats.total}</b></div><div><span>Today's visitors</span><b>{visitorStats.today}</b></div></div>
+            <section className="admin-welcome-card">
+              <div><span className="admin-kicker">YOUR WORKSPACE</span><h2>Welcome to your control room</h2><p>Jobs, visitors aur website settings — sab kuch ek jagah manage karein.</p></div>
+              <div className="admin-quick-actions">
+                <button type="button" onClick={()=>{setSettingsTab('jobs');setShowForm(true);setEditing(null);setForm(blankJob)}}>＋ Add new job</button>
+                <button type="button" onClick={()=>{setSettingsTab('jobs');setShowForm(false);setStatusFilter('pending');setJobPage(1)}}>Review pending</button>
+                <button type="button" onClick={()=>setSettingsTab('website')}>Edit website</button>
+              </div>
+            </section>
+            <section className="admin-overview-grid">
+              <div className="admin-overview-panel"><div className="admin-overview-title"><div><span className="admin-kicker">PUBLICATION HEALTH</span><h3>Job status overview</h3></div><span className="admin-overview-total">{jobs.length} total</span></div>
+                {['published','pending','hidden','expired'].map((status)=>{const count=jobs.filter(j=>j.status===status).length;const pct=jobs.length?Math.round(count/jobs.length*100):0;return <div className="admin-progress-row" key={status}><div><span>{status==='published'?'Live jobs':status==='pending'?'Awaiting review':status==='hidden'?'Hidden jobs':'Expired archive'}</span><b>{count}</b></div><div className="admin-progress-track"><i style={{width:pct+'%'}}/></div></div>})}
+              </div>
+              <div className="admin-overview-panel"><div className="admin-overview-title"><div><span className="admin-kicker">LATEST UPDATES</span><h3>Recently added jobs</h3></div></div>
+                {jobs.slice(0,4).length?jobs.slice(0,4).map(job=><div className="admin-recent-row" key={job.id}><span className="admin-recent-dot"/><div><b>{job.title||'Untitled job'}</b><small>{job.company||'Company not specified'} · {job.city||'Pakistan'}</small></div><em className={'status-'+job.status}>{job.status}</em></div>):<p className="admin-empty">Abhi koi job add nahi hui.</p>}
+              </div>
+            </section>
             <section className="admin-panel admin-account-panel">
               <div className="admin-section-title"><div><span className="admin-kicker">ACCOUNT SETTINGS</span><h2>Admin account</h2></div></div>
               <p className="admin-current-email">Current email: <b>{session?.user?.email}</b></p>
