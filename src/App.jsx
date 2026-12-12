@@ -47,56 +47,9 @@ function safeEmployerApplyUrl(value) {
   } catch { return '' }
 }
 
-// Adsterra banner scripts read a shared global atOptions object. Load each
-// banner in sequence so another placement cannot overwrite its settings
-// before the provider script reads them.
-let adsterraBannerQueue = Promise.resolve()
-
-function AdsterraBanner({ adKey, width, height, className = '' }) {
-  const hostRef = React.useRef(null)
-  useEffect(() => {
-    const host = hostRef.current
-    if (!host) return
-    const isMobile = window.matchMedia('(max-width: 767px)').matches
-    if ((className.includes('desktop-banner') && isMobile) ||
-        (className.includes('mobile-banner') && !isMobile) ||
-        (className.includes('sidebar-banner') && isMobile)) return
-    let cancelled = false
-    adsterraBannerQueue = adsterraBannerQueue.then(() => new Promise(resolve => {
-      if (cancelled || !host.isConnected) return resolve()
-      window.atOptions = { key: adKey, format: 'iframe', height, width, params: {} }
-      const loader = document.createElement('script')
-      loader.src = 'https://bicea.org/22/' + adKey
-      loader.async = true
-      loader.setAttribute('data-cfasync', 'false')
-      const finish = () => { window.clearTimeout(timeoutId); resolve() }
-      const timeoutId = window.setTimeout(finish, 10000)
-      loader.onload = finish
-      loader.onerror = finish
-      host.appendChild(loader)
-    }))
-    return () => { cancelled = true; host.replaceChildren() }
-  }, [adKey, width, height])
-  return <div className={'adsterra-unit ' + className} ref={hostRef} aria-label="Advertisement" />
-}
-
-function AdsterraNative() {
-  const hostRef = React.useRef(null)
-  useEffect(() => {
-    const host = hostRef.current
-    if (!host) return
-    const container = document.createElement('div')
-    container.id = 'container-4847fcd22abab2892aba7b06814478d5'
-    const script = document.createElement('script')
-    script.src = 'https://bicea.org/21/4847fcd22abab2892aba7b06814478d5'
-    script.async = true
-    script.setAttribute('fetchpriority', 'high')
-    script.setAttribute('data-cfasync', 'false')
-    host.append(container, script)
-    return () => { host.replaceChildren() }
-  }, [])
-  return <div className="adsterra-native adsterra-unit" ref={hostRef} aria-label="Advertisement" />
-}
+// Adsterra placements are intentionally disabled across the public website.
+function AdsterraBanner() { return null }
+function AdsterraNative() { return null }
 function prettyDate(value) {
   if (!value) return 'Recently posted'
   const date = new Date(value)
