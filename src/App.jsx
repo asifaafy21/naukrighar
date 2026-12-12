@@ -650,7 +650,7 @@ export default function App() {
             <button className="search-button" onClick={() => document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}><Search size={18}/> Search jobs</button>
           </div>
           <div className="popular"><b>Popular:</b>{['Government jobs','Teaching','Banking','IT jobs'].map((item,i)=><button key={item} onClick={()=>{setCategory(['Government','Teaching','Banking','IT & Software'][i]);setShowAllJobs(true);setVisibleCount(20);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>{item}</button>)}</div>
-          <div className="homepage-ad-slot"><AdsterraBanner className="desktop-banner" adKey="0144727bd8d27f83f5571fd32e84b56d" width={728} height={90}/><AdsterraBanner className="mobile-banner" adKey="15374e828845cb98fd226149d2f6b8b5" width={320} height={50}/></div>
+          <div className="homepage-ad-slot"><AdsterraBanner className="desktop-banner" adKey="0144727bd8d27f83f5571fd32e84b56d" width={728} height={90}/><AdsterraBanner className="desktop-banner" adKey="7853add3616e94255f9dc857748fda73" width={468} height={60}/><AdsterraBanner className="mobile-banner" adKey="15374e828845cb98fd226149d2f6b8b5" width={320} height={50}/></div>
         </section>
 
         <section className="jobs-section" id="jobs"><div className="container">
