@@ -228,7 +228,7 @@ def extract_detail(url, source):
     # Some newspaper cuttings print the application URL as plain text rather
     # than a clickable link. Recover that URL from the OCR text as well.
     if not apply_url:
-        for printed_url in re.findall(r"(?:https?://|www\\.)[^\\s<>]+", body, re.I):
+        for printed_url in re.findall(r"(?:https?://|www\.)[^\s<>]+", body, re.I):
             candidate = printed_url.rstrip(".,;:)]}")
             if candidate.lower().startswith("www."):
                 candidate = "https://" + candidate
