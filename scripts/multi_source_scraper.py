@@ -113,17 +113,34 @@ def parse_jobposting(obj, page_url):
         loc = loc[0] if loc else {}
     addr = loc.get("address") or {} if isinstance(loc, dict) else {}
     city = clean(addr.get("addressLocality") or addr.get("addressRegion") or "Pakistan")
+    description = BeautifulSoup(clean(obj.get("description")), "html.parser").get_text(" ", strip=True)
+    apply_url = clean(obj.get("directApply") or obj.get("applicationUrl") or "")
+    if not apply_url:
+        for printed_url in re.findall(r"(?:https?://|www\.)[^\s<>]+|[A-Za-z0-9.-]+\.(?:gov\.pk|edu\.pk|org\.pk|com\.pk)(?:/[^\s<>]*)?", description, re.I):
+            candidate = printed_url.rstrip(".,;:)]}")
+            if candidate.lower().startswith("www."):
+                candidate = "https://" + candidate
+            elif not candidate.lower().startswith(("http://", "https://")):
+                candidate = "https://" + candidate
+            host = (urlparse(candidate).hostname or "").lower()
+            blocked = ("skillzdunya.com", "dailyads.pk", "asami.pk", "pakrozgar.pk",
+                       "pakistanjobsbank.com", "rozee.pk", "mustakbil.com", "paperpk.com",
+                       "jobz.pk", "ilmkidunya.com", "facebook.com", "google.com",
+                       "youtube.com", "youtu.be", "instagram.com", "linkedin.com")
+            if host and not any(host == domain or host.endswith("." + domain) for domain in blocked):
+                apply_url = candidate
+                break
     return {
         "title": clean(obj.get("title") or obj.get("name")),
         "company": clean(org.get("name") if isinstance(org, dict) else org),
         "city": city,
-        "description": BeautifulSoup(clean(obj.get("description")), "html.parser").get_text(" ", strip=True),
+        "description": description,
         "qualification": clean(obj.get("educationRequirements")),
         "experience": clean(obj.get("experienceRequirements")),
         "salary": clean(obj.get("baseSalary")),
         "last_date": date_value(obj.get("validThrough")),
         "posted_at": date_value(obj.get("datePosted")),
-        "apply_url": clean(obj.get("directApply") or obj.get("applicationUrl") or ""),
+        "apply_url": apply_url,
         "source_url": page_url,
     }
 
