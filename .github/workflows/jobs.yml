@@ -28,8 +28,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install OCR engine
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-urd
       - name: Install dependencies
-        run: python -m pip install --disable-pip-version-check requests==2.32.5 beautifulsoup4==4.14.3
+        run: python -m pip install --disable-pip-version-check requests==2.32.5 beautifulsoup4==4.14.3 Pillow==12.0.0 pytesseract==0.3.13
       - name: Import latest Pakistan jobs from SkillzDunya API
         continue-on-error: true
         env:
