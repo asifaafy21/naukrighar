@@ -47,18 +47,29 @@ function safeEmployerApplyUrl(value) {
   } catch { return '' }
 }
 
+// Adsterra banner scripts read a shared global atOptions object. Load each
+// banner in sequence so another placement cannot overwrite its settings
+// before the provider script reads them.
+let adsterraBannerQueue = Promise.resolve()
+
 function AdsterraBanner({ adKey, width, height, className = '' }) {
   const hostRef = React.useRef(null)
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
-    const options = document.createElement('script')
-    options.text = "atOptions = { 'key': '" + adKey + "', 'format': 'iframe', 'height': " + height + ", 'width': " + width + ", 'params': {} };"
-    const loader = document.createElement('script')
-    loader.src = 'https://bicea.org/22/' + adKey
-    loader.setAttribute('data-cfasync', 'false')
-    host.append(options, loader)
-    return () => { host.replaceChildren() }
+    let cancelled = false
+    adsterraBannerQueue = adsterraBannerQueue.then(() => new Promise(resolve => {
+      if (cancelled || !host.isConnected) return resolve()
+      window.atOptions = { key: adKey, format: 'iframe', height, width, params: {} }
+      const loader = document.createElement('script')
+      loader.src = 'https://bicea.org/22/' + adKey
+      loader.async = true
+      loader.setAttribute('data-cfasync', 'false')
+      loader.onload = () => resolve()
+      loader.onerror = () => resolve()
+      host.appendChild(loader)
+    }))
+    return () => { cancelled = true; host.replaceChildren() }
   }, [adKey, width, height])
   return <div className={'adsterra-unit ' + className} ref={hostRef} aria-label="Advertisement" />
 }
