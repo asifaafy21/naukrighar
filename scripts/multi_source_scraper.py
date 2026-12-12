@@ -264,9 +264,13 @@ def discover(source):
             url = (link.get("href") if link and link.has_attr("href") else link.get_text(strip=True) if link else "")
             url = urljoin(response.url, url)
             title = clean(item.find(["title"]).get_text(" ", strip=True) if item.find("title") else "")
-            if url and title:
-                records.append({"title": title, "source_url": url, "company": "",
-                                "city": "Pakistan", "description": clean(item.get_text(" ", strip=True))})
+            if not url or not title:
+                continue
+            try:
+                detailed = extract_detail(url, source)
+                records.extend(detailed)
+            except Exception as exc:
+                print(f"  feed detail skipped {url}: {str(exc)[:120]}")
         return records
     soup = BeautifulSoup(response.text, "html.parser")
     jobs = [parse_jobposting(x, response.url) for x in jsonld_jobs(soup)]
