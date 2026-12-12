@@ -425,7 +425,7 @@ export default function App() {
   }
 
   function getJobShareText(job) {
-    return `${job.title} at `${job.company || 'Employer'}` — view job details on NaukriGhar`
+    return `${job.title} at ${job.company || 'Employer'} — view job details on NaukriGhar`
   }
 
   async function shareJob(job) {
