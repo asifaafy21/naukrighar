@@ -1258,6 +1258,7 @@ body{background:#f5f7fa;color:#24364b}
 .menu-filter-option.selected>svg{color:#0753c7}
 @media(max-width:620px){
   .jobs-browse-layout{display:block}
+  .search-button{grid-column:1/-1;width:100%}
   .sidebar-ad-slot{padding:12px 0}
   .nav-links.open{max-height:calc(100dvh - 80px);overflow-y:auto}
   .menu-filter-toggle{min-height:46px;font-size:13px}
