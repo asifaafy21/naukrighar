@@ -484,7 +484,7 @@ export default function App() {
           <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>{showAllJobs || category !== 'All' || city !== 'All Pakistan' ? 'Explore ' : 'Just arrived — '}<em>{category !== 'All' ? category : city !== 'All Pakistan' ? city : 'latest jobs'}</em></h2><p>{showAllJobs ? 'Browse all matching vacancies. Use the side filters to narrow your search.' : 'Only the 4 newest openings appear here. Browse categories or locations for more.'}</p></div><button className="refresh-btn" onClick={loadJobs}><RefreshCw size={15}/> Refresh</button></div>
           <div className="jobs-browse-layout">
             <aside className="jobs-sidebar">
-              <div className="browse-panel"><div className="browse-panel-heading"><BriefcaseBusiness size={17}/><b>Browse categories</b></div>
+              <div className="browse-panel" id="categories"><div className="browse-panel-heading"><BriefcaseBusiness size={17}/><b>Browse categories</b></div>
                 <button className={category==='All'?'browse-link active':'browse-link'} onClick={()=>{setCategory('All');setShowAllJobs(true);setVisibleCount(20)}}><span>All categories</span><small>{jobs.length}</small></button>
                 {categories.map(({name,icon:Icon})=><button key={name} className={category===name?'browse-link active':'browse-link'} onClick={()=>{setCategory(category===name?'All':name);setShowAllJobs(true);setVisibleCount(20)}}><span><Icon size={15}/>{name}</span><small>{categoryCount(name)}</small></button>)}
               </div>
