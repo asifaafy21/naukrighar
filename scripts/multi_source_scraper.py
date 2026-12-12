@@ -45,14 +45,14 @@ def clean(value):
         return ", ".join(clean(x) for x in value if x)
     if isinstance(value, dict):
         return clean(value.get("name") or value.get("title") or value.get("value") or "")
-    return re.sub(r"\\s+", " ", str(value or "")).strip()
+    return re.sub(r"\s+", " ", str(value or "")).strip()
 
 def date_value(value):
     if not value:
         return None
     try:
         s = str(value).strip()
-        if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", s):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
             return s
         if s.endswith("Z"):
             s = s[:-1] + "+00:00"
@@ -64,13 +64,13 @@ def date_value(value):
             return None
 
 def email_from(text):
-    m = re.search(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", text or "", re.I)
+    m = re.search(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", text or "", re.I)
     return m.group(0).lower() if m else None
 
 def phone_from(text):
-    matches = re.findall(r"(?:\\+92|0092|0)\\s?[0-9][0-9\\s().-]{7,14}", text or "")
+    matches = re.findall(r"(?:\+92|0092|0)\s?[0-9][0-9\s().-]{7,14}", text or "")
     for item in matches:
-        digits = re.sub(r"\\D", "", item)
+        digits = re.sub(r"\D", "", item)
         if 10 <= len(digits) <= 13:
             return item.strip()
     return None
@@ -145,7 +145,7 @@ def extract_detail(url, source):
         if meta and clean(meta.get("content")):
             company = clean(meta.get("content"))
             break
-    m = re.search(r"(?:Employer|Organization|Company|Department)\\s*[:：-]\\s*([A-Z][A-Za-z0-9&().,' -]{2,90})", body)
+    m = re.search(r"(?:Employer|Organization|Company|Department)\s*[:：-]\s*([A-Z][A-Za-z0-9&().,' -]{2,90})", body)
     if not company and m:
         company = m.group(1).strip()
     # Never invent an employer from the source brand.
@@ -160,7 +160,7 @@ def extract_detail(url, source):
                 apply_url = href
                 break
     deadline = None
-    dm = re.search(r"(?:last date|closing date|deadline|apply before)\\s*[:：-]?\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\d{1,2}\\s+[A-Za-z]+\\s+\\d{4})", body, re.I)
+    dm = re.search(r"(?:last date|closing date|deadline|apply before)\s*[:：-]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+[A-Za-z]+\s+\d{4})", body, re.I)
     if dm:
         raw = dm.group(1)
         for fmt in ("%d-%m-%Y", "%d/%m/%Y", "%d-%m-%y", "%d/%m/%y", "%d %B %Y", "%d %b %Y"):
