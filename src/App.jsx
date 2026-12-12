@@ -57,6 +57,10 @@ function AdsterraBanner({ adKey, width, height, className = '' }) {
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
+    const isMobile = window.matchMedia('(max-width: 767px)').matches
+    if ((className.includes('desktop-banner') && isMobile) ||
+        (className.includes('mobile-banner') && !isMobile) ||
+        (className.includes('sidebar-banner') && isMobile)) return
     let cancelled = false
     adsterraBannerQueue = adsterraBannerQueue.then(() => new Promise(resolve => {
       if (cancelled || !host.isConnected) return resolve()
@@ -662,7 +666,7 @@ export default function App() {
                 {availableCities.map(name=><button key={name} className={city===name?'browse-link active':'browse-link'} onClick={()=>{setCity(city===name?'All Pakistan':name);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><span><MapPin size={14}/>{name}</span><small>{jobs.filter(job=>(job.city||'').toLowerCase().includes(name.toLowerCase())).length}</small></button>)}
               </div>
               {(category!=='All'||city!=='All Pakistan'||search||jobType!=='All types')&&<button className="clear-browse" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false);setVisibleCount(20)}}>Clear all filters</button>}
-              <div className="sidebar-ad-slot"><AdsterraBanner adKey="f0893cd9446dd9fc4f2f457191762d27" width={300} height={250}/></div>
+              <div className="sidebar-ad-slot"><AdsterraBanner className="sidebar-banner" adKey="f0893cd9446dd9fc4f2f457191762d27" width={300} height={250}/></div>
             </aside>
             <div className="job-results">
               <div className="results-toolbar"><div><b>{filteredJobs.length}</b> matching jobs <span>·</span> {showAllJobs?'All matching vacancies':'Latest 4 vacancies'}</div><select value={jobType} onChange={e=>{setJobType(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select></div>
