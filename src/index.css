@@ -831,3 +831,60 @@ body{background:#f5f7fa;color:#24364b}
 .expired-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#fff0e8;color:#b94b16;font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
 .expired-notice{margin:18px 0;padding:13px 15px;border:1px solid #f2c9ae;border-radius:12px;background:#fff7f1;color:#874018;font-size:14px;line-height:1.55}
 .job-title-row .expired-badge{flex-shrink:0}
+
+
+/* NaukriGhar requested blue-black redesign */
+:root{--ng-blue:#1558b0;--ng-black:#05070c}
+.header{position:relative;z-index:30;background:#fff}
+.brand>span:last-child>span,.footer-brand>span:last-child>span{color:inherit!important}
+.brand{color:#101827}
+.brand-dp{object-fit:contain}
+.menu-btn{display:grid;place-items:center;border:1px solid #d9e2ee;background:#f5f8fc;color:#111827;border-radius:9px;width:42px;height:42px;cursor:pointer}
+.menu-btn-open{background:#eaf1fb;color:#1558b0}
+.nav-links{display:none;position:absolute;right:max(24px,calc((100% - 1160px)/2));top:calc(100% + 9px);z-index:50;min-width:245px;padding:12px;background:#05070c;color:#fff;border:1px solid #263449;border-radius:13px;box-shadow:0 18px 45px #0004;gap:0}
+.nav-links.open{display:flex;flex-direction:column}
+.nav-links a,.nav-links a.active{padding:14px 15px;color:#fff;border-radius:7px;font-size:13px}
+.nav-links a:hover,.nav-links a.active{background:#1558b0;color:#fff}
+.nav-links a:after{display:none!important}
+.hero{background:linear-gradient(115deg,#05070c 0%,#0b172a 58%,#123d75 100%);min-height:450px}
+.hero-content{min-height:450px;gap:38px}
+.hero-copy{max-width:590px}
+.hero h1 em{color:#8dbdff}
+.hero .eyebrow{color:#a8ccff}
+.hero .eyebrow>span{background:#3985e8;box-shadow:0 0 0 4px #3985e833}
+.hero-ctas .hero-primary{background:#1558b0;color:#fff;border:1px solid #1558b0}
+.hero-ctas .hero-primary:hover{background:#0e438b}
+.hero-ctas .hero-secondary{border-color:#ffffff70;color:#fff}
+.hero-slideshow{position:relative;flex:0 1 430px;width:min(43%,430px);height:335px;border-radius:22px;overflow:hidden;border:1px solid #ffffff35;box-shadow:0 25px 65px #0008;background:#12243d}
+.hero-slide-image{width:100%;height:100%;display:block;object-fit:cover;object-position:center 35%;animation:ng-slide-in .55s ease both}
+@keyframes ng-slide-in{from{opacity:.35;transform:scale(1.035)}to{opacity:1;transform:scale(1)}}
+.hero-slide-caption{position:absolute;left:0;right:0;bottom:0;padding:42px 22px 24px;background:linear-gradient(transparent,#030712eF);color:#fff;display:grid;gap:7px}
+.hero-slide-caption span{font-size:9px;letter-spacing:2px;font-weight:800;color:#9ec8ff}
+.hero-slide-caption b{font:700 18px Manrope,sans-serif}
+.hero-slide-dots{position:absolute;right:18px;top:17px;display:flex;gap:7px}
+.hero-slide-dots button{width:8px;height:8px;border:0;border-radius:20px;padding:0;background:#ffffff90;cursor:pointer;transition:width .2s}
+.hero-slide-dots button.active{width:23px;background:#fff}
+.site-footer{background:#030508!important;color:#fff!important;padding:48px 0 20px}
+.site-footer .footer-about p,.site-footer .footer-column,.site-footer .footer-column a,.site-footer .footer-brand,.site-footer .footer-brand small,.site-footer .footer-highlight h3{color:#fff!important}
+.site-footer .footer-brand .brand-mark{background:#1558b0!important;color:#fff!important}
+.site-footer .footer-highlight{background:#0d1726;border-color:#263449}
+.site-footer .footer-highlight span{color:#9ec8ff}
+.site-footer .footer-highlight a{color:#9ec8ff}
+.site-footer .footer-bottom{justify-content:center;text-align:center;border-top:1px solid #263449;padding-top:19px;margin-top:32px;color:#fff}
+.site-footer .footer-bottom span{width:100%;text-align:center;color:#fff}
+@media(max-width:800px){.hero-content{gap:20px}.hero-slideshow{width:39%;height:300px;flex-basis:39%}.hero-copy{max-width:57%}}
+@media(max-width:620px){
+ .header{height:66px}
+ .nav{position:relative}
+ .menu-btn{display:grid;margin-left:auto}
+ .nav-links{left:0;right:0;top:calc(100% + 8px);min-width:0;width:100%;border-radius:12px}
+ .hero-content{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding-bottom:26px}
+ .hero-copy{max-width:100%;padding:39px 0 17px}
+ .hero h1{font-size:36px}
+ .hero-slideshow{width:100%;height:245px;flex:none;border-radius:16px}
+ .hero-slide-caption{padding:34px 17px 18px}
+ .hero-slide-caption b{font-size:16px}
+ .site-footer{padding-top:36px}
+ .site-footer .footer-main{gap:25px}
+ .site-footer .footer-bottom{margin-top:25px}
+}
