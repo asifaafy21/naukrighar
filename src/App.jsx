@@ -211,12 +211,12 @@ function AdminPanel() {
       setSaving(false)
       return
     }
-    if (form.status === 'published' && (!hasApplicationChannel || !form.is_verified)) {
-      setMessage('Publish se pehle employer ka official apply link, email ya phone add karein aur verification checkbox confirm karein.')
+    if (form.status === 'published' && !hasApplicationChannel) {
+      setMessage('Publish ke liye job ad mein application link, email ya contact phone hona zaroori hai.')
       setSaving(false)
       return
     }
-    const payload = { ...form, status: dateHasPassed && form.status !== 'hidden' ? 'expired' : form.status, apply_url: safeApplyUrl || null, last_date: form.last_date || null, updated_at: new Date().toISOString() }
+    const payload = { ...form, status: dateHasPassed && form.status !== 'hidden' ? 'expired' : form.status, is_verified: hasApplicationChannel, apply_url: safeApplyUrl || null, last_date: form.last_date || null, updated_at: new Date().toISOString() }
     const result = editing
       ? await supabase.from('jobs').update(payload).eq('id', editing)
       : await supabase.from('jobs').insert(payload)
@@ -233,11 +233,12 @@ function AdminPanel() {
       setMessage('Is job ki last date guzar chuki hai. Ye expired archive mein hi rahegi.')
       return
     }
-    if (status === 'published' && (!job.is_verified || !(safeEmployerApplyUrl(job.apply_url) || job.application_email || job.contact_phone))) {
-      setMessage('Is job ko publish karne se pehle Edit mein official employer contact verify karein.')
+    const hasApplicationChannel = Boolean(safeEmployerApplyUrl(job.apply_url) || job.application_email || job.contact_phone)
+    if (status === 'published' && !hasApplicationChannel) {
+      setMessage('Publish ke liye job ad mein application link, email ya contact phone hona zaroori hai.')
       return
     }
-    const { data, error } = await supabase.from('jobs').update({ status, updated_at: new Date().toISOString() }).eq('id', job.id).select('id,status').maybeSingle()
+    const { data, error } = await supabase.from('jobs').update({ status, is_verified: status === 'published' ? hasApplicationChannel : job.is_verified, updated_at: new Date().toISOString() }).eq('id', job.id).select('id,status').maybeSingle()
     if (error) setMessage('Publish/status update fail: ' + error.message)
     else if (!data) setMessage('Database ne job update nahi ki. Admin permission ya RLS policy check karni hogi.')
     else { setMessage(status === 'published' ? 'Job successfully publish ho gayi.' : 'Job status update ho gaya.'); await loadAdminJobs() }
