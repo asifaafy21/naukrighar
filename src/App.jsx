@@ -432,7 +432,7 @@ export default function App() {
       return
     }
     const { data, error } = await supabase.from('jobs')
-      .select('id,title,company,city,category,tags,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,application_email,contact_phone,source_name,source_url,department,salary,experience,qualification,apply_instructions')
+      .select('id,title,company,city,category,tags,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,application_email,contact_phone,source_name,source_url,department,salary,experience,qualification,apply_instructions,company_logo_url')
       .eq('status', 'published')
       .order('posted_at', { ascending: false })
       .limit(300)
