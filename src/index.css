@@ -517,3 +517,63 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#fff;color:var(--ng-i
 .site-footer .footer-bottom{
   border-top:1px solid #cbd5e1;
 }
+
+
+/* Fresh-first job board: compact latest feed with persistent category/location navigation */
+.jobs-section{padding:54px 0 76px;background:#f3f6fb}
+.jobs-heading{margin-bottom:24px;align-items:center}
+.jobs-heading h2{font-size:clamp(28px,3vw,38px);margin:7px 0}
+.jobs-browse-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:22px;align-items:start}
+.jobs-sidebar{display:flex;flex-direction:column;gap:14px;position:sticky;top:96px;max-height:calc(100vh - 112px);overflow:auto;padding-right:3px;scrollbar-width:thin}
+.browse-panel{background:#fff;border:1px solid #e1e8f2;border-radius:13px;padding:13px 12px;box-shadow:0 5px 18px #122e5010}
+.browse-panel-heading{display:flex;align-items:center;gap:9px;color:#123c7c;padding:4px 6px 11px;border-bottom:1px solid #edf1f6;margin-bottom:5px;font-size:13px}
+.browse-panel-heading svg{color:#f28a12}
+.browse-link{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:8px 8px;border:0;border-radius:7px;background:transparent;color:#465875;font:600 12px 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.browse-link>span{display:flex;align-items:center;gap:8px;min-width:0}
+.browse-link>span svg{color:#7188a8;flex-shrink:0}
+.browse-link small{font-size:10px;color:#8a98aa;background:#f1f4f8;border-radius:20px;padding:3px 7px;min-width:22px;text-align:center}
+.browse-link:hover,.browse-link.active{background:#edf4ff;color:#0753c7}
+.browse-link.active{font-weight:800}
+.browse-link.active small{background:#0753c7;color:#fff}
+.clear-browse{border:1px solid #d8e3f2;background:#fff;color:#0753c7;border-radius:8px;padding:10px;font:700 11px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.job-results{min-width:0}
+.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px;padding:12px 14px;background:#fff;border:1px solid #e1e8f2;border-radius:10px;color:#687990;font-size:11px}
+.results-toolbar b{color:#123c7c;font-size:14px}
+.results-toolbar select{border:1px solid #e1e8f2;border-radius:7px;background:#fff;padding:8px 10px;color:#40536f;font:600 11px 'Plus Jakarta Sans',sans-serif}
+.job-list{display:flex;flex-direction:column;gap:11px}
+.job-card{display:flex;align-items:center;gap:14px;padding:16px 17px;border:1px solid #e0e8f3;border-radius:12px;background:#fff;box-shadow:0 4px 14px #102b4c08}
+.job-card:hover{border-color:#a9c6ec;box-shadow:0 10px 24px #102b4c10;transform:translateY(-1px)}
+.company-logo{flex:0 0 46px;width:46px;height:46px}
+.job-main{flex:1;min-width:0}
+.job-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.job-title-row h3{margin:0;font-size:13px;line-height:1.45}
+.company-name{margin:4px 0 8px;font-size:11px}
+.job-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.job-meta span{display:inline-flex;align-items:center;gap:4px;font-size:10px}
+.apply-btn{flex-shrink:0;white-space:nowrap}
+.view-all-jobs{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:14px;padding:14px;border:1px solid #b9cfee;border-radius:10px;background:#fff;color:#0753c7;font:800 12px 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:all .15s}
+.view-all-jobs:hover{background:#0753c7;color:#fff;border-color:#0753c7}
+@media(max-width:900px){.jobs-browse-layout{grid-template-columns:210px minmax(0,1fr);gap:14px}.browse-panel{padding:11px 9px}.job-card{gap:10px;padding:14px 12px}}
+@media(max-width:680px){
+ .jobs-section{padding:38px 0 54px}
+ .jobs-browse-layout{grid-template-columns:1fr;gap:13px}
+ .jobs-sidebar{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:9px;overflow:visible}
+ .browse-panel{min-width:0;padding:10px 8px}
+ .browse-panel-heading{font-size:11px;gap:6px;padding:3px 4px 9px}
+ .browse-link{padding:7px 5px;font-size:10px}
+ .browse-link small{font-size:9px;padding:2px 5px}
+ .job-card{align-items:flex-start;gap:9px;padding:12px 10px}
+ .company-logo{flex-basis:37px;width:37px;height:37px;border-radius:9px}
+ .job-title-row h3{font-size:11px}
+ .job-meta{gap:7px}
+ .job-meta span{font-size:9px}
+ .apply-btn{font-size:9px;padding:8px 9px}
+ .results-toolbar{padding:10px;font-size:10px}
+}
+@media(max-width:430px){
+ .jobs-sidebar{grid-template-columns:1fr}
+ .browse-panel{max-height:240px;overflow:auto}
+ .job-card{flex-wrap:wrap}
+ .job-main{min-width:calc(100% - 52px)}
+ .apply-btn{margin-left:46px}
+}
