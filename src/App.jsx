@@ -605,6 +605,7 @@ export default function App() {
   }), [jobs, search, city, category, jobType, expiredArchive])
 
   const availableCities = useMemo(() => [...new Set(jobs.flatMap(job => (job.city || '').split(',').map(value => value.trim()).filter(Boolean)))].filter(value => value && value.toLowerCase() !== 'pakistan').sort((a,b) => a.localeCompare(b)), [jobs])
+  const locationOptions = useMemo(() => [...new Set([...cities.slice(1), ...availableCities])].sort((a,b) => a.localeCompare(b)), [availableCities])
   const categoryCount = name => jobs.filter(job => { const value=(job.category||'').toLowerCase(); return name==='All' || (name==='IT & Software' ? ['it','it & software','software'].some(x=>value.includes(x)) : value===name.toLowerCase() || value.includes(name.toLowerCase())) }).length
   const publicPageCount = Math.max(1, Math.ceil(filteredJobs.length / publicPageSize))
   const shownJobs = showAllJobs ? filteredJobs.slice((publicPage-1)*publicPageSize, publicPage*publicPageSize) : filteredJobs.slice(0, 4)
@@ -625,7 +626,7 @@ export default function App() {
             </div>
             <div className="menu-filter-group">
               <label className="menu-filter-toggle menu-location-toggle"><input type="checkbox" checked={openMenuSection === 'locations'} onChange={e => setOpenMenuSection(e.target.checked ? 'locations' : '')}/><MapPin size={16}/> Location <ChevronDown size={15}/></label>
-              {openMenuSection === 'locations' && <div className="menu-filter-options"><button type="button" className={city === 'All Pakistan' ? 'menu-filter-option selected' : 'menu-filter-option'} onClick={() => {setCity('All Pakistan');setShowAllJobs(true);setPublicPage(1);setMobileMenu(false);setOpenMenuSection('')}}><span>All Pakistan</span>{city === 'All Pakistan' && <Check size={15}/>}</button>{availableCities.map(name => <button type="button" key={name} className={city === name ? 'menu-filter-option selected' : 'menu-filter-option'} onClick={() => {setCity(name);setShowAllJobs(true);setPublicPage(1);setMobileMenu(false);setOpenMenuSection('')}}><span><MapPin size={14}/>{name}</span>{city === name && <Check size={15}/>}</button>)}</div>}
+              {openMenuSection === 'locations' && <div className="menu-filter-options"><button type="button" className={city === 'All Pakistan' ? 'menu-filter-option selected' : 'menu-filter-option'} onClick={() => {setCity('All Pakistan');setShowAllJobs(true);setPublicPage(1);setMobileMenu(false);setOpenMenuSection('')}}><span>All Pakistan</span>{city === 'All Pakistan' && <Check size={15}/>}</button>{locationOptions.map(name => <button type="button" key={name} className={city === name ? 'menu-filter-option selected' : 'menu-filter-option'} onClick={() => {setCity(name);setShowAllJobs(true);setPublicPage(1);setMobileMenu(false);setOpenMenuSection('')}}><span><MapPin size={14}/>{name}</span>{city === name && <Check size={15}/>}</button>)}</div>}
             </div>
             <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
             <a href="#career-guide" onClick={event => { event.preventDefault(); setShowCareerGuide(true); setMobileMenu(false); window.setTimeout(() => document.getElementById('career-guide')?.scrollIntoView({behavior:'smooth',block:'start'}), 50) }}>Career guide & blog</a>{expiredArchive ? <a href="/" onClick={() => setMobileMenu(false)}>Live jobs</a> : <a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>}
@@ -655,8 +656,6 @@ export default function App() {
         <section className="search-wrap container" aria-label="Search jobs">
           <div className="search-panel">
             <div className="search-field"><Search size={20}/><input value={search} onChange={e => {setSearch(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}} placeholder="Job title, skill or company" aria-label="Search by job title, skill or company"/></div>
-            <div className="search-divider"/>
-            <div className="select-field"><MapPin size={19}/><select value={city} onChange={e => {setCity(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}} aria-label="Select city">{cities.map(c => <option key={c}>{c}</option>)}</select></div>
             <button className="search-button" onClick={() => document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}><Search size={18}/> Search jobs</button>
           </div>
           <div className="popular"><b>Popular:</b>{['Government jobs','Teaching','Banking','IT jobs'].map((item,i)=><button key={item} onClick={()=>{setCategory(['Government','Teaching','Banking','IT & Software'][i]);setShowAllJobs(true);setVisibleCount(20);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>{item}</button>)}</div>
