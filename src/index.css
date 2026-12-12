@@ -805,3 +805,23 @@ body{background:#f5f7fa;color:#24364b}
  .admin-job-actions{width:100%}
  .admin-pagination{gap:8px}
 }
+
+
+/* Admin website editor and public pagination */
+.admin-dashboard-tabs{display:flex;gap:7px;margin:8px 0 16px;border-bottom:1px solid #e5ebf3;padding-bottom:10px}
+.admin-dashboard-tabs button{border:1px solid #dce5ef;background:#fff;color:#52677f;border-radius:7px;padding:9px 13px;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.admin-dashboard-tabs button.active{background:#15569b;color:#fff;border-color:#15569b}
+.admin-site-editor{margin-top:14px;border-top:3px solid #f28b22}
+.admin-asset-preview{display:block;max-width:210px;max-height:90px;object-fit:contain;object-position:left center;margin-top:8px;border:1px solid #e2e8f0;border-radius:7px;padding:5px;background:#f8fafc}
+.admin-asset-preview.icon-preview{width:64px;height:64px}
+.admin-job-form input[type=file]{padding:8px;background:#f8fafc}
+.admin-job-form label>span input[type=checkbox]{width:auto;display:inline-block;margin-right:7px}
+.company-logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.refresh-btn:disabled{opacity:.65;cursor:wait}
+.spin{animation:ng-spin .9s linear infinite}
+@keyframes ng-spin{to{transform:rotate(360deg)}}
+.public-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 4px;padding:13px 15px;background:#fff;border:1px solid #e1e8f2;border-radius:9px;color:#66768e;font-size:11px}
+.public-pagination>div{display:flex;gap:7px}
+.public-pagination button{border:1px solid #d7e1ee;background:#fff;color:#2459a0;border-radius:7px;padding:9px 13px;font:700 11px 'DM Sans',sans-serif;cursor:pointer}
+.public-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:620px){.admin-dashboard-tabs button{flex:1}.public-pagination{align-items:flex-start;flex-direction:column}.public-pagination>div{width:100%}.public-pagination button{flex:1}}
