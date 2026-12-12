@@ -380,10 +380,6 @@ export default function App() {
   const [refreshingJobs, setRefreshingJobs] = useState(false)
   const [publicPage, setPublicPage] = useState(1)
   const publicPageSize = 20
-  const [siteSettings, setSiteSettings] = useState({})
-  const [refreshingJobs, setRefreshingJobs] = useState(false)
-  const [publicPage, setPublicPage] = useState(1)
-  const publicPageSize = 20
 
   function openJob(job) {
     setSelectedJob(job)
