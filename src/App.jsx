@@ -680,16 +680,16 @@ export default function App() {
           <div className="career-guide-card">
             <button className="career-guide-close" type="button" onClick={() => setShowCareerGuide(false)} aria-label="Close career guide"><X size={18}/> Close</button>
             <div className="career-guide-kicker">NAUKRIGHAR CAREER GUIDE · JOB SEEKER TIPS</div>
-            <h2>Pakistan mein apni dream job kaise dhoondein?</h2>
-            <p className="career-guide-lead">Sahi job sirf milti nahi — use samajh kar, tayyari ke saath hasil kiya jata hai. NaukriGhar aapko opportunities dhoondhne aur behtar faisla karne mein madad deta hai.</p>
+            <h2>How to Find Your Dream Job in Pakistan</h2>
+            <p className="career-guide-lead">Finding the right job takes more than luck. It requires preparation, research, and informed decisions. NaukriGhar helps you discover opportunities and take the next step in your career.</p>
             <div className="career-guide-body">
-              <h3>1. Apna career goal clear karein</h3><p>Sab se pehle sochiye ke aap kis field mein kaam karna chahte hain: government, private, teaching, banking, IT, medical ya koi aur sector. Apni education, skills, experience aur preferred city ko madde nazar rakhein.</p>
-              <h3>2. Rozana relevant jobs check karein</h3><p>NaukriGhar par job title, company, city aur category ke zariye vacancies explore karein. Sirf title na dekhein — qualification, experience, location aur last date bhi parhein taa-ke aap apne liye munasib vacancy chun sakein.</p>
-              <h3>3. CV aur documents tayyar rakhein</h3><p>Apna CV updated, saaf aur mukhtasar rakhein. Education certificates, experience letters aur zaroori documents ki readable copies tayyar rakhein. Har job ke mutabiq CV mein relevant skills ko numaya karein.</p>
-              <h3>4. Apply karne se pehle details verify karein</h3><p>Application sirf job notice mein diye gaye official employer link, email ya contact ke zariye bhejein. Employer aur vacancy ki authenticity check karein. Kisi ko job ke badle advance fee, password, OTP ya banking details na dein.</p>
-              <h3>5. Deadline se pehle apply karein</h3><p>Last date ka intezar na karein. Form submit karne se pehle spelling, contact number aur attached documents dobara check karein. Submission ka confirmation ya reference number save kar lein.</p>
-              <div className="career-guide-note"><b>NaukriGhar ka wada:</b> Hum Pakistan ki government aur private job opportunities ko aik jagah explore karne mein aapki madad karte hain. Final eligibility, deadline aur hiring details ke liye hamesha original employer advertisement ko zaroor dekhein.</div>
-              <a className="career-guide-cta" href="#jobs">Latest jobs explore karein <ArrowUpRight size={16}/></a>
+              <h3>1. Define Your Career Goals</h3><p>First, decide which field you want to work in, such as government, private, teaching, banking, IT, healthcare, or another sector. Consider your education, skills, experience, and preferred city.</p>
+              <h3>2. Check Relevant Jobs Regularly</h3><p>Explore vacancies on NaukriGhar by job title, company, city, and category. Do not focus on the title alone. Read the required qualifications, experience, location, and application deadline to find roles that suit you.</p>
+              <h3>3. Keep Your CV and Documents Ready</h3><p>Keep your CV updated, clear, and concise. Prepare readable copies of your educational certificates, experience letters, and other required documents. Highlight the skills most relevant to each position.</p>
+              <h3>4. Verify Details Before Applying</h3><p>Apply only through the official employer link, email address, or contact details provided in the job notice. Verify that the employer and vacancy are genuine. Never pay an advance fee or share your password, OTP, or banking details to get a job.</p>
+              <h3>5. Apply Before the Deadline</h3><p>Do not wait until the last day. Before submitting the form, double-check your spelling, contact number, and attached documents. Save your submission confirmation or reference number.</p>
+              <div className="career-guide-note"><b>The NaukriGhar Promise:</b> We help you explore government and private job opportunities across Pakistan in one place. Always refer to the employer’s original advertisement for final eligibility requirements, deadlines, and recruitment details.</div>
+              <a className="career-guide-cta" href="#jobs">Explore the Latest Jobs <ArrowUpRight size={16}/></a>
             </div>
           </div>
         </section>}
