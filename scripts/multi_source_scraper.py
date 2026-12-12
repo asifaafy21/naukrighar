@@ -97,10 +97,12 @@ def phone_from(text):
     for item in matches:
         digits = re.sub(r"\D", "", item)
         if digits.startswith("0092"):
-            digits = "0" + digits[4:]
-        elif digits.startswith("92") and len(digits) >= 12:
-            digits = "0" + digits[2:]
-        if digits.startswith("0") and len(digits) in (10, 11, 12, 13):
+            if len(digits[4:]) in (10, 11):
+                return item.strip()
+        elif digits.startswith("92"):
+            if len(digits[2:]) in (10, 11):
+                return item.strip()
+        elif digits.startswith("0") and not digits.startswith("00") and 10 <= len(digits) <= 13:
             return item.strip()
     return None
 
