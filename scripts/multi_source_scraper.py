@@ -186,14 +186,14 @@ def extract_detail(url, source):
             company = candidate
             break
     company_match = re.search(
-        r"(?:Employer|Organization|Company|Department|Institute)\\s*[:：-]\\s*([A-Z][A-Za-z0-9&().,' -]{2,90})",
+        r"(?:Employer|Organization|Company|Department|Institute)\s*[:：-]\s*([A-Z][A-Za-z0-9&().,' -]{2,90})",
         body, re.I
     )
     if company_match:
         company = company_match.group(1).strip(" .,-")
     if not company:
         company_match = re.search(
-            r"^([A-Z][A-Za-z0-9&().,' -]{2,75}?)\\s+(?:jobs?|vacancies|recruitment|careers?)\\b",
+            r"^([A-Z][A-Za-z0-9&().,' -]{2,75}?)\s+(?:jobs?|vacancies|recruitment|careers?)\b",
             title, re.I
         )
         if company_match:
@@ -228,8 +228,8 @@ def extract_detail(url, source):
 
     deadline = None
     date_patterns = (
-        r"(?:last date|closing date|deadline|apply before|applications? close(?:s)? on)\\s*[:：-]?\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\d{1,2}\\s+[A-Za-z]+\\s+\\d{4}|\\d{1,2}\\s+[A-Za-z]{3,9},?\\s+\\d{4})",
-        r"(?:last date|deadline)\\D{0,12}(\\d{4}-\\d{2}-\\d{2})"
+        r"(?:last date|closing date|deadline|apply before|applications? close(?:s)? on)\s*[:：-]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+[A-Za-z]+\s+\d{4}|\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4})",
+        r"(?:last date|deadline)\D{0,12}(\d{4}-\d{2}-\d{2})"
     )
     for pattern in date_patterns:
         dm = re.search(pattern, body, re.I)
@@ -316,7 +316,7 @@ def normalize(item, source):
     if not title or not company or not url or not url.startswith("http"):
         return None
     # Reject category/index/editorial pages; keep individual vacancy notices.
-    if re.search(r"\\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|jobs by newspaper|jobs by testing agencies|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job)\\b", title, re.I):
+    if re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|jobs by newspaper|jobs by testing agencies|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job)\b", title, re.I):
         return None
     deadline = date_value(item.get("last_date"))
     apply_url = clean(item.get("apply_url"))
