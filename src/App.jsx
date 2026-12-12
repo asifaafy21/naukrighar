@@ -418,11 +418,19 @@ export default function App() {
     window.history.pushState({}, '', url)
   }
 
-  async function shareJob(job) {
+  function getJobShareUrl(job) {
     const url = new URL(window.location.href)
     url.searchParams.set('job', job.id)
-    const shareUrl = url.toString()
-    const shareData = { title: `${job.title} | NaukriGhar`, text: `${job.title} at ${job.company || 'Employer'} — view job details on NaukriGhar`, url: shareUrl }
+    return url.toString()
+  }
+
+  function getJobShareText(job) {
+    return `${job.title} at `${job.company || 'Employer'}` — view job details on NaukriGhar`
+  }
+
+  async function shareJob(job) {
+    const shareUrl = getJobShareUrl(job)
+    const shareData = { title: `${job.title} | NaukriGhar`, text: getJobShareText(job), url: shareUrl }
     try {
       if (navigator.share) {
         await navigator.share(shareData)
@@ -623,7 +631,14 @@ export default function App() {
             {selectedJob.apply_instructions && <div className="job-modal-section"><h3>How to apply</h3><p>{selectedJob.apply_instructions}</p></div>}
             {selectedJob.source_name && <p className="job-modal-source">Source: {safeExternalUrl(selectedJob.source_url) ? <a href={safeExternalUrl(selectedJob.source_url)} target="_blank" rel="noopener noreferrer">{selectedJob.source_name}</a> : selectedJob.source_name}</p>}
             <div className="job-modal-actions">
-              <button className="outline-btn share-job-btn" type="button" onClick={() => shareJob(selectedJob)}><ArrowUpRight size={16}/> Share this job</button>
+              <button className="outline-btn share-job-btn" type="button" onClick={() => shareJob(selectedJob)}><ArrowUpRight size={16}/> More sharing options</button>
+              <div className="job-social-share">
+                <span>Share directly:</span>
+                <a className="social-share-whatsapp" href={`https://wa.me/?text=${encodeURIComponent(getJobShareText(selectedJob) + ' ' + getJobShareUrl(selectedJob))}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a className="social-share-facebook" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(getJobShareUrl(selectedJob))}`} target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a className="social-share-telegram" href={`https://t.me/share/url?url=${encodeURIComponent(getJobShareUrl(selectedJob))}&text=${encodeURIComponent(getJobShareText(selectedJob))}`} target="_blank" rel="noopener noreferrer">Telegram</a>
+                <a className="social-share-x" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(getJobShareText(selectedJob))}&url=${encodeURIComponent(getJobShareUrl(selectedJob))}`} target="_blank" rel="noopener noreferrer">X</a>
+              </div>
               {shareNotice && <span className="share-job-notice">{shareNotice}</span>}
               {!expiredArchive && safeEmployerApplyUrl(selectedJob.apply_url) && <a className="hero-primary" href={safeEmployerApplyUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply on employer website <ArrowUpRight size={16}/></a>}
               {!expiredArchive && selectedJob.application_email && <a className="hero-primary" href={'mailto:' + selectedJob.application_email}>Email employer <ArrowUpRight size={16}/></a>}
