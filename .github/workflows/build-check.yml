@@ -23,7 +23,11 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm run build
+      - name: Build website with Supabase connection
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://gxkgmdsedpawxmjfrgce.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_MFAXt4TKX7_7zp3MsinAEQ_QpzTjWmT
       - name: Package static website for shared hosting
         uses: actions/upload-artifact@v4
         with:
