@@ -1240,3 +1240,25 @@ body{background:#f5f7fa;color:#24364b}
   .adsterra-unit{max-width:100%;margin:14px auto}
   .adsterra-native{min-height:80px}
 }
+
+
+/* Compact category and location pickers inside the mobile three-dot menu */
+.jobs-browse-layout{display:block}
+.sidebar-ad-slot{display:flex;justify-content:center;align-items:center;width:100%;padding:16px 0}
+.menu-filter-group{width:100%;border-top:1px solid #e7edf5}
+.menu-filter-toggle{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:11px 12px;border:0;background:transparent;color:#253a59;font:700 13px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.menu-filter-toggle>svg:last-child{margin-left:auto;color:#71839d}
+.menu-filter-toggle:hover{background:#f3f7fc;color:#1558b0}
+.menu-location-toggle input{width:16px;height:16px;margin:0;accent-color:#1558b0}
+.menu-filter-options{display:grid;grid-template-columns:1fr;gap:2px;max-height:270px;overflow-y:auto;padding:4px 8px 10px;background:#f7f9fc;border-top:1px solid #edf1f6}
+.menu-filter-option{width:100%;min-height:39px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:#42546f;font:600 12px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.menu-filter-option>span{display:flex;align-items:center;gap:8px}
+.menu-filter-option svg{flex:none;color:#7188a8}
+.menu-filter-option.selected,.menu-filter-option:hover{background:#eaf2ff;color:#0753c7}
+.menu-filter-option.selected>svg{color:#0753c7}
+@media(max-width:620px){
+  .jobs-browse-layout{display:block}
+  .sidebar-ad-slot{padding:12px 0}
+  .nav-links.open{max-height:calc(100dvh - 80px);overflow-y:auto}
+  .menu-filter-toggle{min-height:46px;font-size:13px}
+}
