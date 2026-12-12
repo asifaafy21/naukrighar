@@ -662,6 +662,16 @@ export default function App() {
           <div className="homepage-ad-slot"><AdsterraBanner className="desktop-banner" adKey="0144727bd8d27f83f5571fd32e84b56d" width={728} height={90}/><AdsterraBanner className="desktop-banner" adKey="7853add3616e94255f9dc857748fda73" width={468} height={60}/><AdsterraBanner className="mobile-banner" adKey="15374e828845cb98fd226149d2f6b8b5" width={320} height={50}/></div>
         </section>
 
+        <section className="reference-categories">
+          <div className="container">
+            <div className="reference-section-heading"><span>EXPLORE BY INDUSTRY</span><h2>Popular Job Categories</h2><p>Find opportunities in the fields that match your skills and ambitions.</p></div>
+            <div className="reference-category-grid">
+              {categories.slice(0,8).map(({name,icon:Icon},index)=><button type="button" className="reference-category" key={name} onClick={()=>{setCategory(name);setShowAllJobs(true);setPublicPage(1);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>
+                <span className="reference-category-icon"><Icon size={23}/></span><b>{name}</b><small>{categoryCount(name)} opportunities</small>
+              </button>)}
+            </div>
+          </div>
+        </section>
         <section className="jobs-section" id="jobs"><div className="container">
           <div className="section-heading jobs-heading"><div><div className="eyebrow dark">{expiredArchive ? 'PAST OPPORTUNITIES' : 'FRESH OPPORTUNITIES'}</div><h2>{expiredArchive ? 'Expired jobs archive' : showAllJobs || category !== 'All' || city !== 'All Pakistan' ? 'Explore ' : 'Just arrived — '}<em>{expiredArchive ? '' : category !== 'All' ? category : city !== 'All Pakistan' ? city : 'latest jobs'}</em></h2><p>{expiredArchive ? 'In vacancies ki last date guzar chuki hai. Ye record sirf reference ke liye hai.' : showAllJobs ? 'Browse all matching vacancies. Use the side filters to narrow your search.' : 'Only the 4 newest openings appear here. Browse categories or locations for more.'}</p></div><button className="refresh-btn" onClick={loadJobs} disabled={refreshingJobs}><RefreshCw size={15} className={refreshingJobs?'spin':''}/> {refreshingJobs?'Refreshing…':'Refresh'}</button></div>
           <div className="jobs-browse-layout">
@@ -676,6 +686,43 @@ export default function App() {
           </div>
         </div></section>
 
+        <section className="reference-stats">
+          <div className="container reference-stats-grid">
+            <div><span><BriefcaseBusiness size={18}/></span><b>{jobs.length.toLocaleString('en-PK')}</b><small>Published vacancies</small></div>
+            <div><span><Building2 size={18}/></span><b>{new Set(jobs.map(job=>job.company).filter(Boolean)).size.toLocaleString('en-PK')}</b><small>Hiring organizations</small></div>
+            <div><span><MapPin size={18}/></span><b>{availableCities.length.toLocaleString('en-PK')}</b><small>Locations covered</small></div>
+            <div><span><ShieldCheck size={18}/></span><b>{categories.slice(0,8).length}</b><small>Career categories</small></div>
+          </div>
+        </section>
+        <section className="reference-about">
+          <div className="container reference-about-grid">
+            <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=85" alt="Professionals collaborating in a modern workplace" loading="lazy"/>
+            <div><span className="reference-kicker">ABOUT NAUKRIGHAR</span><h2>A few words about us</h2><p>NaukriGhar brings government, private and newspaper job opportunities from across Pakistan into one simple place. Explore vacancies by category, discover roles by location and review application details before you apply.</p><p>Our goal is to make the job search clearer, easier to navigate and accessible on mobile and desktop.</p><a href="#jobs" className="reference-green-button">Explore vacancies <ArrowUpRight size={16}/></a></div>
+          </div>
+        </section>
+        <section className="reference-values">
+          <div className="container">
+            <div className="reference-section-heading"><span>WHY NAUKRIGHAR</span><h2>Your job search, made simpler</h2><p>Useful tools and clear information at every step.</p></div>
+            <div className="reference-values-grid">
+              <article><span><Search size={23}/></span><h3>Discover opportunities</h3><p>Explore jobs across industries and sectors from one place.</p></article>
+              <article><span><MapPin size={23}/></span><h3>Search across Pakistan</h3><p>Find vacancies by city and explore opportunities nationwide.</p></article>
+              <article><span><ShieldCheck size={23}/></span><h3>Apply with clarity</h3><p>Review eligibility, deadlines and application instructions before applying.</p></article>
+            </div>
+          </div>
+        </section>
+        <section className="reference-employer-cta"><div className="container"><h2>Ready to find your next opportunity?</h2><p>Take the next step with NaukriGhar.</p><a href="#jobs" className="reference-green-button">View all vacancies <ArrowUpRight size={16}/></a></div></section>
+        <section className="reference-news">
+          <div className="container">
+            <div className="reference-section-heading"><span>CAREER RESOURCES</span><h2>Latest career guides</h2><p>Practical tips to help you prepare, apply and grow.</p></div>
+            <div className="reference-news-grid">
+              <article><img src="https://images.unsplash.com/photo-1455390582262-044c_sp?auto=format&fit=crop&w=700&q=80" alt="Notebook and pen on a desk" loading="lazy"/><div><small>CV & CAREER</small><h3>How to prepare a strong CV</h3><p>Make your experience and skills easy for employers to understand.</p><a href="#career-guide" onClick={event=>{event.preventDefault();setShowCareerGuide(true);window.setTimeout(()=>document.getElementById('career-guide')?.scrollIntoView({behavior:'smooth'}),50)}}>Read career guide <ArrowUpRight size={14}/></a></div></article>
+              <article><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80" alt="Team collaborating at work" loading="lazy"/><div><small>JOB SEARCH</small><h3>Find the right role for you</h3><p>Use job categories and location filters to focus your search.</p><a href="#jobs">Explore jobs <ArrowUpRight size={14}/></a></div></article>
+              <article><img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=700&q=80" alt="Students studying together" loading="lazy"/><div><small>INTERVIEW TIPS</small><h3>Get ready for your next interview</h3><p>Prepare examples that show your strengths and experience.</p><a href="#career-guide" onClick={event=>{event.preventDefault();setShowCareerGuide(true);window.setTimeout(()=>document.getElementById('career-guide')?.scrollIntoView({behavior:'smooth'}),50)}}>Read career guide <ArrowUpRight size={14}/></a></div></article>
+            </div>
+            <div className="reference-news-more"><a href="#career-guide" onClick={event=>{event.preventDefault();setShowCareerGuide(true);window.setTimeout(()=>document.getElementById('career-guide')?.scrollIntoView({behavior:'smooth'}),50)}}>View all career tips</a></div>
+          </div>
+        </section>
+        <section className="reference-newsletter"><div className="container"><span>STAY CONNECTED</span><h2>Your next opportunity could be one click away.</h2><p>Visit NaukriGhar regularly to explore fresh vacancies across Pakistan.</p><a href="#jobs" className="reference-green-button">Browse latest jobs <ArrowUpRight size={16}/></a></div></section>
         {selectedJob && <div className="job-modal-backdrop" role="presentation" onClick={event => { if (event.target === event.currentTarget) closeJob() }}>
           <section className="job-modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
             <button className="job-modal-close" type="button" aria-label="Close job details" onClick={() => closeJob()}><X size={20}/></button>
