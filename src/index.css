@@ -477,3 +477,43 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#fff;color:var(--ng-i
  .hero-copy>p{color:#405578}
  .hero-secondary{color:#0a3b8b;border-color:#8eafe7}
 }
+
+
+/* Footer contrast fix: neutral grey surface and readable NaukriGhar branding */
+.site-footer{
+  background:#e5e7eb !important;
+  color:#263445 !important;
+  border-top:1px solid #d1d5db;
+}
+.site-footer .footer-brand,
+.site-footer .footer-brand>span:last-child{
+  color:#172b40 !important;
+}
+.site-footer .footer-brand>span:last-child>span{
+  color:#e87912 !important;
+}
+.site-footer .footer-brand .brand-mark{
+  background:#f28a12 !important;
+  color:#fff !important;
+}
+.site-footer .footer-about p,
+.site-footer .footer-column a,
+.site-footer .footer-bottom{
+  color:#4b5563 !important;
+}
+.site-footer .footer-column b,
+.site-footer .footer-highlight h3{
+  color:#172b40 !important;
+}
+.site-footer .footer-highlight>span{
+  color:#0753c7 !important;
+}
+.site-footer .footer-highlight>a{
+  color:#0753c7 !important;
+}
+.site-footer .footer-column a:hover{
+  color:#0753c7 !important;
+}
+.site-footer .footer-bottom{
+  border-top:1px solid #cbd5e1;
+}
