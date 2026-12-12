@@ -62,13 +62,19 @@ function AdminPanel() {
   const [jobs, setJobs] = useState([])
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
-  const blankJob = { title: '', company: '', city: '', category: 'Government', job_type: 'full_time', work_mode: 'onsite', experience: '', qualification: '', status: 'pending', description: '', apply_instructions: '', apply_url: '', application_email: '', contact_phone: '', is_verified: false, salary: '', last_date: '' }
+  const blankJob = { company_logo_url:'', title: '', company: '', city: '', category: 'Government', job_type: 'full_time', work_mode: 'onsite', experience: '', qualification: '', status: 'pending', description: '', apply_instructions: '', apply_url: '', application_email: '', contact_phone: '', is_verified: false, salary: '', last_date: '' }
   const [form, setForm] = useState(blankJob)
   const [visitorStats, setVisitorStats] = useState({ total: 0, today: 0 })
   const [jobSearch, setJobSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [jobPage, setJobPage] = useState(1)
   const [showForm, setShowForm] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
+  const [siteSettings, setSiteSettings] = useState({})
+  const [siteForm, setSiteForm] = useState({site_name:'NaukriGhar',hero_title:'Pakistan’s next big career move starts here.',hero_subtitle:'Explore government, private and newspaper vacancies from across Pakistan.',top_line:'Pakistan’s opportunities, all in one place',footer_text:'Pakistan ki opportunities, aik hi jagah.',footer_cta:'Ready for a better opportunity?',logo_url:'',banner_url:'',favicon_url:''})
+  const [settingsBusy, setSettingsBusy] = useState(false)
+  const [uploadingAsset, setUploadingAsset] = useState('')
+  const [settingsTab, setSettingsTab] = useState('jobs')
   const pageSize = 10
   const filteredJobs = jobs.filter(job => (statusFilter === 'all' || job.status === statusFilter) && `${job.title || ''} ${job.company || ''} ${job.city || ''}`.toLowerCase().includes(jobSearch.trim().toLowerCase()))
   const pageCount = Math.max(1, Math.ceil(filteredJobs.length / pageSize))
@@ -154,12 +160,30 @@ function AdminPanel() {
   }
 
   async function loadAdminJobs() {
-    const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false }).limit(200)
-    if (error) setMessage('Jobs load nahi huay: ' + error.message)
-    else { setJobs(data || []); setJobPage(1) }
+    setRefreshing(true)
+    const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false }).limit(500)
+    if (error) setMessage('Jobs refresh nahi huay: ' + error.message)
+    else { setJobs(data || []); setJobPage(1); setMessage('Jobs list refresh ho gayi.') }
+    setRefreshing(false)
+  }
+  async function loadSiteSettings() {
+    const {data,error}=await supabase.from('site_settings').select('settings').eq('id',1).maybeSingle()
+    if(error){setMessage('Website settings load nahi huin: '+error.message);return}
+    if(data?.settings){setSiteSettings(data.settings);setSiteForm(v=>({...v,...data.settings}))}
+  }
+  async function uploadAsset(event,key) {
+    const file=event.target.files?.[0]; if(!file)return
+    if(!['image/png','image/jpeg','image/webp','image/svg+xml'].includes(file.type)||file.size>5*1024*1024){setMessage('PNG, JPG, WEBP ya SVG image (maximum 5 MB) upload karein.');event.target.value='';return}
+    setUploadingAsset(key); const path=key+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'')
+    const {error}=await supabase.storage.from('site-assets').upload(path,file,{upsert:false,contentType:file.type})
+    if(error)setMessage('Image upload fail: '+error.message)
+    else {const {data}=supabase.storage.from('site-assets').getPublicUrl(path);setSiteForm(v=>({...v,[key]:data.publicUrl}));setMessage('Image upload ho gayi. Ab Save website changes dabayein.')}
+    setUploadingAsset('');event.target.value=''
+  }
+  async function saveSiteSettings(event){event.preventDefault();setSettingsBusy(true);setMessage('');const {error}=await supabase.from('site_settings').upsert({id:1,settings:siteForm,updated_at:new Date().toISOString()});if(error)setMessage('Settings save fail: '+error.message);else{setSiteSettings(siteForm);setMessage('Website settings save ho gayi.')};setSettingsBusy(false)
   }
 
-  useEffect(() => { if (isAdmin) { loadAdminJobs(); loadVisitorStats() } }, [isAdmin])
+  useEffect(() => { if (isAdmin) { loadAdminJobs(); loadVisitorStats(); loadSiteSettings() } }, [isAdmin])
 
   async function loadVisitorStats() {
     const [{ count, error }, { data, error: todayError }] = await Promise.all([
@@ -171,7 +195,7 @@ function AdminPanel() {
 
   function startEdit(job) {
     setEditing(job.id)
-    setForm({ title: job.title || '', company: job.company || '', city: job.city || '', category: job.category || 'Other', job_type: job.job_type || 'full_time', work_mode: job.work_mode || 'onsite', experience: job.experience || '', qualification: job.qualification || '', status: job.status || 'pending', description: job.description || '', apply_instructions: job.apply_instructions || '', apply_url: job.apply_url || '', application_email: job.application_email || '', contact_phone: job.contact_phone || '', is_verified: !!job.is_verified, salary: job.salary || '', last_date: job.last_date || '' })
+    setForm({ title: job.title || '', company: job.company || '', city: job.city || '', category: job.category || 'Other', job_type: job.job_type || 'full_time', work_mode: job.work_mode || 'onsite', experience: job.experience || '', qualification: job.qualification || '', status: job.status || 'pending', description: job.description || '', apply_instructions: job.apply_instructions || '', company_logo_url: job.company_logo_url || '', apply_url: job.apply_url || '', application_email: job.application_email || '', contact_phone: job.contact_phone || '', is_verified: !!job.is_verified, salary: job.salary || '', last_date: job.last_date || '' })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -262,19 +286,29 @@ function AdminPanel() {
                 <div><span className="admin-kicker">ALL LISTINGS</span><h2>Manage jobs <small>({filteredJobs.length})</small></h2></div>
                 <button className="admin-primary" type="button" onClick={()=>{setEditing(null);setForm(blankJob);setShowForm(v=>!v)}}>{showForm ? 'Close form' : '+ Add job'}</button>
               </div>
-              <div className="admin-job-tools">
+              <div className="admin-dashboard-tabs"><button type="button" className={settingsTab==='jobs'?'active':''} onClick={()=>setSettingsTab('jobs')}>Jobs manager</button><button type="button" className={settingsTab==='website'?'active':''} onClick={()=>setSettingsTab('website')}>Website editor</button></div>
+              {settingsTab==='jobs' && <div className="admin-job-tools">
                 <input aria-label="Search jobs" value={jobSearch} onChange={e=>{setJobSearch(e.target.value);setJobPage(1)}} placeholder="Search job title, company or city…"/>
                 <div className="admin-status-tabs">
                   {['all','pending','published','hidden'].map(status=><button type="button" key={status} className={statusFilter===status?'active':''} onClick={()=>{setStatusFilter(status);setJobPage(1)}}>{status==='all'?'All':status==='pending'?'Pending':status==='published'?'Published':'Hidden'} <span>{status==='all'?jobs.length:jobs.filter(j=>j.status===status).length}</span></button>)}
                 </div>
-                <button className="admin-secondary" type="button" onClick={loadAdminJobs}>Refresh</button>
-              </div>
-              {visibleJobs.length ? <div className="admin-job-list">{visibleJobs.map(job=><article className="admin-job-row" key={job.id}>
+                <button className="admin-secondary" type="button" onClick={loadAdminJobs} disabled={refreshing}><RefreshCw size={13}/>{refreshing?'Refreshing…':' Refresh'}</button>
+              </div>}
+              {settingsTab==='jobs' && <>{visibleJobs.length ? <div className="admin-job-list">{visibleJobs.map(job=><article className="admin-job-row" key={job.id}>
                 <div className="admin-job-info"><b>{job.title}</b><span>{job.company} · {job.city}</span><small className={'status-'+job.status}>{job.status} · {job.category || 'Other'}{(!job.is_verified || !(safeEmployerApplyUrl(job.apply_url)||job.application_email||job.contact_phone)) && job.status!=='published' ? ' · verification needed' : ''}</small></div>
                 <div className="admin-job-actions"><button type="button" onClick={()=>{startEdit(job);setShowForm(true);window.scrollTo({top:0,behavior:'smooth'})}}>Edit</button>{job.status!=='published' && <button type="button" className="publish-action" onClick={()=>changeStatus(job,'published')}>Publish</button>}{job.status!=='pending' && <button type="button" onClick={()=>changeStatus(job,'pending')}>Pending</button>}{job.status!=='hidden' && <button type="button" onClick={()=>changeStatus(job,'hidden')}>Hide</button>}<button type="button" className="danger" onClick={()=>deleteJob(job)}>Delete</button></div>
               </article>)}</div> : <p className="admin-empty">Is filter mein koi job nahi mili.</p>}
-              <div className="admin-pagination"><span>Page {jobPage} of {pageCount}</span><div><button type="button" disabled={jobPage<=1} onClick={()=>setJobPage(p=>Math.max(1,p-1))}>← Previous</button><button type="button" disabled={jobPage>=pageCount} onClick={()=>setJobPage(p=>Math.min(pageCount,p+1))}>Next →</button></div></div>
+              <div className="admin-pagination"><span>Page {jobPage} of {pageCount}</span><div><button type="button" disabled={jobPage<=1} onClick={()=>setJobPage(p=>Math.max(1,p-1))}>← Previous</button><button type="button" disabled={jobPage>=pageCount} onClick={()=>setJobPage(p=>Math.min(pageCount,p+1))}>Next →</button></div></div></>}
             </section>
+            {settingsTab==='website' && <section className="admin-panel admin-site-editor"><div className="admin-section-title"><div><span className="admin-kicker">LIVE WEBSITE CONTROLS</span><h2>Website editor</h2></div></div><form className="admin-job-form" onSubmit={saveSiteSettings}>
+              <label>Website name<input value={siteForm.site_name||''} onChange={e=>setSiteForm({...siteForm,site_name:e.target.value})}/></label>
+              <label>Top announcement line<input value={siteForm.top_line||''} onChange={e=>setSiteForm({...siteForm,top_line:e.target.value})}/></label>
+              <label className="admin-wide">Homepage heading<input value={siteForm.hero_title||''} onChange={e=>setSiteForm({...siteForm,hero_title:e.target.value})}/></label>
+              <label className="admin-wide">Homepage description<textarea rows="3" value={siteForm.hero_subtitle||''} onChange={e=>setSiteForm({...siteForm,hero_subtitle:e.target.value})}/></label>
+              <label className="admin-wide">Footer description<textarea rows="3" value={siteForm.footer_text||''} onChange={e=>setSiteForm({...siteForm,footer_text:e.target.value})}/></label>
+              <label className="admin-wide">Footer CTA heading<input value={siteForm.footer_cta||''} onChange={e=>setSiteForm({...siteForm,footer_cta:e.target.value})}/></label>
+              {['logo_url','banner_url','favicon_url'].map((key)=><label key={key}>{key==='logo_url'?'Logo image':key==='banner_url'?'Homepage banner':'Browser tab icon'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={e=>uploadAsset(e,key)}/>{uploadingAsset===key?'Uploading…':siteForm[key]&&<img className="admin-asset-preview" src={siteForm[key]} alt="Preview"/>}</label>)}
+              <div className="admin-wide admin-form-actions"><button className="admin-primary" disabled={settingsBusy}>{settingsBusy?'Saving…':'Save website changes'}</button></div></form><p className="admin-help-text">Images maximum 5 MB. Upload ke baad Save website changes dabayein.</p></section>}
             {showForm && <section className="admin-panel admin-editor-panel">
               <div className="admin-section-title"><div><span className="admin-kicker">{editing ? 'EDIT LISTING' : 'CREATE LISTING'}</span><h2>{editing ? 'Update job' : 'Add a new job'}</h2></div>{editing && <button type="button" className="admin-secondary" onClick={()=>{setEditing(null);setForm(blankJob);setShowForm(false)}}>Cancel edit</button>}</div>
               <form className="admin-job-form" onSubmit={saveJob}>
