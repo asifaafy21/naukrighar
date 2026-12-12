@@ -375,3 +375,57 @@ h1,h2,h3,.brand{font-family:'Plus Jakarta Sans',sans-serif}
  .job-title-row h3{font-size:12px}
  .apply-btn{padding:9px 10px;font-size:9px}
 }
+
+
+/* Refined NaukriGhar finish: calm editorial layout and clearer job actions */
+:root{color-scheme:light;--ng-ink:#172b40;--ng-navy:#142b43;--ng-teal:#147d72;--ng-gold:#d9ad5c;--ng-paper:#fbf8f0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#fff;color:var(--ng-ink)}
+.header{background:#fff;border-bottom:1px solid #e8edf0;box-shadow:0 3px 16px #142b4308}
+.hero{background:linear-gradient(115deg,#142b43 0%,#1d4655 72%,#147d72 130%);overflow:hidden}
+.hero:before{opacity:.14}
+.hero h1{font-weight:800;letter-spacing:-2.2px;line-height:1.08}
+.hero h1 em{font-style:normal;color:#edc879}
+.hero-copy>p{max-width:540px;color:#e0e9ec;line-height:1.8}
+.hero .eyebrow{color:#edc879}
+.hero-primary{background:#d9ad5c;color:#172b40;border-radius:8px}
+.hero-primary:hover{background:#e8c47f;color:#172b40}
+.hero-secondary{border-radius:8px}
+.search-wrap{position:relative;z-index:2}
+.search-panel{border:1px solid #e5ecea;background:#fff;border-radius:12px;box-shadow:0 14px 40px #142b4315}
+.search-button,.post-btn{background:#147d72;border-radius:8px}
+.section{padding-top:68px;padding-bottom:68px}
+.section h2,.how-section h2{font-weight:800;letter-spacing:-1.5px}
+.category-card{background:#fff;border:1px solid #e7ecef;border-radius:10px;box-shadow:0 3px 12px #142b4307}
+.category-card:hover,.category-card.selected{background:#f5faf8;border-color:#9bc9bf;box-shadow:0 8px 20px #147d7212}
+.jobs-section{background:#f4f6f7;padding:66px 0 76px}
+.jobs-heading{align-items:end}
+.filters{background:#fff;border:1px solid #e4e9ed;border-radius:10px;box-shadow:0 3px 12px #142b4307}
+.jobs-editorial-layout{grid-template-columns:minmax(170px,205px) minmax(0,1fr) minmax(170px,205px);gap:16px}
+.job-card{background:#fff;border:1px solid #e4e9ed;border-radius:10px;padding:17px 16px;box-shadow:0 3px 12px #142b4307}
+.job-card:hover{border-color:#a8cfc5;box-shadow:0 10px 24px #142b4310;transform:translateY(-1px)}
+.job-title-row h3{font-size:14px;line-height:1.45;color:#172b40}
+.company-name{color:#6b7b89}
+.job-meta{gap:10px}
+.job-meta span{font-size:10px}
+.apply-btn{background:#e8f3ef;color:#126d63;border:1px solid #cfe4dc;border-radius:7px}
+.apply-btn:hover{background:#147d72;color:#fff}
+.cutting-paper{background-color:#fbf8f0;background-image:repeating-linear-gradient(0deg,#fbf8f0 0,#fbf8f0 25px,#f5f0e4 26px);box-shadow:0 8px 20px #142b4312}
+.cutting-masthead{font-family:'Source Serif 4',Georgia,serif}
+.cutting-paper h3{font-family:'Source Serif 4',Georgia,serif}
+.job-modal{border-radius:14px}
+.job-modal h2{font-family:'Source Serif 4',Georgia,serif;font-weight:700;letter-spacing:-.5px}
+.job-modal-actions .outline-btn,.share-job-btn{display:inline-flex;align-items:center;gap:8px}
+.share-job-btn{border-color:#b7d5cc;color:#126d63;background:#f4faf7}
+.share-job-btn:hover{background:#e5f3ed}
+.share-job-notice{font-size:11px;color:#147d72;font-weight:700;line-height:1.5}
+.site-footer{background:#142b43}
+@media(max-width:760px){
+ .hero-content{padding-top:48px;padding-bottom:66px}
+ .hero h1{font-size:clamp(35px,9vw,44px);letter-spacing:-1.8px}
+ .section{padding-top:52px;padding-bottom:52px}
+ .jobs-editorial-layout{grid-template-columns:1fr;gap:12px}
+ .job-list{order:2}
+ .newspaper-cutting:first-child{order:1}
+ .newspaper-cutting:last-child{order:3}
+ .job-card{padding:14px 12px}
+}
