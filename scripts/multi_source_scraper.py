@@ -206,13 +206,18 @@ def discover(source):
             continue
         if not any(k in low for k in ("job", "career", "vacan", "recruit", "advertisement", "position", "project", "apply")):
             continue
-        if urlparse(href).scheme not in ("http", "https"):
+        parsed_href = urlparse(href)
+        if parsed_href.scheme not in ("http", "https"):
+            continue
+        host = (parsed_href.hostname or "").lower()
+        blocked_hosts = ("youtube.com", "youtu.be", "facebook.com", "instagram.com", "tiktok.com", "linkedin.com", "x.com", "twitter.com")
+        if any(host == blocked or host.endswith("." + blocked) for blocked in blocked_hosts):
             continue
         if canonical(href) == canonical(response.url):
             continue
         candidates.append((label, href))
     seen, records = set(), []
-    for label, href in candidates[:6]:
+    for label, href in candidates[:20]:
         key = canonical(href)
         if key in seen:
             continue
@@ -233,6 +238,9 @@ def normalize(item, source):
     company = clean(item.get("company"))
     url = clean(item.get("source_url"))
     if not title or not company or not url or not url.startswith("http"):
+        return None
+    # Exclude editorial/help pages that are not actual vacancies.
+    if re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation)\b", title, re.I):
         return None
     deadline = date_value(item.get("last_date"))
     if deadline and date.fromisoformat(deadline) < TODAY:
