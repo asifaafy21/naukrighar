@@ -225,6 +225,20 @@ def extract_detail(url, source):
             if canonical(href) != canonical(response.url):
                 apply_url = href
                 break
+    # Some newspaper cuttings print the application URL as plain text rather
+    # than a clickable link. Recover that URL from the OCR text as well.
+    if not apply_url:
+        for printed_url in re.findall(r"(?:https?://|www\\.)[^\\s<>]+", body, re.I):
+            candidate = printed_url.rstrip(".,;:)]}")
+            if candidate.lower().startswith("www."):
+                candidate = "https://" + candidate
+            parsed = urlparse(candidate)
+            host = (parsed.hostname or "").lower()
+            if parsed.scheme in ("http", "https") and host and not any(
+                host == blocked or host.endswith("." + blocked) for blocked in blocked_hosts
+            ):
+                apply_url = candidate
+                break
 
     deadline = None
     date_patterns = (
