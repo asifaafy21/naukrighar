@@ -265,7 +265,7 @@ function AdminPanel() {
     const hasApplicationChannel = Boolean(safeApplyUrl || form.application_email.trim() || form.contact_phone.trim())
     const dateHasPassed = Boolean(form.last_date && new Date(form.last_date + 'T23:59:59') < new Date())
     if (form.status === 'published' && dateHasPassed) {
-      setMessage('Last date guzar chuki hai. Ye job expired archive mein jayegi, live jobs mein nahi.')
+      setMessage('Last date guzar chuki hai. Ye job All Jobs mein Expired label ke sath dikhayi jayegi.')
       setSaving(false)
       return
     }
@@ -350,7 +350,7 @@ function AdminPanel() {
             </section>
             <section className="admin-overview-grid">
               <div className="admin-overview-panel"><div className="admin-overview-title"><div><span className="admin-kicker">PUBLICATION HEALTH</span><h3>Job status overview</h3></div><span className="admin-overview-total">{jobs.length} total</span></div>
-                {['published','pending','hidden','expired'].map((status)=>{const count=jobs.filter(j=>j.status===status).length;const pct=jobs.length?Math.round(count/jobs.length*100):0;return <div className="admin-progress-row" key={status}><div><span>{status==='published'?'Live jobs':status==='pending'?'Awaiting review':status==='hidden'?'Hidden jobs':'Expired archive'}</span><b>{count}</b></div><div className="admin-progress-track"><i style={{width:pct+'%'}}/></div></div>})}
+                {['published','pending','hidden','expired'].map((status)=>{const count=jobs.filter(j=>j.status===status).length;const pct=jobs.length?Math.round(count/jobs.length*100):0;return <div className="admin-progress-row" key={status}><div><span>{status==='published'?'Published jobs':status==='pending'?'Awaiting review':status==='hidden'?'Hidden jobs':'Expired archive'}</span><b>{count}</b></div><div className="admin-progress-track"><i style={{width:pct+'%'}}/></div></div>})}
               </div>
               <div className="admin-overview-panel"><div className="admin-overview-title"><div><span className="admin-kicker">LATEST UPDATES</span><h3>Recently added jobs</h3></div></div>
                 {jobs.slice(0,4).length?jobs.slice(0,4).map(job=><div className="admin-recent-row" key={job.id}><span className="admin-recent-dot"/><div><b>{job.title||'Untitled job'}</b><small>{job.company||'Company not specified'} · {job.city||'Pakistan'}</small></div><em className={'status-'+job.status}>{job.status}</em></div>):<p className="admin-empty">Abhi koi job add nahi hui.</p>}
