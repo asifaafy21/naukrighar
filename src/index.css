@@ -429,3 +429,51 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#fff;color:var(--ng-i
  .newspaper-cutting:last-child{order:3}
  .job-card{padding:14px 12px}
 }
+
+
+/* NaukriGhar blue-and-orange visual identity inspired by the approved mockup */
+.brand-cover{width:min(100% - 40px,1440px);margin:16px auto 12px;overflow:hidden;border-radius:18px;background:#082d70;box-shadow:0 12px 30px #082d7020}
+.brand-cover img{display:block;width:100%;height:auto;max-height:250px;object-fit:cover}
+.header{height:78px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-dp{display:block;width:48px;height:48px;flex:0 0 48px;object-fit:contain;border-radius:12px}
+.brand>span:last-child{font-weight:900;letter-spacing:-1px;color:#092b66}
+.brand>span:last-child>span{color:#f28a12}
+.brand small{display:block;margin-top:2px;font-size:8px;letter-spacing:1.6px;color:#6e7f99}
+.topline{background:#082b68}
+.hero{background:linear-gradient(105deg,#f5f8ff 0%,#eaf2ff 48%,#0a4db5 100%);color:#092b66;min-height:410px}
+.hero-content{min-height:410px}
+.hero h1{color:#082b68}
+.hero h1 em{color:#f28a12}
+.hero-copy>p{color:#405578}
+.hero .eyebrow{color:#1760bd}
+.hero .eyebrow>span{background:#f28a12}
+.hero-points{color:#24436f}
+.hero-points svg{color:#f28a12}
+.hero-primary{background:#0753c7;color:#fff;box-shadow:0 8px 20px #0753c733}
+.hero-primary:hover{background:#063f9c;color:#fff}
+.hero-secondary{border-color:#9bb7e7;color:#0a3b8b}
+.search-panel{border:1px solid #dce7fa;box-shadow:0 15px 38px #082b681b}
+.search-button,.post-btn{background:#0753c7;color:#fff}
+.search-button:hover{background:#063f9c}
+.section h2 em,.how-section h2 em{color:#0753c7}
+.category-card:hover,.category-card.selected{border-color:#8db5f3;background:#f3f7ff}
+.jobs-section{background:#f2f6fc}
+.job-card{border-color:#dfe8f5}
+.company-logo{background:#eaf1ff;color:#0753c7}
+.apply-btn{background:#0753c7;color:#fff;border:0}
+.apply-btn:hover{background:#f28a12;color:#082b68}
+.cutting-kicker{background:#0753c7}
+.cutting-employer{color:#0753c7}
+.cutting-open{color:#0753c7;border-color:#a9c4ee}
+.site-footer{background:#082b68}
+.footer-brand .brand-mark{background:#f28a12}
+@media(max-width:760px){
+ .brand-cover{width:calc(100% - 20px);margin:10px auto 8px;border-radius:12px}
+ .brand-cover img{min-height:112px;max-height:150px;object-fit:cover}
+ .brand-dp{width:40px;height:40px;flex-basis:40px}
+ .header{height:68px}
+ .hero{background:linear-gradient(145deg,#f4f8ff,#e3eeff 68%,#d1e2ff)}
+ .hero-copy>p{color:#405578}
+ .hero-secondary{color:#0a3b8b;border-color:#8eafe7}
+}
