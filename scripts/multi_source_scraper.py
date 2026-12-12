@@ -13,6 +13,7 @@ import re
 import sys
 import time
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
@@ -52,39 +53,55 @@ def clean(value):
         return clean(value.get("name") or value.get("title") or value.get("value") or "")
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
+def normalize_digits(value):
+    return str(value or "").translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+
+URDU_MONTHS = {
+    "جنوری": "January", "فروری": "February", "مارچ": "March",
+    "اپریل": "April", "مئی": "May", "جون": "June",
+    "جولائی": "July", "اگست": "August", "ستمبر": "September",
+    "اکتوبر": "October", "نومبر": "November", "دسمبر": "December",
+}
+
 def date_value(value):
     if not value:
         return None
+    s = normalize_digits(value).strip().replace("،", ",")
+    for urdu, english in URDU_MONTHS.items():
+        s = s.replace(urdu, english)
+    s = re.sub(r"\\s+", " ", s)
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%d.%m.%Y",
+                "%d-%m-%y", "%d/%m/%y", "%d.%m.%y",
+                "%d %B %Y", "%d %b %Y", "%B %d, %Y", "%b %d, %Y"):
+        try:
+            return datetime.strptime(s, fmt).date().isoformat()
+        except ValueError:
+            pass
     try:
-        s = str(value).strip()
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
-            return s
         if s.endswith("Z"):
             s = s[:-1] + "+00:00"
         return datetime.fromisoformat(s).date().isoformat()
     except Exception:
         try:
-            return parsedate_to_datetime(str(value)).date().isoformat()
+            return parsedate_to_datetime(s).date().isoformat()
         except Exception:
             return None
 
 def email_from(text):
-    m = re.search(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", text or "", re.I)
-    return m.group(0).lower() if m else None
+    normalized = normalize_digits(text)
+    m = re.search(r"[A-Z0-9._%+-]+\\s*@\\s*[A-Z0-9.-]+\\s*\\.\\s*[A-Z]{2,}", normalized, re.I)
+    return re.sub(r"\\s+", "", m.group(0)).lower() if m else None
 
 def phone_from(text):
-    matches = re.findall(r"(?:\+92|0092|0)\s?[0-9][0-9\s().-]{7,14}", text or "")
+    normalized = normalize_digits(text)
+    matches = re.findall(r"(?:\\+92|0092|0)\\s?[0-9][0-9\\s().-]{7,16}", normalized)
     for item in matches:
-        digits = re.sub(r"\D", "", item)
+        digits = re.sub(r"\\D", "", item)
         if digits.startswith("0092"):
-            national = digits[4:]
-            if len(national) in (10, 11):
-                return item.strip()
-        elif digits.startswith("92"):
-            national = digits[2:]
-            if len(national) in (10, 11):
-                return item.strip()
-        elif digits.startswith("0") and not digits.startswith("00") and len(digits) in (10, 11):
+            digits = "0" + digits[4:]
+        elif digits.startswith("92") and len(digits) >= 12:
+            digits = "0" + digits[2:]
+        if digits.startswith("0") and len(digits) in (10, 11, 12, 13):
             return item.strip()
     return None
 
@@ -212,13 +229,13 @@ def extract_detail(url, source):
         return []
 
     company = ""
+    aggregator_names = r"(dailyads|asami|pakrozgar|skillzdunya|pakistan jobs bank|rozee|mustakbil|paperpk|jobz\\.pk|ilmkidunya)"
     for key in ("og:site_name", "author"):
         meta = soup.find("meta", attrs={"property": key}) or soup.find("meta", attrs={"name": key})
         candidate = clean(meta.get("content")) if meta else ""
-        if candidate and not re.search(r"(dailyads|asami|pakrozgar|skillzdunya|pakistan jobs bank)", candidate, re.I):
+        if candidate and not re.search(aggregator_names, candidate, re.I):
             company = candidate
-            break
-    company_match = re.search(
+        company_match = re.search(
         r"(?:Employer|Organization|Company|Department|Institute)\s*[:：-]\s*([A-Z][A-Za-z0-9&().,' -]{2,90})",
         body, re.I
     )
@@ -231,7 +248,7 @@ def extract_detail(url, source):
         )
         if company_match:
             company = company_match.group(1).strip(" .,-")
-    if not company:
+    if not company or re.fullmatch(r"(latest|government|private|pakistan|jobs?|careers?|vacancies|recruitment|opportunities)", company, re.I):
         return []
 
     source_host = (urlparse(source.get("homepage_url", "")).hostname or "").lower()
@@ -275,29 +292,24 @@ def extract_detail(url, source):
 
     deadline = None
     date_patterns = (
-        r"(?:last date|closing date|deadline|apply before|applications? close(?:s)? on)\s*[:：-]?\s*(\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+[A-Za-z]+\s+\d{4}|\d{1,2}\s+[A-Za-z]{3,9},?\s+\d{4})",
-        r"(?:last date|deadline)\D{0,12}(\d{4}-\d{2}-\d{2})"
+        r"(?:last date|closing date|deadline|apply before|applications? close(?:s)? on|last date to apply|آخری تاریخ|درخواست دینے کی آخری تاریخ)\\s*[:：-]?\\s*(\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}|\\d{1,2}\\s+[A-Za-zآ-ی]+\\s+\\d{4}|\\d{4}-\\d{2}-\\d{2})",
     )
     for pattern in date_patterns:
-        dm = re.search(pattern, body, re.I)
-        if not dm:
-            continue
-        raw = dm.group(1).replace(",", "")
-        for fmt in ("%d-%m-%Y", "%d/%m/%Y", "%d-%m-%y", "%d/%m/%y",
-                    "%d %B %Y", "%d %b %Y", "%d %B %Y", "%Y-%m-%d"):
-            try:
-                deadline = datetime.strptime(raw, fmt).date().isoformat()
+        dm = re.search(pattern, normalize_digits(body), re.I)
+        if dm:
+            deadline = date_value(dm.group(1))
+            if deadline:
                 break
-            except ValueError:
-                pass
-        if deadline:
-            break
-
+    contact_text = " ".join(ocr_parts) if ocr_parts else body
     return [{
         "title": title, "company": company, "city": "Pakistan",
         "description": body[:5000], "last_date": deadline,
         "apply_url": apply_url, "source_url": response.url,
+        "_contact_text": contact_text,
+        "application_email": email_from(contact_text),
+        "contact_phone": phone_from(contact_text),
     }]
+
 
 def discover(source):
     start = source.get("jobs_url") or source.get("feed_url") or source["homepage_url"]
@@ -373,8 +385,14 @@ def normalize(item, source):
         "khyber pakhtunkhwa public service commission", "kp public service commission"
     ):
         return None
-    # Reject category/index/editorial pages; keep individual vacancy notices.
-    if re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|jobs by newspaper|jobs by testing agencies|search jobs in pakistan|support a project|projects of skmt|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi|kpk|sindh|punjab|balochistan)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job|(?:fpsc|ppsc|spsc|bpsc|kppsc|ajkpsc) jobs|pak army jobs|police jobs in pakistan|bank jobs in pakistan|teaching jobs in pakistan|railway jobs in pakistan|national job portal jobs)\b", title, re.I):
+    # Reject category/index/editorial pages and generic page headings.
+    generic_title = re.search(r"\\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|latest jobs in pakistan|jobs by newspaper|jobs by testing agencies|search jobs in pakistan|support a project|projects of skmt|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi|kpk|sindh|punjab|balochistan)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job|(?:fpsc|ppsc|spsc|bpsc|kppsc|ajkpsc) jobs|pak army jobs|police jobs in pakistan|bank jobs in pakistan|teaching jobs in pakistan|railway jobs in pakistan|national job portal jobs|your first job starts|latest jobs 20\\d{2})\\b", title, re.I)
+    path = urlparse(url).path.lower().rstrip("/")
+    index_paths = ("/jobs", "/jobs/in/karachi", "/jobs/in/lahore", "/jobs/in/islamabad",
+                   "/jobs/private", "/jobs/remote", "/freshers-jobs", "/female-jobs",
+                   "/international-jobs", "/government-jobs-pakistan", "/jobs/closing-soon",
+                   "/jobs/test-schedule", "/jobs-by-newspaper")
+    if generic_title or path in index_paths or re.fullmatch(r"(latest|government|private|pakistan|jobs?|careers?|vacancies|recruitment|opportunities)", company, re.I):
         return None
     if "Shaukat Khanum" in source.get("source_name", "") and not re.search(r"/careers?(?:/|$)", urlparse(url).path, re.I):
         return None
@@ -396,10 +414,10 @@ def normalize(item, source):
     if apply_host and any(apply_host == host or apply_host.endswith("." + host) for host in blocked_hosts):
         apply_url = None
     description = clean(item.get("description"))
-    # A job is verified when the ad/page provides at least one usable application
-    # channel: employer application link, application email, or contact phone.
-    email = email_from(description)
-    phone = phone_from(description)
+    # Newspaper contacts come from OCR text, not the newspaper site's footer.
+    contact_text = clean(item.get("_contact_text") or description)
+    email = clean(item.get("application_email")) or email_from(contact_text)
+    phone = clean(item.get("contact_phone")) or phone_from(contact_text)
     verified = bool(apply_url or email or phone)
     status = "expired" if deadline and date.fromisoformat(deadline) < TODAY else ("published" if verified else "pending")
     identity = canonical(url)
@@ -429,6 +447,8 @@ def archive_expired_jobs():
     now = datetime.now(timezone.utc).isoformat()
     for old_status in ("published", "pending"):
         sb("PATCH", "jobs", {"status": "eq." + old_status, "last_date": "lt." + TODAY.isoformat()},
+           {"status": "expired", "updated_at": now})
+        sb("PATCH", "jobs", {"status": "eq." + old_status, "expires_at": "lt." + now},
            {"status": "expired", "updated_at": now})
 
 def main():
