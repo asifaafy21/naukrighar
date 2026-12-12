@@ -472,12 +472,12 @@ export default function App() {
 
         <section className="search-wrap container" aria-label="Search jobs">
           <div className="search-panel">
-            <div className="search-field"><Search size={20}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Job title, skill or company" aria-label="Search by job title, skill or company"/></div>
+            <div className="search-field"><Search size={20}/><input value={search} onChange={e => {setSearch(e.target.value);setShowAllJobs(true);setVisibleCount(20)}} placeholder="Job title, skill or company" aria-label="Search by job title, skill or company"/></div>
             <div className="search-divider"/>
-            <div className="select-field"><MapPin size={19}/><select value={city} onChange={e => setCity(e.target.value)} aria-label="Select city">{cities.map(c => <option key={c}>{c}</option>)}</select></div>
+            <div className="select-field"><MapPin size={19}/><select value={city} onChange={e => {setCity(e.target.value);setShowAllJobs(true);setVisibleCount(20)}} aria-label="Select city">{cities.map(c => <option key={c}>{c}</option>)}</select></div>
             <button className="search-button" onClick={() => document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}><Search size={18}/> Search jobs</button>
           </div>
-          <div className="popular"><b>Popular:</b>{['Government jobs','Teaching','Banking','IT jobs'].map((item,i)=><button key={item} onClick={()=>{setCategory(['Government','Teaching','Banking','IT & Software'][i]);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>{item}</button>)}</div>
+          <div className="popular"><b>Popular:</b>{['Government jobs','Teaching','Banking','IT jobs'].map((item,i)=><button key={item} onClick={()=>{setCategory(['Government','Teaching','Banking','IT & Software'][i]);setShowAllJobs(true);setVisibleCount(20);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>{item}</button>)}</div>
         </section>
 
         <section className="jobs-section" id="jobs"><div className="container">
