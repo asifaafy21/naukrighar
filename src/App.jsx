@@ -205,12 +205,18 @@ function AdminPanel() {
     setMessage('')
     const safeApplyUrl = safeEmployerApplyUrl(form.apply_url)
     const hasApplicationChannel = Boolean(safeApplyUrl || form.application_email.trim() || form.contact_phone.trim())
+    const dateHasPassed = Boolean(form.last_date && new Date(form.last_date + 'T23:59:59') < new Date())
+    if (form.status === 'published' && dateHasPassed) {
+      setMessage('Last date guzar chuki hai. Ye job expired archive mein jayegi, live jobs mein nahi.')
+      setSaving(false)
+      return
+    }
     if (form.status === 'published' && (!hasApplicationChannel || !form.is_verified)) {
       setMessage('Publish se pehle employer ka official apply link, email ya phone add karein aur verification checkbox confirm karein.')
       setSaving(false)
       return
     }
-    const payload = { ...form, apply_url: safeApplyUrl || null, last_date: form.last_date || null, updated_at: new Date().toISOString() }
+    const payload = { ...form, status: dateHasPassed && form.status !== 'hidden' ? 'expired' : form.status, apply_url: safeApplyUrl || null, last_date: form.last_date || null, updated_at: new Date().toISOString() }
     const result = editing
       ? await supabase.from('jobs').update(payload).eq('id', editing)
       : await supabase.from('jobs').insert(payload)
@@ -223,6 +229,10 @@ function AdminPanel() {
   }
 
   async function changeStatus(job, status) {
+    if (status === 'published' && job.last_date && new Date(job.last_date + 'T23:59:59') < new Date()) {
+      setMessage('Is job ki last date guzar chuki hai. Ye expired archive mein hi rahegi.')
+      return
+    }
     if (status === 'published' && (!job.is_verified || !(safeEmployerApplyUrl(job.apply_url) || job.application_email || job.contact_phone))) {
       setMessage('Is job ko publish karne se pehle Edit mein official employer contact verify karein.')
       return
@@ -269,7 +279,7 @@ function AdminPanel() {
           <section className="admin-panel admin-pending"><ShieldCheck size={30}/><h2>Admin activation pending</h2><p>Your email session is verified, but this account is not yet listed as an administrator. No admin permissions have been granted.</p><button className="admin-secondary" onClick={signOut}>Sign out</button></section>
         ) : (
           <>
-            <div className="admin-stats"><div><span>Total jobs</span><b>{jobs.length}</b></div><div><span>Published</span><b>{jobs.filter(j=>j.status==='published').length}</b></div><div><span>Pending review</span><b>{jobs.filter(j=>j.status==='pending').length}</b></div><div><span>Hidden</span><b>{jobs.filter(j=>j.status==='hidden').length}</b></div></div>
+            <div className="admin-stats"><div><span>Total jobs</span><b>{jobs.length}</b></div><div><span>Published</span><b>{jobs.filter(j=>j.status==='published').length}</b></div><div><span>Pending review</span><b>{jobs.filter(j=>j.status==='pending').length}</b></div><div><span>Hidden</span><b>{jobs.filter(j=>j.status==='hidden').length}</b></div><div><span>Expired</span><b>{jobs.filter(j=>j.status==='expired').length}</b></div></div>
             <div className="admin-stats visitor-stats"><div><span>Total tracked visits</span><b>{visitorStats.total}</b></div><div><span>Today's visitors</span><b>{visitorStats.today}</b></div></div>
             <section className="admin-panel admin-account-panel">
               <div className="admin-section-title"><div><span className="admin-kicker">ACCOUNT SETTINGS</span><h2>Admin account</h2></div></div>
@@ -290,7 +300,7 @@ function AdminPanel() {
               {settingsTab==='jobs' && <div className="admin-job-tools">
                 <input aria-label="Search jobs" value={jobSearch} onChange={e=>{setJobSearch(e.target.value);setJobPage(1)}} placeholder="Search job title, company or city…"/>
                 <div className="admin-status-tabs">
-                  {['all','pending','published','hidden'].map(status=><button type="button" key={status} className={statusFilter===status?'active':''} onClick={()=>{setStatusFilter(status);setJobPage(1)}}>{status==='all'?'All':status==='pending'?'Pending':status==='published'?'Published':'Hidden'} <span>{status==='all'?jobs.length:jobs.filter(j=>j.status===status).length}</span></button>)}
+                  {['all','pending','published','hidden','expired'].map(status=><button type="button" key={status} className={statusFilter===status?'active':''} onClick={()=>{setStatusFilter(status);setJobPage(1)}}>{status==='all'?'All':status==='pending'?'Pending':status==='published'?'Published':status==='hidden'?'Hidden':'Expired'} <span>{status==='all'?jobs.length:jobs.filter(j=>j.status===status).length}</span></button>)}
                 </div>
                 <button className="admin-secondary" type="button" onClick={loadAdminJobs} disabled={refreshing}><RefreshCw size={13}/>{refreshing?'Refreshing…':' Refresh'}</button>
               </div>}
@@ -320,7 +330,7 @@ function AdminPanel() {
                 <label>Work mode<select value={form.work_mode} onChange={e=>setForm({...form,work_mode:e.target.value})}>{[['onsite','On-site'],['remote','Remote'],['hybrid','Hybrid']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
                 <label>Experience<input value={form.experience} onChange={e=>setForm({...form,experience:e.target.value})} placeholder="e.g. 2 years"/></label>
                 <label>Qualification<input value={form.qualification} onChange={e=>setForm({...form,qualification:e.target.value})} placeholder="e.g. Bachelor's degree"/></label>
-                <label>Publication status<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="pending">Pending review</option><option value="published">Publish now</option><option value="hidden">Hidden</option></select></label>
+                <label>Publication status<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="pending">Pending review</option><option value="published">Publish now</option><option value="hidden">Hidden</option><option value="expired">Expired archive</option></select></label>
                 <label>Salary<input value={form.salary} onChange={e=>setForm({...form,salary:e.target.value})} placeholder="e.g. Rs. 50,000 - 70,000"/></label>
                 <label>Last date<input type="date" value={form.last_date} onChange={e=>setForm({...form,last_date:e.target.value})}/></label>
                 <label>Company logo image<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5*1024*1024){setMessage('Image maximum 5 MB honi chahiye.');return}setUploadingAsset('job-logo');const path='job-logos/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'');const {error}=await supabase.storage.from('site-assets').upload(path,file,{upsert:false,contentType:file.type});if(error)setMessage('Logo upload fail: '+error.message);else setForm(v=>({...v,company_logo_url:supabase.storage.from('site-assets').getPublicUrl(path).data.publicUrl}));setUploadingAsset('');e.target.value=''}}/>{uploadingAsset==='job-logo'?'Uploading…':form.company_logo_url&&<img className="admin-asset-preview icon-preview" src={form.company_logo_url} alt="Company logo preview"/>}</label>
@@ -364,6 +374,7 @@ function NewspaperCutting({ job, side, fallbackTitle, onOpen }) {
 
 export default function App() {
   if (window.location.pathname.replace(/\/$/, '') === '/admin') return <AdminPanel />
+  const expiredArchive = window.location.pathname.replace(/\/$/, '') === '/expired-jobs'
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -432,8 +443,8 @@ export default function App() {
       return
     }
     const { data, error } = await supabase.from('jobs')
-      .select('id,title,company,city,category,tags,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,application_email,contact_phone,source_name,source_url,department,salary,experience,qualification,apply_instructions,company_logo_url')
-      .eq('status', 'published')
+      .select('id,title,company,city,category,tags,job_type,work_mode,description,last_date,expires_at,posted_at,is_verified,apply_url,application_email,contact_phone,source_name,source_url,department,salary,experience,qualification,apply_instructions,company_logo_url,status')
+      .eq('status', expiredArchive ? 'expired' : 'published')
       .order('posted_at', { ascending: false })
       .limit(300)
     if (error) {
@@ -491,7 +502,7 @@ export default function App() {
     const now = new Date()
     const withinLastDate = !job.last_date || new Date(job.last_date + 'T23:59:59') >= now
     const withinExpiry = !job.expires_at || new Date(job.expires_at) >= now
-    if (!withinLastDate || !withinExpiry) return false
+    if (!expiredArchive && (!withinLastDate || !withinExpiry)) return false
     const haystack = [job.title, job.company, job.city, job.category, job.description].filter(Boolean).join(' ').toLowerCase()
     const matchesSearch = !search || haystack.includes(search.toLowerCase())
     const matchesCity = city === 'All Pakistan' || (job.city || '').toLowerCase().split(',').map(x => x.trim()).includes(city.toLowerCase()) || (job.city || '').toLowerCase().includes(city.toLowerCase())
@@ -503,7 +514,7 @@ export default function App() {
         : jobCategory === category.toLowerCase() || jobCategory.includes(category.toLowerCase()))
     const matchesType = jobType === 'All types' || (job.job_type || '').toLowerCase().replace('_', ' ') === jobType.toLowerCase()
     return matchesSearch && matchesCity && matchesCategory && matchesType
-  }), [jobs, search, city, category, jobType])
+  }), [jobs, search, city, category, jobType, expiredArchive])
 
   const availableCities = useMemo(() => [...new Set(jobs.flatMap(job => (job.city || '').split(',').map(value => value.trim()).filter(Boolean)))].filter(value => value && value.toLowerCase() !== 'pakistan').sort((a,b) => a.localeCompare(b)), [jobs])
   const categoryCount = name => jobs.filter(job => { const value=(job.category||'').toLowerCase(); return name==='All' || (name==='IT & Software' ? ['it','it & software','software'].some(x=>value.includes(x)) : value===name.toLowerCase() || value.includes(name.toLowerCase())) }).length
@@ -520,7 +531,7 @@ export default function App() {
           <nav className={mobileMenu ? 'nav-links open' : 'nav-links'}>
             <a className="active" href="#jobs" onClick={() => setMobileMenu(false)}>Find Jobs</a>
             <a href="#categories" onClick={() => setMobileMenu(false)}>Categories</a>
-            <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a>
+            <a href="#how" onClick={() => setMobileMenu(false)}>How it works</a><a href="/expired-jobs" onClick={() => setMobileMenu(false)}>Expired jobs</a>
           </nav>
           <button className="menu-btn" aria-label="Toggle menu" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
         </div>
@@ -551,7 +562,7 @@ export default function App() {
         </section>
 
         <section className="jobs-section" id="jobs"><div className="container">
-          <div className="section-heading jobs-heading"><div><div className="eyebrow dark">FRESH OPPORTUNITIES</div><h2>{showAllJobs || category !== 'All' || city !== 'All Pakistan' ? 'Explore ' : 'Just arrived — '}<em>{category !== 'All' ? category : city !== 'All Pakistan' ? city : 'latest jobs'}</em></h2><p>{showAllJobs ? 'Browse all matching vacancies. Use the side filters to narrow your search.' : 'Only the 4 newest openings appear here. Browse categories or locations for more.'}</p></div><button className="refresh-btn" onClick={loadJobs} disabled={refreshingJobs}><RefreshCw size={15} className={refreshingJobs?'spin':''}/> {refreshingJobs?'Refreshing…':'Refresh'}</button></div>
+          <div className="section-heading jobs-heading"><div><div className="eyebrow dark">{expiredArchive ? 'PAST OPPORTUNITIES' : 'FRESH OPPORTUNITIES'}</div><h2>{expiredArchive ? 'Expired jobs archive' : showAllJobs || category !== 'All' || city !== 'All Pakistan' ? 'Explore ' : 'Just arrived — '}<em>{expiredArchive ? '' : category !== 'All' ? category : city !== 'All Pakistan' ? city : 'latest jobs'}</em></h2><p>{expiredArchive ? 'In vacancies ki last date guzar chuki hai. Ye record sirf reference ke liye hai.' : showAllJobs ? 'Browse all matching vacancies. Use the side filters to narrow your search.' : 'Only the 4 newest openings appear here. Browse categories or locations for more.'}</p></div><button className="refresh-btn" onClick={loadJobs} disabled={refreshingJobs}><RefreshCw size={15} className={refreshingJobs?'spin':''}/> {refreshingJobs?'Refreshing…':'Refresh'}</button></div>
           <div className="jobs-browse-layout">
             <aside className="jobs-sidebar">
               <div className="browse-panel" id="categories"><div className="browse-panel-heading"><BriefcaseBusiness size={17}/><b>Browse categories</b></div>
@@ -567,7 +578,7 @@ export default function App() {
             <div className="job-results">
               <div className="results-toolbar"><div><b>{filteredJobs.length}</b> matching jobs <span>·</span> {showAllJobs?'All matching vacancies':'Latest 4 vacancies'}</div><select value={jobType} onChange={e=>{setJobType(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select></div>
               {notice && <div className="notice">{notice}</div>}
-              {loading ? <div className="empty-state"><div className="loader"/><b>Finding fresh opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{shownJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{job.company_logo_url ? <img src={job.company_logo_url} alt={job.company+' logo'}/> : (job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>No matching jobs right now</h3><p>Try another category or location to see more opportunities.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false)}}>Clear filters</button></div>}
+              {loading ? <div className="empty-state"><div className="loader"/><b>Finding fresh opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{shownJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{job.company_logo_url ? <img src={job.company_logo_url} alt={job.company+' logo'}/> : (job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{expiredArchive && <span className="expired-badge">Expired</span>}{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Contact available</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>No matching jobs right now</h3><p>Try another category or location to see more opportunities.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false)}}>Clear filters</button></div>}
               {!loading && filteredJobs.length>4 && !showAllJobs && <button className="view-all-jobs" onClick={()=>{setShowAllJobs(true);setVisibleCount(20)}}>View all {filteredJobs.length} jobs <ArrowUpRight size={17}/></button>}
               {!loading && showAllJobs && filteredJobs.length>publicPageSize && <div className="public-pagination"><span>Page {publicPage} of {publicPageCount} · Showing {shownJobs.length} of {filteredJobs.length}</span><div><button type="button" disabled={publicPage<=1} onClick={()=>{setPublicPage(p=>Math.max(1,p-1));document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>← Previous</button><button type="button" disabled={publicPage>=publicPageCount} onClick={()=>{setPublicPage(p=>Math.min(publicPageCount,p+1));document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>Next →</button></div></div>}
             </div>
@@ -592,16 +603,16 @@ export default function App() {
               {selectedJob.work_mode && <div><small>Work mode</small><b>{selectedJob.work_mode}</b></div>}
               {selectedJob.last_date && <div><small>Last date to apply</small><b>{prettyDate(selectedJob.last_date)}</b></div>}
             </div>
-            {selectedJob.description && <div className="job-modal-section"><h3>Job description</h3><p>{selectedJob.description}</p></div>}
+            {expiredArchive && <div className="expired-notice">Is vacancy ki application deadline guzar chuki hai. Is listing ko sirf reference ke liye dekhein.</div>}{selectedJob.description && <div className="job-modal-section"><h3>Job description</h3><p>{selectedJob.description}</p></div>}
             {selectedJob.apply_instructions && <div className="job-modal-section"><h3>How to apply</h3><p>{selectedJob.apply_instructions}</p></div>}
             {selectedJob.source_name && <p className="job-modal-source">Source: {safeExternalUrl(selectedJob.source_url) ? <a href={safeExternalUrl(selectedJob.source_url)} target="_blank" rel="noopener noreferrer">{selectedJob.source_name}</a> : selectedJob.source_name}</p>}
             <div className="job-modal-actions">
               <button className="outline-btn share-job-btn" type="button" onClick={() => shareJob(selectedJob)}><ArrowUpRight size={16}/> Share this job</button>
               {shareNotice && <span className="share-job-notice">{shareNotice}</span>}
-              {safeEmployerApplyUrl(selectedJob.apply_url) && <a className="hero-primary" href={safeEmployerApplyUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply on employer website <ArrowUpRight size={16}/></a>}
-              {selectedJob.application_email && <a className="hero-primary" href={'mailto:' + selectedJob.application_email}>Email employer <ArrowUpRight size={16}/></a>}
-              {selectedJob.contact_phone && <a className="hero-primary" href={'tel:' + selectedJob.contact_phone}>Call employer <ArrowUpRight size={16}/></a>}
-              {!safeEmployerApplyUrl(selectedJob.apply_url) && !selectedJob.application_email && !selectedJob.contact_phone && <span className="job-modal-no-apply">Employer application contact abhi verify nahi hua.</span>}
+              {!expiredArchive && safeEmployerApplyUrl(selectedJob.apply_url) && <a className="hero-primary" href={safeEmployerApplyUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply on employer website <ArrowUpRight size={16}/></a>}
+              {!expiredArchive && selectedJob.application_email && <a className="hero-primary" href={'mailto:' + selectedJob.application_email}>Email employer <ArrowUpRight size={16}/></a>}
+              {!expiredArchive && selectedJob.contact_phone && <a className="hero-primary" href={'tel:' + selectedJob.contact_phone}>Call employer <ArrowUpRight size={16}/></a>}
+              {!expiredArchive && !safeEmployerApplyUrl(selectedJob.apply_url) && !selectedJob.application_email && !selectedJob.contact_phone && <span className="job-modal-no-apply">Employer application contact abhi verify nahi hua.</span>}
               <button className="outline-btn" type="button" onClick={() => closeJob()}>Close details</button>
             </div>
           </section>
