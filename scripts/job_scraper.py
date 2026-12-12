@@ -9,6 +9,7 @@ import os
 import re
 import sys
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from urllib.parse import urlparse
 
 import requests
@@ -194,7 +195,7 @@ def normalize(job, source_id):
     job_id = str(slug or hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:32])
     department = plain(first(job, "department", "organization")) or organization
     last_date = parse_date(first(job, "last_date", "deadline", "application_deadline", "closing_date"))
-    status = "expired" if last_date and date.fromisoformat(last_date) < date.today() else "published"
+    status = "expired" if last_date and date.fromisoformat(last_date) < datetime.now(ZoneInfo('Asia/Karachi')).date() else "published"
     is_newspaper_value = first(job, "is_newspaper", "newspaper")
     is_newspaper = is_newspaper_value if isinstance(is_newspaper_value, bool) else str(is_newspaper_value).lower() in ("1", "true", "yes")
 
