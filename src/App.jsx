@@ -65,6 +65,14 @@ function AdminPanel() {
   const blankJob = { title: '', company: '', city: '', category: 'Government', job_type: 'full_time', work_mode: 'onsite', experience: '', qualification: '', status: 'pending', description: '', apply_instructions: '', apply_url: '', application_email: '', contact_phone: '', is_verified: false, salary: '', last_date: '' }
   const [form, setForm] = useState(blankJob)
   const [visitorStats, setVisitorStats] = useState({ total: 0, today: 0 })
+  const [jobSearch, setJobSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [jobPage, setJobPage] = useState(1)
+  const [showForm, setShowForm] = useState(false)
+  const pageSize = 10
+  const filteredJobs = jobs.filter(job => (statusFilter === 'all' || job.status === statusFilter) && `${job.title || ''} ${job.company || ''} ${job.city || ''}`.toLowerCase().includes(jobSearch.trim().toLowerCase()))
+  const pageCount = Math.max(1, Math.ceil(filteredJobs.length / pageSize))
+  const visibleJobs = filteredJobs.slice((jobPage - 1) * pageSize, jobPage * pageSize)
 
   useEffect(() => {
     if (!isSupabaseConfigured) { setChecking(false); setMessage('Database connection is not configured.'); return }
@@ -147,8 +155,8 @@ function AdminPanel() {
 
   async function loadAdminJobs() {
     const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false }).limit(200)
-    if (error) setMessage('Jobs could not be loaded. Check your admin access and try again.')
-    else setJobs(data || [])
+    if (error) setMessage('Jobs load nahi huay: ' + error.message)
+    else { setJobs(data || []); setJobPage(1) }
   }
 
   useEffect(() => { if (isAdmin) { loadAdminJobs(); loadVisitorStats() } }, [isAdmin])
@@ -195,9 +203,10 @@ function AdminPanel() {
       setMessage('Is job ko publish karne se pehle Edit mein official employer contact verify karein.')
       return
     }
-    const { error } = await supabase.from('jobs').update({ status, updated_at: new Date().toISOString() }).eq('id', job.id)
-    setMessage(error ? 'Could not update job status.' : 'Job status updated.')
-    if (!error) loadAdminJobs()
+    const { data, error } = await supabase.from('jobs').update({ status, updated_at: new Date().toISOString() }).eq('id', job.id).select('id,status').maybeSingle()
+    if (error) setMessage('Publish/status update fail: ' + error.message)
+    else if (!data) setMessage('Database ne job update nahi ki. Admin permission ya RLS policy check karni hogi.')
+    else { setMessage(status === 'published' ? 'Job successfully publish ho gayi.' : 'Job status update ho gaya.'); await loadAdminJobs() }
   }
 
   async function deleteJob(job) {
@@ -247,7 +256,27 @@ function AdminPanel() {
               </form>
               <p className="admin-help-text">Email tabdeel karne ke liye naye inbox mein confirmation link complete karna hoga.</p>
             </section>
-            <section className="admin-panel"><div className="admin-section-title"><div><span className="admin-kicker">{editing ? 'EDIT LISTING' : 'CREATE LISTING'}</span><h2>{editing ? 'Update job' : 'Add a new job'}</h2></div>{editing && <button className="admin-secondary" onClick={()=>{setEditing(null);setForm(blankJob)}}>Cancel edit</button>}</div>
+
+            <section className="admin-panel admin-list-panel">
+              <div className="admin-section-title admin-manage-heading">
+                <div><span className="admin-kicker">ALL LISTINGS</span><h2>Manage jobs <small>({filteredJobs.length})</small></h2></div>
+                <button className="admin-primary" type="button" onClick={()=>{setEditing(null);setForm(blankJob);setShowForm(v=>!v)}}>{showForm ? 'Close form' : '+ Add job'}</button>
+              </div>
+              <div className="admin-job-tools">
+                <input aria-label="Search jobs" value={jobSearch} onChange={e=>{setJobSearch(e.target.value);setJobPage(1)}} placeholder="Search job title, company or city…"/>
+                <div className="admin-status-tabs">
+                  {['all','pending','published','hidden'].map(status=><button type="button" key={status} className={statusFilter===status?'active':''} onClick={()=>{setStatusFilter(status);setJobPage(1)}}>{status==='all'?'All':status==='pending'?'Pending':status==='published'?'Published':'Hidden'} <span>{status==='all'?jobs.length:jobs.filter(j=>j.status===status).length}</span></button>)}
+                </div>
+                <button className="admin-secondary" type="button" onClick={loadAdminJobs}>Refresh</button>
+              </div>
+              {visibleJobs.length ? <div className="admin-job-list">{visibleJobs.map(job=><article className="admin-job-row" key={job.id}>
+                <div className="admin-job-info"><b>{job.title}</b><span>{job.company} · {job.city}</span><small className={'status-'+job.status}>{job.status} · {job.category || 'Other'}{(!job.is_verified || !(safeEmployerApplyUrl(job.apply_url)||job.application_email||job.contact_phone)) && job.status!=='published' ? ' · verification needed' : ''}</small></div>
+                <div className="admin-job-actions"><button type="button" onClick={()=>{startEdit(job);setShowForm(true);window.scrollTo({top:0,behavior:'smooth'})}}>Edit</button>{job.status!=='published' && <button type="button" className="publish-action" onClick={()=>changeStatus(job,'published')}>Publish</button>}{job.status!=='pending' && <button type="button" onClick={()=>changeStatus(job,'pending')}>Pending</button>}{job.status!=='hidden' && <button type="button" onClick={()=>changeStatus(job,'hidden')}>Hide</button>}<button type="button" className="danger" onClick={()=>deleteJob(job)}>Delete</button></div>
+              </article>)}</div> : <p className="admin-empty">Is filter mein koi job nahi mili.</p>}
+              <div className="admin-pagination"><span>Page {jobPage} of {pageCount}</span><div><button type="button" disabled={jobPage<=1} onClick={()=>setJobPage(p=>Math.max(1,p-1))}>← Previous</button><button type="button" disabled={jobPage>=pageCount} onClick={()=>setJobPage(p=>Math.min(pageCount,p+1))}>Next →</button></div></div>
+            </section>
+            {showForm && <section className="admin-panel admin-editor-panel">
+              <div className="admin-section-title"><div><span className="admin-kicker">{editing ? 'EDIT LISTING' : 'CREATE LISTING'}</span><h2>{editing ? 'Update job' : 'Add a new job'}</h2></div>{editing && <button type="button" className="admin-secondary" onClick={()=>{setEditing(null);setForm(blankJob);setShowForm(false)}}>Cancel edit</button>}</div>
               <form className="admin-job-form" onSubmit={saveJob}>
                 <label>Job title<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
                 <label>Company<input required value={form.company} onChange={e=>setForm({...form,company:e.target.value})}/></label>
@@ -264,14 +293,11 @@ function AdminPanel() {
                 <label>Official application email<input type="email" value={form.application_email} onChange={e=>setForm({...form,application_email:e.target.value})} placeholder="careers@company.com"/></label>
                 <label>Official contact phone<input type="tel" value={form.contact_phone} onChange={e=>setForm({...form,contact_phone:e.target.value})} placeholder="+92..."/></label>
                 <label className="admin-wide"><span><input type="checkbox" checked={form.is_verified} onChange={e=>setForm({...form,is_verified:e.target.checked})}/> I checked this contact on the employer’s official website or advertisement.</span></label>
-                <label className="admin-wide">Job description<textarea rows="5" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+                <label className="admin-wide">Job description<textarea rows="4" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
                 <label className="admin-wide">How to apply<textarea rows="3" value={form.apply_instructions} onChange={e=>setForm({...form,apply_instructions:e.target.value})} placeholder="Explain the application steps"/></label>
-                <div className="admin-wide"><button className="admin-primary" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Add job'}</button></div>
+                <div className="admin-wide admin-form-actions"><button className="admin-primary" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Add job'}</button><button type="button" className="admin-secondary" onClick={()=>{setShowForm(false);setEditing(null);setForm(blankJob)}}>Cancel</button></div>
               </form>
-            </section>
-            <section className="admin-panel admin-list-panel"><div className="admin-section-title"><div><span className="admin-kicker">ALL LISTINGS</span><h2>Manage jobs</h2></div><button className="admin-secondary" onClick={loadAdminJobs}>Refresh</button></div>
-              {jobs.length ? <div className="admin-job-list">{jobs.map(job=><article className="admin-job-row" key={job.id}><div className="admin-job-info"><b>{job.title}</b><span>{job.company} · {job.city}</span><small>{job.status} · {job.category || 'Other'}</small></div><div className="admin-job-actions"><button onClick={()=>startEdit(job)}>Edit</button>{job.status!=='published' && <button disabled={!job.is_verified || !(job.apply_url || job.application_email || job.contact_phone)} onClick={()=>changeStatus(job,'published')}>Publish</button>}{job.status!=='pending' && <button onClick={()=>changeStatus(job,'pending')}>Set pending</button>}{job.status!=='hidden' && <button onClick={()=>changeStatus(job,'hidden')}>Hide</button>}<button className="danger" onClick={()=>deleteJob(job)}>Delete</button></div></article>)}</div> : <p className="admin-empty">No jobs added yet. Use the form above to add the first listing.</p>}
-            </section>
+            </section>}
           </>
         )}
       </main>
