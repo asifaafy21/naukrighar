@@ -171,7 +171,8 @@ function AdminPanel() {
     event.preventDefault()
     setSaving(true)
     setMessage('')
-    const safeApplyUrl = safeEmployerApplyUrl(form.apply_url)\n    const hasApplicationChannel = Boolean(safeApplyUrl || form.application_email.trim() || form.contact_phone.trim())
+    const safeApplyUrl = safeEmployerApplyUrl(form.apply_url)
+    const hasApplicationChannel = Boolean(safeApplyUrl || form.application_email.trim() || form.contact_phone.trim())
     if (form.status === 'published' && (!hasApplicationChannel || !form.is_verified)) {
       setMessage('Publish se pehle employer ka official apply link, email ya phone add karein aur verification checkbox confirm karein.')
       setSaving(false)
