@@ -1436,3 +1436,25 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
  .site-footer .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 15px}
  .site-footer .footer-about,.site-footer .footer-highlight{grid-column:1/-1}
 }
+
+
+/* Consistent NaukriGhar emerald theme for controls, logo and job pagination */
+:root{--ng-green:#009b73;--ng-green-dark:#082c23;--ng-green-soft:#e8f5ef;--ng-ink:#202631}
+.header{background:var(--ng-green-dark)!important;color:#fff!important}
+.header .brand>span:last-child{color:#fff!important}
+.header .brand>span:last-child>span{color:#9fe3ce!important}
+.header .brand small{color:#d0e6dd!important}
+.header .brand-dp{background:var(--ng-green)!important;border:1px solid #ffffff35!important;border-radius:10px!important;padding:3px}
+.header .menu-btn{background:transparent!important;color:#fff!important;border-color:#ffffff55!important}
+.view-all-jobs,.view-all-jobs:focus{background:var(--ng-green)!important;border:1px solid var(--ng-green)!important;color:#101714!important;border-radius:3px!important;font-weight:900!important}
+.view-all-jobs:hover{background:#087b60!important;border-color:#087b60!important;color:#fff!important}
+.public-pagination button{background:var(--ng-green)!important;border:1px solid var(--ng-green)!important;color:#101714!important;border-radius:3px!important}
+.public-pagination button:hover:not(:disabled){background:#087b60!important;color:#fff!important}
+.public-pagination button:disabled{background:#dcece5!important;border-color:#c8ded4!important;color:#65766e!important;opacity:1}
+.how-step.active{background:#edf7f2!important;border-color:#79bea7!important;box-shadow:0 10px 28px #009b7318!important}
+.how-step h3 b{background:#dff2e9!important;color:#087b60!important}
+.how-step-detail{border-left-color:var(--ng-green)!important}
+.how-step,.how-step button{accent-color:var(--ng-green)}
+.header .menu-filter-option.selected,.header .menu-filter-option:hover{background:#1b5747!important;color:#fff!important}
+.header .menu-filter-toggle:hover{color:#a6e5d1!important}
+.expired-badge{background:#fff0e8!important;color:#a74717!important;border:1px solid #f3c8ad!important}
