@@ -30,7 +30,8 @@ TODAY = date.today()
 def sb(method, path, params=None, payload=None):
     r = HTTP.request(method, f"{SUPABASE_URL}/rest/v1/{path}", headers=HEADERS,
                      params=params, json=payload, timeout=35)
-    r.raise_for_status()
+    if not r.ok:
+        raise requests.HTTPError(f"{r.status_code} {r.reason} for {r.url}: {r.text[:500]}", response=r)
     return r.json() if r.content else None
 
 def get(url):
@@ -239,8 +240,12 @@ def normalize(item, source):
     apply_url = clean(item.get("apply_url"))
     if apply_url and not apply_url.startswith(("https://", "http://")):
         apply_url = ""
-    source_host = urlparse(source["homepage_url"]).hostname or ""
-    apply_host = urlparse(apply_url).hostname or ""
+    apply_host = (urlparse(apply_url).hostname or "").lower()
+    blocked_hosts = ("skillzdunya.com", "rozee.pk", "mustakbil.com", "paperpk.com", "jobz.pk", "ilmkidunya.com", "facebook.com", "google.com", "linkedin.com", "indeed.com", "glassdoor.com")
+    if apply_host and any(apply_host == host or apply_host.endswith("." + host) for host in blocked_hosts):
+        apply_url = ""
+        apply_host = ""
+    source_host = (urlparse(source["homepage_url"]).hostname or "").lower()
     # A portal's own apply link is acceptable only for official recruitment sources.
     official_types = {"government", "private"}
     direct_route = bool(apply_url and source["source_type"] in official_types and
