@@ -47,6 +47,39 @@ function safeEmployerApplyUrl(value) {
   } catch { return '' }
 }
 
+function AdsterraBanner({ adKey, width, height, className = '' }) {
+  const hostRef = React.useRef(null)
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host) return
+    const options = document.createElement('script')
+    options.text = "atOptions = { 'key': '" + adKey + "', 'format': 'iframe', 'height': " + height + ", 'width': " + width + ", 'params': {} };"
+    const loader = document.createElement('script')
+    loader.src = 'https://bicea.org/22/' + adKey
+    loader.setAttribute('data-cfasync', 'false')
+    host.append(options, loader)
+    return () => { host.replaceChildren() }
+  }, [adKey, width, height])
+  return <div className={'adsterra-unit ' + className} ref={hostRef} aria-label="Advertisement" />
+}
+
+function AdsterraNative() {
+  const hostRef = React.useRef(null)
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host) return
+    const container = document.createElement('div')
+    container.id = 'container-4847fcd22abab2892aba7b06814478d5'
+    const script = document.createElement('script')
+    script.src = 'https://bicea.org/21/4847fcd22abab2892aba7b06814478d5'
+    script.async = true
+    script.setAttribute('fetchpriority', 'high')
+    script.setAttribute('data-cfasync', 'false')
+    host.append(container, script)
+    return () => { host.replaceChildren() }
+  }, [])
+  return <div className="adsterra-native adsterra-unit" ref={hostRef} aria-label="Advertisement" />
+}
 function prettyDate(value) {
   if (!value) return 'Recently posted'
   const date = new Date(value)
@@ -602,6 +635,7 @@ export default function App() {
             <button className="search-button" onClick={() => document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}><Search size={18}/> Search jobs</button>
           </div>
           <div className="popular"><b>Popular:</b>{['Government jobs','Teaching','Banking','IT jobs'].map((item,i)=><button key={item} onClick={()=>{setCategory(['Government','Teaching','Banking','IT & Software'][i]);setShowAllJobs(true);setVisibleCount(20);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>{item}</button>)}</div>
+          <div className="homepage-ad-slot"><AdsterraBanner className="desktop-banner" adKey="0144727bd8d27f83f5571fd32e84b56d" width={728} height={90}/><AdsterraBanner className="mobile-banner" adKey="15374e828845cb98fd226149d2f6b8b5" width={320} height={50}/></div>
         </section>
 
         <section className="jobs-section" id="jobs"><div className="container">
@@ -617,11 +651,12 @@ export default function App() {
                 {availableCities.map(name=><button key={name} className={city===name?'browse-link active':'browse-link'} onClick={()=>{setCity(city===name?'All Pakistan':name);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><span><MapPin size={14}/>{name}</span><small>{jobs.filter(job=>(job.city||'').toLowerCase().includes(name.toLowerCase())).length}</small></button>)}
               </div>
               {(category!=='All'||city!=='All Pakistan'||search||jobType!=='All types')&&<button className="clear-browse" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false);setVisibleCount(20)}}>Clear all filters</button>}
+              <div className="sidebar-ad-slot"><AdsterraBanner adKey="f0893cd9446dd9fc4f2f457191762d27" width={300} height={250}/></div>
             </aside>
             <div className="job-results">
               <div className="results-toolbar"><div><b>{filteredJobs.length}</b> matching jobs <span>·</span> {showAllJobs?'All matching vacancies':'Latest 4 vacancies'}</div><select value={jobType} onChange={e=>{setJobType(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select></div>
               {notice && <div className="notice">{notice}</div>}
-              {loading ? <div className="empty-state"><div className="loader"/><b>Finding fresh opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{shownJobs.map(job=><article className="job-card" key={job.id}><div className="company-logo">{job.company_logo_url ? <img src={job.company_logo_url} alt={job.company+' logo'}/> : (job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{expiredArchive && <span className="expired-badge">Expired</span>}{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>No matching jobs right now</h3><p>Try another category or location to see more opportunities.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false)}}>Clear filters</button></div>}
+              {loading ? <div className="empty-state"><div className="loader"/><b>Finding fresh opportunities...</b></div> : filteredJobs.length ? <div className="job-list">{shownJobs.map((job,index)=><React.Fragment key={job.id}><article className="job-card"><div className="company-logo">{job.company_logo_url ? <img src={job.company_logo_url} alt={job.company+' logo'}/> : (job.company||'N').slice(0,1).toUpperCase()}</div><div className="job-main"><div className="job-title-row"><h3>{job.title}</h3>{expiredArchive && <span className="expired-badge">Expired</span>}{job.is_verified && <span className="verified"><ShieldCheck size={13}/> Verified</span>}</div><p className="company-name">{job.company || 'Employer'} {job.department ? '· '+job.department : ''}</p><div className="job-meta"><span><MapPin size={14}/>{job.city || 'Pakistan'}</span><span><BriefcaseBusiness size={14}/>{(job.job_type||'Full time').replace('_',' ')}</span><span><Clock3 size={14}/>{prettyDate(job.posted_at)}</span></div></div><button className="apply-btn" type="button" onClick={() => openJob(job)}>View job <ArrowUpRight size={16}/></button></article>{(index+1)%5===0 && !expiredArchive && <AdsterraNative/>}</React.Fragment>)}</div> : <div className="empty-state"><span className="empty-icon"><BriefcaseBusiness size={24}/></span><h3>No matching jobs right now</h3><p>Try another category or location to see more opportunities.</p><button className="outline-btn" onClick={()=>{setSearch('');setCity('All Pakistan');setCategory('All');setJobType('All types');setShowAllJobs(false)}}>Clear filters</button></div>}
               {!loading && filteredJobs.length>4 && !showAllJobs && <button className="view-all-jobs" onClick={()=>{setShowAllJobs(true);setVisibleCount(20)}}>View all {filteredJobs.length} jobs <ArrowUpRight size={17}/></button>}
               {!loading && showAllJobs && filteredJobs.length>publicPageSize && <div className="public-pagination"><span>Page {publicPage} of {publicPageCount} · Showing {shownJobs.length} of {filteredJobs.length}</span><div><button type="button" disabled={publicPage<=1} onClick={()=>{setPublicPage(p=>Math.max(1,p-1));document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>← Previous</button><button type="button" disabled={publicPage>=publicPageCount} onClick={()=>{setPublicPage(p=>Math.min(publicPageCount,p+1));document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>Next →</button></div></div>}
             </div>
