@@ -561,7 +561,7 @@ export default function App() {
             </div>
             <div className="hero-slideshow" aria-label="Career opportunities">
               <img key={heroSlides[heroSlide].image} className="hero-slide-image" src={heroSlides[heroSlide].image} alt={heroSlides[heroSlide].alt}/>
-              <div className="hero-slide-caption"><span>NAUKRIGHAR CAREERS</span><b>{heroSlides[heroSlide].role}</b></div>
+              <div className="hero-slide-caption"><span>NAUKRIGHAR · CAREER OPPORTUNITIES</span><b>{heroSlides[heroSlide].role}</b><small>Government · Private · Newspaper Jobs</small></div>
               <div className="hero-slide-dots" aria-label="Slide indicators">{heroSlides.map((slide,index)=><button key={slide.image} type="button" aria-label={'Show slide '+(index+1)} className={heroSlide===index?'active':''} onClick={()=>setHeroSlide(index)}/>)}</div>
             </div>
           </div>
