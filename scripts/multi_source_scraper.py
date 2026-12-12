@@ -133,6 +133,12 @@ def canonical(url):
     p = urlparse(url)
     return f"{p.scheme.lower()}://{p.netloc.lower()}{p.path.rstrip('/')}" if p.scheme and p.netloc else url
 
+def is_allowed_rozee_application(url):
+    parsed = urlparse(url or "")
+    host = (parsed.hostname or "").lower().removeprefix("www.")
+    path = parsed.path.lower()
+    return host == "rozee.pk" and "/the-bank-of-punjab-bop-segment-head-digital-lending" in path
+
 def parse_jobposting(obj, page_url):
     org = obj.get("hiringOrganization") or {}
     loc = obj.get("jobLocation") or {}
@@ -154,7 +160,7 @@ def parse_jobposting(obj, page_url):
                        "pakistanjobsbank.com", "rozee.pk", "mustakbil.com", "paperpk.com",
                        "jobz.pk", "ilmkidunya.com", "facebook.com", "google.com",
                        "youtube.com", "youtu.be", "instagram.com", "linkedin.com")
-            if host and not any(host == domain or host.endswith("." + domain) for domain in blocked):
+            if host and (is_allowed_rozee_application(candidate) or not any(host == domain or host.endswith("." + domain) for domain in blocked)):
                 apply_url = candidate
                 break
     return {
@@ -270,7 +276,7 @@ def extract_detail(url, source):
         path_words = ("/careers", "/career", "/apply", "/recruit", "/job-application")
         if parsed.scheme not in ("http", "https") or not host:
             continue
-        if any(host == blocked or host.endswith("." + blocked) for blocked in blocked_hosts):
+        if any(host == blocked or host.endswith("." + blocked) for blocked in blocked_hosts) and not is_allowed_rozee_application(href):
             continue
         if any(word in label for word in apply_words) or any(word in parsed.path.lower() for word in path_words):
             if canonical(href) != canonical(response.url):
@@ -285,9 +291,9 @@ def extract_detail(url, source):
                 candidate = "https://" + candidate
             parsed = urlparse(candidate)
             host = (parsed.hostname or "").lower()
-            if parsed.scheme in ("http", "https") and host and not any(
+            if parsed.scheme in ("http", "https") and host and (is_allowed_rozee_application(candidate) or not any(
                 host == blocked or host.endswith("." + blocked) for blocked in blocked_hosts
-            ):
+            )):
                 apply_url = candidate
                 break
 
@@ -412,7 +418,7 @@ def normalize(item, source):
         "linkedin.com", "youtube.com", "youtu.be", "instagram.com",
         "tiktok.com", "x.com", "twitter.com"
     )
-    if apply_host and any(apply_host == host or apply_host.endswith("." + host) for host in blocked_hosts):
+    if apply_host and any(apply_host == host or apply_host.endswith("." + host) for host in blocked_hosts) and not is_allowed_rozee_application(apply_url):
         apply_url = None
     description = clean(item.get("description"))
     # Newspaper contacts come from OCR text, not the newspaper site's footer.
