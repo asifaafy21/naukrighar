@@ -34,7 +34,7 @@ def sb(method, path, params=None, payload=None):
     return r.json() if r.content else None
 
 def get(url):
-    r = HTTP.get(url, timeout=25, allow_redirects=True)
+    r = HTTP.get(url, timeout=8, allow_redirects=True)
     r.raise_for_status()
     if len(r.content) > 5_000_000:
         raise ValueError("Source page too large")
@@ -211,7 +211,7 @@ def discover(source):
             continue
         candidates.append((label, href))
     seen, records = set(), []
-    for label, href in candidates[:35]:
+    for label, href in candidates[:4]:
         key = canonical(href)
         if key in seen:
             continue
@@ -224,7 +224,7 @@ def discover(source):
                 records.append(item)
         except Exception as exc:
             print(f"  detail skipped {href}: {str(exc)[:160]}")
-        time.sleep(0.15)
+        time.sleep(0.08)
     return records
 
 def normalize(item, source):
