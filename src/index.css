@@ -975,3 +975,25 @@ body{background:#f5f7fa;color:#24364b}
 .site-footer a:hover,
 .site-footer a:focus { color: #fff !important; }
 .site-footer .footer-highlight span { color: #fff !important; }
+
+
+/* Final footer contrast and monochrome NaukriGhar wordmark */
+.site-footer{background:#030508!important;color:#fff!important}
+.site-footer .footer-brand,
+.site-footer .footer-brand>span:last-child,
+.site-footer .footer-brand>span:last-child>span,
+.site-footer .footer-brand small{color:#fff!important}
+.site-footer .footer-brand .brand-mark{background:#fff!important;color:#05070c!important;box-shadow:none!important;border:1px solid #fff}
+.site-footer .footer-column,
+.site-footer .footer-column b,
+.site-footer .footer-column a,
+.site-footer .footer-column a:visited,
+.site-footer .footer-column a:hover,
+.site-footer .footer-column a:focus{color:#fff!important}
+.site-footer .footer-about p,
+.site-footer .footer-highlight span,
+.site-footer .footer-highlight h3,
+.site-footer .footer-highlight a{color:#fff!important}
+.site-footer .footer-highlight{background:#101820!important;border-color:#fff!important}
+.site-footer .footer-bottom,
+.site-footer .footer-bottom span{color:#fff!important}
