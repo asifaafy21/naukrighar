@@ -1019,3 +1019,10 @@ body{background:#f5f7fa;color:#24364b}
 .career-guide-cta{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:12px 17px;border-radius:9px;background:#1558b0;color:#fff;text-decoration:none;font-size:13px;font-weight:800}
 .career-guide-cta:hover{background:#0e438b}
 @media(max-width:620px){.career-guide-section{padding:12px 0 48px}.career-guide-card{border-radius:15px}.career-guide-lead{font-size:14px}.career-guide-body p{font-size:12px}.how-step-detail{font-size:12px}}
+
+
+/* Career guide is hidden until opened from the menu or footer */
+.career-guide-card{position:relative}
+.career-guide-close{display:inline-flex;align-items:center;justify-content:center;gap:7px;float:right;margin:-5px -5px 12px 14px;padding:9px 13px;border:1px solid #cbd8e8;border-radius:9px;background:#fff;color:#193452;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 3px 12px #0b2d550b}
+.career-guide-close:hover{background:#edf5ff;border-color:#9dbde5}
+@media(max-width:620px){.career-guide-close{margin:-4px -4px 12px 10px;padding:8px 11px}}
