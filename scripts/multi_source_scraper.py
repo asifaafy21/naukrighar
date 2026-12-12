@@ -249,7 +249,7 @@ def extract_detail(url, source):
         )
         if company_match:
             company = company_match.group(1).strip(" .,-")
-    if not company or re.fullmatch(r"(latest|government|private|pakistan|jobs?|careers?|vacancies|recruitment|opportunities)", company, re.I):
+    if not company or re.fullmatch(r"(latest|latest govt|today.?s govt|government|private|pakistan|jobs?|careers?|vacancies|recruitment|opportunities)", company, re.I):
         return []
 
     source_host = (urlparse(source.get("homepage_url", "")).hostname or "").lower()
@@ -387,7 +387,7 @@ def normalize(item, source):
     ):
         return None
     # Reject category/index/editorial pages and generic page headings.
-    generic_title = re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|latest jobs in pakistan|jobs by newspaper|jobs by testing agencies|search jobs in pakistan|support a project|projects of skmt|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi|kpk|sindh|punjab|balochistan)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job|(?:fpsc|ppsc|spsc|bpsc|kppsc|ajkpsc) jobs|pak army jobs|police jobs in pakistan|bank jobs in pakistan|teaching jobs in pakistan|railway jobs in pakistan|national job portal jobs|your first job starts|latest jobs 20\d{2})\b", title, re.I)
+    generic_title = re.search(r"\b(career advice|job advice|interview tips|how to apply guide|job search tips|syllabus|test preparation|closing soon jobs|test schedule|all jobs in pakistan|latest jobs in pakistan|latest govt jobs in pakistan|today's govt jobs in pakistan|jobs by newspaper|jobs by testing agencies|search jobs in pakistan|support a project|projects of skmt|jobs in (?:karachi|lahore|islamabad|peshawar|multan|faisalabad|rawalpindi|kpk|sindh|punjab|balochistan)|government jobs in pakistan|private jobs in pakistan|female jobs in pakistan|remote jobs in pakistan|spot & report a fake job|(?:fpsc|ppsc|spsc|bpsc|kppsc|ajkpsc) jobs|pak army jobs|police jobs in pakistan|bank jobs in pakistan|teaching jobs in pakistan|railway jobs in pakistan|national job portal jobs|your first job starts|latest jobs 20\d{2})\b", title, re.I)
     path = urlparse(url).path.lower().rstrip("/")
     index_paths = ("/jobs", "/jobs/in/karachi", "/jobs/in/lahore", "/jobs/in/islamabad",
                    "/jobs/private", "/jobs/remote", "/freshers-jobs", "/female-jobs",
