@@ -15,6 +15,7 @@ import time
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin, urlparse
+from zoneinfo import ZoneInfo
 
 import requests
 from bs4 import BeautifulSoup
@@ -28,7 +29,7 @@ HEADERS = {"apikey": SERVICE_KEY, "Authorization": f"Bearer {SERVICE_KEY}",
            "Prefer": "resolution=merge-duplicates,return=minimal"}
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "NaukriGharJobsBot/2.0 (+https://naukrighar-ecob.vercel.app)"})
-TODAY = date.today()
+TODAY = datetime.now(ZoneInfo('Asia/Karachi')).date()
 
 def sb(method, path, params=None, payload=None):
     r = HTTP.request(method, f"{SUPABASE_URL}/rest/v1/{path}", headers=HEADERS,
