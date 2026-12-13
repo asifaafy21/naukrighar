@@ -47,7 +47,7 @@ export default function ResumeBuilder() {
     if(!built){setMessage('Pehle Build My Resume par click karein.');return}
     const node=document.getElementById('resume-preview')
     if(!node)return
-    setBusy(true);setMessage('Image tayyar ho rahi hai…')
+    setBusy(true);setMessage('CV image file tayyar ho rahi hai…')
     try{
       const clone=node.cloneNode(true)
       const originals=[node,...node.querySelectorAll('*')]
@@ -55,28 +55,35 @@ export default function ResumeBuilder() {
       originals.forEach((element,index)=>{
         const computed=getComputedStyle(element)
         let css=''
-        for(let i=0;i<computed.length;i++){const property=computed[i];css+=property+':'+computed.getPropertyValue(property)+';'}
+        for(let i=0;i<computed.length;i++){
+          const property=computed[i]
+          let value=computed.getPropertyValue(property)
+          // Remove external image URLs so the exported file never taints a canvas.
+          if(/url\\s*\\(/i.test(value)) value='none'
+          css+=property+':'+value+';'
+        }
         copies[index].setAttribute('style',css)
+        if(copies[index].tagName==='IMG'){
+          const source=element.getAttribute('src')||''
+          if(!source.startsWith('data:')) copies[index].removeAttribute('src')
+        }
       })
       const width=Math.max(node.scrollWidth,850),height=Math.max(node.scrollHeight,1100)
       clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml')
       const markup=new XMLSerializer().serializeToString(clone)
-      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>'
-      const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'})
-      const url=URL.createObjectURL(blob)
-      const image=new Image()
-      image.onload=()=>{
-        const canvas=document.createElement('canvas');canvas.width=width*2;canvas.height=height*2
-        const context=canvas.getContext('2d');context.scale(2,2);context.fillStyle='#ffffff';context.fillRect(0,0,width,height);context.drawImage(image,0,0,width,height)
-        URL.revokeObjectURL(url)
-        canvas.toBlob(file=>{
-          if(!file){setMessage('Image export nahi ho saki. PDF option try karein.');setBusy(false);return}
-          const link=document.createElement('a');link.href=URL.createObjectURL(file);link.download=(resume.fullName||'NaukriGhar-CV').trim().replace(/[^a-z0-9]+/gi,'-')+'.png';link.click();URL.revokeObjectURL(link.href);setMessage('CV image download ho gayi.');setBusy(false)
-        },'image/png')
-      }
-      image.onerror=()=>{URL.revokeObjectURL(url);setMessage('Image export is browser mein support nahi hui. PDF option try karein.');setBusy(false)}
-      image.src=url
-    }catch(error){setMessage('Image export nahi ho saki. PDF option try karein.');setBusy(false)}
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>'
+      const file=new Blob([svg],{type:'image/svg+xml;charset=utf-8'})
+      const url=URL.createObjectURL(file)
+      const link=document.createElement('a')
+      link.href=url
+      link.download=(resume.fullName||'NaukriGhar-CV').trim().replace(/[^a-z0-9]+/gi,'-')+'.svg'
+      document.body.appendChild(link);link.click();link.remove()
+      window.setTimeout(()=>URL.revokeObjectURL(url),1500)
+      setMessage('CV image file (SVG) download ho gayi. PDF ke liye Download PDF use karein.')
+    }catch(error){
+      console.error('CV image export failed:',error)
+      setMessage('Image export nahi ho saki. PDF option use karein.')
+    }finally{setBusy(false)}
   }
   const lines=value=>String(value||'').split('\n').map(item=>item.trim()).filter(Boolean)
   return <div className="resume-builder-page">
@@ -130,7 +137,7 @@ export default function ResumeBuilder() {
             {!resume.summary&&!resume.experience.some(x=>x.role||x.company||x.details)&&!resume.education.some(x=>x.degree||x.institute)&&!resume.skills&&!resume.languages&&!resume.certifications&&!resume.projects&&!resume.references&&<div className="resume-preview-empty">Your professional CV will appear here as you fill in your details.</div>}
             <div className="resume-paper-footer">Created with NaukriGhar Resume Builder</div>
           </article>
-          <div className="resume-download-actions"><button type="button" onClick={downloadPdf} disabled={!built}>Download PDF</button><button type="button" onClick={downloadImage} disabled={!built||busy}>Download Image</button></div>
+          <div className="resume-download-actions"><button type="button" onClick={downloadPdf} disabled={!built}>Download PDF</button><button type="button" onClick={downloadImage} disabled={!built||busy}>Download Image (SVG)</button></div>
           <p className="resume-download-hint">PDF button browser ke print/save screen ko kholta hai. Wahan “Save as PDF” select karein.</p>
         </section>
       </div>
