@@ -244,7 +244,7 @@ function AdminPanel() {
 
   async function changeStatus(job, status) {
     if (status === 'published' && job.last_date && new Date(job.last_date + 'T23:59:59') < new Date()) {
-      setMessage('This job's application deadline has passed. It will remain in the expired archive.')
+      setMessage('The application deadline for this job has passed. It will remain in the expired archive.')
       return
     }
     const hasApplicationChannel = Boolean(safeEmployerApplyUrl(job.apply_url) || job.application_email || job.contact_phone)
