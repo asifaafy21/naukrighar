@@ -68,10 +68,7 @@ function AdminPanel() {
   const [message, setMessage] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [authMode, setAuthMode] = useState('login')
   const [authBusy, setAuthBusy] = useState(false)
-  const [newEmail, setNewEmail] = useState('')
-  const [accountBusy, setAccountBusy] = useState(false)
   const [jobs, setJobs] = useState([])
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -99,7 +96,6 @@ function AdminPanel() {
     supabase.auth.getSession().then(({ data }) => setSession(data.session || null))
     const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
-      if (event === 'PASSWORD_RECOVERY') setAuthMode('reset')
     })
     return () => listener.subscription.unsubscribe()
   }, [])
@@ -110,6 +106,14 @@ function AdminPanel() {
       setChecking(true)
       setIsAdmin(false)
       if (!session?.user) { setChecking(false); return }
+      if ((session.user.email || '').trim().toLowerCase() !== ADMIN_EMAIL) {
+        await supabase.auth.signOut()
+        if (!active) return
+        setSession(null)
+        setMessage('Only the approved administrator email can access this panel.')
+        setChecking(false)
+        return
+      }
       const { data, error } = await supabase.from('admin_users').select('user_id,role').eq('user_id', session.user.id).maybeSingle()
       if (!active) return
       if (error) setMessage('Admin permission could not be checked. Please try again.')
@@ -126,51 +130,15 @@ function AdminPanel() {
     setMessage('')
     setAuthBusy(true)
     const cleanEmail = email.trim().toLowerCase()
-    let error = null
-    if (authMode === 'signup') {
-      if (cleanEmail !== ADMIN_EMAIL) {
-        setMessage('Use the approved owner email address to create the first administrator account.')
-        setAuthBusy(false)
-        return
-      }
-      const result = await supabase.auth.signUp({
-        email: cleanEmail,
-        password,
-        options: { emailRedirectTo: window.location.origin + '/admin' }
-      })
-      error = result.error
-      if (!error) setMessage('Account request created. Open the verification email in your inbox to confirm your account, then sign in.')
-    } else if (authMode === 'forgot') {
-      const result = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: window.location.origin + '/admin'
-      })
-      error = result.error
-      if (!error) setMessage('A password reset link has been sent to your email. Open the link on this website to continue.')
-    } else if (authMode === 'reset') {
-      const result = await supabase.auth.updateUser({ password })
-      error = result.error
-      if (!error) {
-        setPassword('')
-        setAuthMode('login')
-        setMessage('Your password has been updated. Sign in with your new password.')
-        await supabase.auth.signOut()
-      }
-    } else {
-      const result = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
-      error = result.error
-      if (!error) setMessage('')
+    if (cleanEmail !== ADMIN_EMAIL) {
+      setMessage('This admin panel accepts only the approved administrator email address.')
+      setAuthBusy(false)
+      return
     }
-    if (error) setMessage(error.message)
+    const { error } = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password })
+    if (error) setMessage('Login failed. Check the administrator password and try again.')
+    else setMessage('')
     setAuthBusy(false)
-  }
-
-  async function changeAccountEmail(event) {
-    event.preventDefault()
-    setAccountBusy(true)
-    setMessage('')
-    const { error } = await supabase.auth.updateUser({ email: newEmail.trim().toLowerCase() })
-    setMessage(error ? error.message : 'Your email change request has been sent. Complete the confirmation using the link sent to your new email address.')
-    setAccountBusy(false)
   }
 
   async function loadAdminJobs() {
@@ -265,7 +233,7 @@ function AdminPanel() {
     if (!error) loadAdminJobs()
   }
 
-  async function signOut() { await supabase.auth.signOut(); setSession(null); setIsAdmin(false); setEmail(''); setPassword(''); setAuthMode('login'); setMessage('You have been signed out. Please enter your email and password again.') }
+  async function signOut() { await supabase.auth.signOut(); setSession(null); setIsAdmin(false); setEmail(''); setPassword(''); setMessage('You have been signed out. Please enter your email and password again.') }
 
   return (
     <div className="admin-shell">
@@ -273,22 +241,20 @@ function AdminPanel() {
       <main className="admin-container">
         <div className="admin-heading"><div><span className="admin-kicker">NAUKRIGHAR CONTROL ROOM</span><h1>Admin dashboard</h1><p>Manage job listings and publication status.</p></div>{isAdmin && <button className="admin-secondary" onClick={signOut}>Sign out</button>}</div>
         {message && <div className="admin-message">{message}</div>}
-        {checking ? <div className="admin-panel">Checking secure admin access…</div> : (!session || authMode === 'reset') ? (
+        {checking ? <div className="admin-panel">Checking secure admin access…</div> : !session ? (
           <section className="admin-login admin-panel">
             <div className="admin-lock"><ShieldCheck size={27}/></div>
             <span className="admin-kicker">NAUKRIGHAR OWNER ACCESS</span>
-            <h2>{authMode === 'signup' ? 'Create admin account' : authMode === 'forgot' ? 'Forgot password?' : authMode === 'reset' ? 'Set a new password' : 'Welcome back'}</h2>
-            <p>{authMode === 'signup' ? 'Use the approved email address and a strong password to create the owner account.' : authMode === 'forgot' ? 'Enter your account email address. A password reset link will be sent to your inbox.' : authMode === 'reset' ? 'Set a new, strong password for your administrator account.' : 'Sign in securely using your administrator email and password.'}</p>
+            <h2>Admin login</h2>
+            <p>Sign in using the approved administrator email address and password.</p>
             <form onSubmit={handleAuth} autoComplete="off">
-              {authMode !== 'reset' && <><label>Email address</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="off"/></>}
-              {(authMode === 'login' || authMode === 'signup' || authMode === 'reset') && <><label>Password {authMode !== 'login' && <span>(minimum 8 characters)</span>}</label><input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="off"/></>}
-              <button className="admin-primary" type="submit" disabled={authBusy}>{authBusy ? 'Please wait…' : authMode === 'signup' ? 'Create account' : authMode === 'forgot' ? 'Send reset link' : authMode === 'reset' ? 'Update password' : 'Login to dashboard'} <ArrowUpRight size={16}/></button>
+              <label>Administrator email</label>
+              <input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="off" />
+              <label>Password</label>
+              <input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="off" />
+              <button className="admin-primary" type="submit" disabled={authBusy}>{authBusy ? 'Please wait…' : 'Login to dashboard'} <ArrowUpRight size={16}/></button>
             </form>
-            <div className="admin-auth-links">
-              {authMode === 'login' && <><button type="button" onClick={()=>setAuthMode('signup')}>Create account</button><button type="button" onClick={()=>setAuthMode('forgot')}>Forgot password?</button></>}
-              {authMode !== 'login' && <button type="button" onClick={()=>{setAuthMode('login');setPassword('')}}>Back to login</button>}
-            </div>
-            <small>Administrator access is available only to accounts approved in the database. Email verification is enabled for security.</small>
+            <small>Only the approved administrator account is permitted to sign in.</small>
           </section>
         ) : !isAdmin ? (
           <section className="admin-panel admin-pending"><ShieldCheck size={30}/><h2>Admin activation pending</h2><p>Your email session is verified, but this account is not yet listed as an administrator. No admin permissions have been granted.</p><button className="admin-secondary" onClick={signOut}>Sign out</button></section>
@@ -312,16 +278,6 @@ function AdminPanel() {
                 {jobs.slice(0,4).length?jobs.slice(0,4).map(job=><div className="admin-recent-row" key={job.id}><span className="admin-recent-dot"/><div><b>{job.title||'Untitled job'}</b><small>{job.company||'Company not specified'} · {job.city||'Pakistan'}</small></div><em className={'status-'+job.status}>{job.status}</em></div>):<p className="admin-empty">No jobs have been added yet.</p>}
               </div>
             </section>
-            <section className="admin-panel admin-account-panel">
-              <div className="admin-section-title"><div><span className="admin-kicker">ACCOUNT SETTINGS</span><h2>Admin account</h2></div></div>
-              <p className="admin-current-email">Current email: <b>{session?.user?.email}</b></p>
-              <form className="admin-email-form" onSubmit={changeAccountEmail}>
-                <label>Change email address<input type="email" value={newEmail} onChange={e=>setNewEmail(e.target.value)} placeholder="Enter your new email" required/></label>
-                <button className="admin-secondary" type="submit" disabled={accountBusy}>{accountBusy ? 'Sending…' : 'Request email change'}</button>
-              </form>
-              <p className="admin-help-text">To change your email address, complete the confirmation using the link sent to your new inbox.</p>
-            </section>
-
             <section className="admin-panel admin-list-panel">
               <div className="admin-section-title admin-manage-heading">
                 <div><span className="admin-kicker">ALL LISTINGS</span><h2>Manage jobs <small>({filteredJobs.length})</small></h2></div>
