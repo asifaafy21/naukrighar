@@ -436,6 +436,12 @@ export default function App() {
   const [publicPage, setPublicPage] = useState(1)
   const publicPageSize = 20
 
+  async function refreshPublicStats() {
+    if (!isSupabaseConfigured) return
+    const { data, error } = await supabase.rpc('get_public_site_stats')
+    if (!error && data?.[0]) setPublicStats({ resumes: Number(data[0].resumes_built) || 0, visitors: Number(data[0].total_visitors) || 0 })
+  }
+
   function openJob(job) {
     setSelectedJob(job)
     setShareNotice('')
@@ -511,7 +517,7 @@ export default function App() {
 
   useEffect(() => { loadJobs() }, [])
   useEffect(() => { const timer = window.setInterval(() => setHeroSlide(index => (index + 1) % heroSlides.length), 3000); return () => window.clearInterval(timer) }, [])
-  useEffect(() => { if(!isSupabaseConfigured)return; supabase.rpc('get_public_site_stats').then(({data,error})=>{if(!error&&data?.[0])setPublicStats({resumes:Number(data[0].resumes_built)||0,visitors:Number(data[0].total_visitors)||0})}) }, [])
+  useEffect(() => { refreshPublicStats() }, [])
   useEffect(() => { if(!isSupabaseConfigured)return; supabase.from('site_settings').select('settings').eq('id',1).maybeSingle().then(({data})=>{if(data?.settings)setSiteSettings(data.settings)}) }, [])
   useEffect(() => { if(siteSettings.favicon_url){let link=document.querySelector("link[rel~='icon']");if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link)}link.href=siteSettings.favicon_url} }, [siteSettings.favicon_url])
 
@@ -548,7 +554,7 @@ export default function App() {
       }
       supabase.from('page_visits')
         .insert({ session_id: sessionId, page_path: window.location.pathname || '/' })
-        .then(({ error }) => { if (error && error.code !== '23505') console.warn('Visitor tracking unavailable:', error.message); else supabase.rpc('get_public_site_stats').then(({data,statsError})=>{if(!statsError&&data?.[0])setPublicStats({resumes:Number(data[0].resumes_built)||0,visitors:Number(data[0].total_visitors)||0})}) })
+        .then(({ error }) => { if (error && error.code !== '23505') console.warn('Visitor tracking unavailable:', error.message); else refreshPublicStats() })
     } catch (error) { console.warn('Visitor tracking unavailable:', error) }
   }, [])
 
@@ -771,7 +777,7 @@ export default function App() {
           </div>
         </section>
       </div>}
-      {showResumeBuilder && <ResumeBuilder onClose={() => setShowResumeBuilder(false)} />}
+      {showResumeBuilder && <ResumeBuilder onClose={() => setShowResumeBuilder(false)} onBuildRecorded={refreshPublicStats} />}
     </div>
   )
 }
