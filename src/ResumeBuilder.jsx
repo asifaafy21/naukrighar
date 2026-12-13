@@ -50,8 +50,7 @@ export default function ResumeBuilder() {
     setBusy(true);setMessage('Preparing your CV image file…')
     let url=''
     try{
-      // Export as SVG directly. This deliberately avoids HTMLCanvasElement,
-      // html2canvas, toBlob(), and cross-origin canvas restrictions.
+      // Create a downloadable SVG document directly in the browser.
       const clone=node.cloneNode(true)
       const originals=[node,...node.querySelectorAll('*')]
       const copies=[clone,...clone.querySelectorAll('*')]
@@ -84,7 +83,7 @@ export default function ResumeBuilder() {
       document.body.appendChild(link)
       link.click()
       link.remove()
-      setMessage('Your CV image (SVG) has been downloaded. For a PDF, select Download PDF.')
+      setMessage('Your CV image has been downloaded as an SVG file. For a PDF, select Download PDF.')
     }catch(error){
       console.error('CV image export failed:',error)
       setMessage('The CV image could not be created. Please use Download PDF and select Save as PDF.')
@@ -95,7 +94,7 @@ export default function ResumeBuilder() {
   }
   const lines=value=>String(value||'').split('\n').map(item=>item.trim()).filter(Boolean)
   return <div className="resume-builder-page">
-    <header className="resume-builder-top"><a className="resume-back" href="/">← Back to NaukriGhar</a><a className="brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>FREE RESUME BUILDER</small></span></a></header>
+    <header className="resume-builder-top"><a className="resume-back" href="/">← Back to website</a></header>
     <main className="resume-builder-main">
       <div className="resume-builder-heading"><span>NAUKRIGHAR CAREER TOOL</span><h1>Build your professional CV</h1><p>Enter your details, preview your CV, and download it as a PDF or image for free.</p></div>
       {message&&<div className="resume-message" role="status">{message}</div>}
