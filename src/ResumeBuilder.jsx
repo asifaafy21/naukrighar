@@ -48,42 +48,50 @@ export default function ResumeBuilder() {
     const node=document.getElementById('resume-preview')
     if(!node)return
     setBusy(true);setMessage('Preparing your CV image file…')
+    let url=''
     try{
+      // Export as SVG directly. This deliberately avoids HTMLCanvasElement,
+      // html2canvas, toBlob(), and cross-origin canvas restrictions.
       const clone=node.cloneNode(true)
       const originals=[node,...node.querySelectorAll('*')]
       const copies=[clone,...clone.querySelectorAll('*')]
       originals.forEach((element,index)=>{
+        const copy=copies[index]
         const computed=getComputedStyle(element)
         let css=''
         for(let i=0;i<computed.length;i++){
           const property=computed[i]
           let value=computed.getPropertyValue(property)
-          // Remove external image URLs so the exported file never taints a canvas.
           if(value.toLowerCase().includes('url(')) value='none'
           css+=property+':'+value+';'
         }
-        copies[index].setAttribute('style',css)
-        if(copies[index].tagName==='IMG'){
+        copy.setAttribute('style',css)
+        if(copy.tagName==='IMG'){
           const source=element.getAttribute('src')||''
-          if(!source.startsWith('data:')) copies[index].removeAttribute('src')
+          if(!source.startsWith('data:')) copy.removeAttribute('src')
         }
       })
-      const width=Math.max(node.scrollWidth,850),height=Math.max(node.scrollHeight,1100)
+      const width=Math.max(node.scrollWidth,850)
+      const height=Math.max(node.scrollHeight,1100)
       clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml')
       const markup=new XMLSerializer().serializeToString(clone)
       const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>'
       const file=new Blob([svg],{type:'image/svg+xml;charset=utf-8'})
-      const url=URL.createObjectURL(file)
+      url=URL.createObjectURL(file)
       const link=document.createElement('a')
       link.href=url
       link.download=(resume.fullName||'NaukriGhar-CV').trim().replace(/[^a-z0-9]+/gi,'-')+'.svg'
-      document.body.appendChild(link);link.click();link.remove()
-      window.setTimeout(()=>URL.revokeObjectURL(url),1500)
-      setMessage('Your CV image (SVG) has been downloaded. To download a PDF, select Download PDF.')
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setMessage('Your CV image (SVG) has been downloaded. For a PDF, select Download PDF.')
     }catch(error){
       console.error('CV image export failed:',error)
-      setMessage('The image could not be exported. Please use the PDF option.')
-    }finally{setBusy(false)}
+      setMessage('The CV image could not be created. Please use Download PDF and select Save as PDF.')
+    }finally{
+      if(url) window.setTimeout(()=>URL.revokeObjectURL(url),3000)
+      setBusy(false)
+    }
   }
   const lines=value=>String(value||'').split('\n').map(item=>item.trim()).filter(Boolean)
   return <div className="resume-builder-page">
