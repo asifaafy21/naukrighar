@@ -1,0 +1,33 @@
+name: Build NaukriGhar static site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build website
+        run: npm run build
+      - name: Package Ezyro upload
+        run: cd dist && zip -r ../NaukriGhar-static-site.zip .
+      - name: Upload website ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: naukrighar-static-site
+          path: NaukriGhar-static-site.zip
+          retention-days: 7
