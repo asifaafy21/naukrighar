@@ -1593,3 +1593,42 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
   .hero-copy{position:relative;z-index:2;padding:34px 0 76px!important;max-width:90%!important}
   .hero .hero-copy h1{max-width:100%!important}
 }
+
+
+/* Corrected homepage banner: full-width photographic background, matching original layout */
+.hero{
+  position:relative!important;
+  min-height:350px!important;
+  background:
+    linear-gradient(90deg,rgba(10,24,42,.88) 0%,rgba(10,24,42,.62) 47%,rgba(10,24,42,.08) 100%),
+    url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=2000&q=90')
+    center 38%/cover no-repeat!important;
+  overflow:hidden!important;
+}
+.hero-content{position:relative!important;z-index:2!important;min-height:350px!important}
+.hero-copy{max-width:760px!important;padding:52px 0 90px!important}
+.hero .hero-copy h1{max-width:680px!important;color:#fff!important;text-shadow:0 3px 20px rgba(0,0,0,.6)!important}
+.hero .hero-copy h1 em{color:#fff!important}
+.hero .eyebrow,.hero .hero-points{color:#fff!important}
+.hero .eyebrow>span{background:#e5a63a!important}
+.hero .hero-points svg{color:#e5a63a!important}
+.hero:after{display:block!important;border-color:#ffffff1c!important}
+.hero-person{display:none!important}
+
+/* Navbar row uses the exact same deep navy as the footer */
+.header{background:#17182f!important;border-bottom:1px solid #30314a!important}
+.header .brand,.header .brand>span:last-child,.header .brand>span:last-child>span{color:#fff!important}
+.header .brand small{color:#c8c9d8!important}
+.header .brand-mark{background:#e5a63a!important;color:#17182f!important}
+.header .menu-btn{color:#fff!important;border-color:#55566e!important}
+.header .nav-links{color:#e6e7ef!important}
+.header .nav-links a.active,.header .nav-links a:hover{color:#e5a63a!important}
+.header .post-btn{background:#e5a63a!important;color:#17182f!important}
+@media(max-width:767px){
+ .hero{min-height:300px!important;background-position:60% 38%!important}
+ .hero-content{min-height:300px!important}
+ .hero-copy{padding:38px 0 80px!important;max-width:90%!important}
+ .hero .hero-copy h1{max-width:92%!important}
+ .header .nav-links{background:#17182f!important;border-bottom-color:#30314a!important}
+ .header .nav-links a{color:#fff!important}
+}
