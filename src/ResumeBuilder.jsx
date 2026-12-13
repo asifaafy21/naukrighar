@@ -12,6 +12,7 @@ const emptyResume = {
 export default function ResumeBuilder({ onClose = () => { window.location.href = '/' }, onBuildRecorded = () => {} }) {
   const [resume,setResume]=useState(emptyResume)
   const [template,setTemplate]=useState('modern')
+  const [accentColor,setAccentColor]=useState('#13845f')
   const [built,setBuilt]=useState(false)
   const [busy,setBusy]=useState(false)
   const [message,setMessage]=useState('')
@@ -69,13 +70,13 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
       const pageRefs=[]
       pageRows.forEach((items,index)=>{
         const pageId=5+index*2, contentId=pageId+1;pageRefs.push(pageId+' 0 R')
-        let stream='0.10 0.13 0.22 rg 48 798 499 5 re f\n'
+        const rgb=(hex)=>{const value=hex.replace('#','');return [0,2,4].map(i=>(parseInt(value.slice(i,i+2),16)/255).toFixed(3)).join(' ')}\n      const accentRgb=rgb(accentColor)\n      let stream=accentRgb+' rg 48 798 499 5 re f\n'
         let y=770
         items.forEach(row=>{
           if(row.kind==='gap'){y-=9;return}
           const size=row.kind==='name'?22:row.kind==='subtitle'?12:row.kind==='heading'?11:row.kind==='small'?8.5:9.5
           const font=row.kind==='name'||row.kind==='heading'?'F2':'F1'
-          const color=row.kind==='heading'?'0.08 0.30 0.43':row.kind==='small'?'0.35 0.39 0.45':'0.12 0.16 0.23'
+          const color=row.kind==='heading'?accentRgb:row.kind==='small'?'0.35 0.39 0.45':'0.12 0.16 0.23'
           stream+=color+' rg BT /'+font+' '+size+' Tf 1 0 0 1 50 '+y+' Tm ('+esc(row.text)+') Tj ET\n'
           y-=row.kind==='name'?31:row.kind==='heading'?19:row.kind==='small'?14:16
         })
@@ -101,7 +102,7 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
     setBusy(true);setMessage('Preparing your CV image…')
     try{
       const escapeXml=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')
-      const accent=template==='classic'?'#263449':template==='simple'?'#667085':'#13845f'
+      const accent=accentColor
       const elements=[];let y=68
       const text=(value,x=54,size=14,weight=400,color='#344054')=>{elements.push('<text x="'+x+'" y="'+y+'" font-family="Arial,Helvetica,sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="'+color+'">'+escapeXml(value)+'</text>');y+=size+9}
       const paragraph=value=>{const words=String(value||'').split(/\s+/);let line='';for(const word of words){const next=line?line+' '+word:word;if(next.length>105&&line){text(line,54,13,400,'#48566a');line=word}else line=next}if(line)text(line,54,13,400,'#48566a');y+=5}
@@ -151,11 +152,11 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
             <label className="resume-field resume-field-wide">Profile photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadPhoto}/>{photoName&&<small>{photoName}</small>}</label>
             <label className="resume-field resume-field-wide">Professional summary<textarea rows="4" value={resume.summary} onChange={e=>update('summary',e.target.value)} placeholder="Write a brief introduction highlighting your experience, strengths, and career goals."/></label>
           </div>
-          <div className="resume-section-editor"><div className="resume-form-title"><h3>Work experience</h3><button type="button" onClick={()=>addItem('experience')}>+ Add experience</button></div>
-            {resume.experience.map((item,index)=><div className="resume-repeat-card" key={index}><b>Experience {index+1}</b>{resume.experience.length>1&&<button type="button" className="resume-remove" onClick={()=>removeItem('experience',index)}>Remove</button>}<div className="resume-form-grid"><label className="resume-field">Job title<input value={item.role} onChange={e=>updateItem('experience',index,'role',e.target.value)} placeholder="Job title"/></label><label className="resume-field">Company<input value={item.company} onChange={e=>updateItem('experience',index,'company',e.target.value)} placeholder="Company name"/></label><label className="resume-field resume-field-wide">Duration<input value={item.duration} onChange={e=>updateItem('experience',index,'duration',e.target.value)} placeholder="Jan 2022 – Present"/></label><label className="resume-field resume-field-wide">Responsibilities / achievements<textarea rows="3" value={item.details} onChange={e=>updateItem('experience',index,'details',e.target.value)} placeholder="Your main duties and achievements"/></label></div></div>)}
+          <div className="resume-section-editor"><div className="resume-form-title"><h3>Work Experience</h3><button type="button" onClick={()=>addItem('experience')}>+ Add another role</button></div>
+            <div className="resume-repeat-card resume-single-section">{resume.experience.map((item,index)=><div className="resume-repeat-entry" key={index}><b>Experience {index+1}</b>{resume.experience.length>1&&<button type="button" className="resume-remove" onClick={()=>removeItem('experience',index)}>Remove</button>}<div className="resume-form-grid"><label className="resume-field">Job title<input value={item.role} onChange={e=>updateItem('experience',index,'role',e.target.value)} placeholder="Job title"/></label><label className="resume-field">Company<input value={item.company} onChange={e=>updateItem('experience',index,'company',e.target.value)} placeholder="Company name"/></label><label className="resume-field resume-field-wide">Duration<input value={item.duration} onChange={e=>updateItem('experience',index,'duration',e.target.value)} placeholder="Jan 2022 – Present"/></label><label className="resume-field resume-field-wide">Responsibilities / achievements<textarea rows="3" value={item.details} onChange={e=>updateItem('experience',index,'details',e.target.value)} placeholder="Describe your work and achievements"/></label></div></div>)}</div>
           </div>
-          <div className="resume-section-editor"><div className="resume-form-title"><h3>Education</h3><button type="button" onClick={()=>addItem('education')}>+ Add education</button></div>
-            {resume.education.map((item,index)=><div className="resume-repeat-card" key={index}><b>Education {index+1}</b>{resume.education.length>1&&<button type="button" className="resume-remove" onClick={()=>removeItem('education',index)}>Remove</button>}<div className="resume-form-grid"><label className="resume-field">Degree / Qualification<input value={item.degree} onChange={e=>updateItem('education',index,'degree',e.target.value)} placeholder="BS Computer Science"/></label><label className="resume-field">Institute<input value={item.institute} onChange={e=>updateItem('education',index,'institute',e.target.value)} placeholder="University / College"/></label><label className="resume-field">Year<input value={item.year} onChange={e=>updateItem('education',index,'year',e.target.value)} placeholder="2024"/></label><label className="resume-field">Details / grade<input value={item.details} onChange={e=>updateItem('education',index,'details',e.target.value)} placeholder="CGPA, marks (optional)"/></label></div></div>)}
+          <div className="resume-section-editor"><div className="resume-form-title"><h3>Education</h3><button type="button" onClick={()=>addItem('education')}>+ Add another qualification</button></div>
+            <div className="resume-repeat-card resume-single-section">{resume.education.map((item,index)=><div className="resume-repeat-entry" key={index}><b>Education {index+1}</b>{resume.education.length>1&&<button type="button" className="resume-remove" onClick={()=>removeItem('education',index)}>Remove</button>}<div className="resume-form-grid"><label className="resume-field">Degree / Qualification<input value={item.degree} onChange={e=>updateItem('education',index,'degree',e.target.value)} placeholder="BS Computer Science"/></label><label className="resume-field">Institute<input value={item.institute} onChange={e=>updateItem('education',index,'institute',e.target.value)} placeholder="University / College"/></label><label className="resume-field">Year<input value={item.year} onChange={e=>updateItem('education',index,'year',e.target.value)} placeholder="2024"/></label><label className="resume-field">Details / grade<input value={item.details} onChange={e=>updateItem('education',index,'details',e.target.value)} placeholder="CGPA, marks (optional)"/></label></div></div>)}</div>
           </div>
           <div className="resume-section-editor"><div className="resume-form-title"><h3>Additional details</h3><span>Separate entries with commas or line breaks.</span></div><div className="resume-form-grid">
             <label className="resume-field resume-field-wide">Skills<textarea rows="3" value={resume.skills} onChange={e=>update('skills',e.target.value)} placeholder="Communication, MS Office, Teamwork, Python"/></label>
@@ -164,12 +165,12 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
             <label className="resume-field resume-field-wide">Projects<textarea rows="3" value={resume.projects} onChange={e=>update('projects',e.target.value)} placeholder="Project name — what you achieved"/></label>
             <label className="resume-field resume-field-wide">References<textarea rows="2" value={resume.references} onChange={e=>update('references',e.target.value)} placeholder="Available upon request, or add reference details"/></label>
           </div></div>
-          <div className="resume-template-picker"><label>CV design</label><select value={template} onChange={e=>{setTemplate(e.target.value);setBuilt(false)}}><option value="modern">Modern</option><option value="classic">Classic</option><option value="simple">Simple</option></select></div>
+          <div className="resume-customization"><div className="resume-template-picker"><label htmlFor="cv-design">Choose CV design</label><select id="cv-design" value={template} onChange={e=>{setTemplate(e.target.value);setBuilt(false)}}><option value="modern">Modern</option><option value="classic">Classic</option><option value="simple">Minimal</option></select></div><label className="resume-color-picker">Choose CV color<input type="color" value={accentColor} onChange={e=>{setAccentColor(e.target.value);setBuilt(false)}}/><span>{accentColor.toUpperCase()}</span></label></div>
           <button className="resume-build-button" type="button" onClick={buildResume} disabled={busy}>{busy?'Please wait…':'Build My Resume'}</button>
           <p className="resume-privacy-note">Your personal CV details are not sent to any employer through this form. Your download is saved on your device.</p>
         </section>
         <section className="resume-preview-panel"><div className="resume-preview-toolbar"><h2>Live CV preview</h2><span>{built?'Ready to download':'Preview updates as you type'}</span></div>
-          <article id="resume-preview" className={'resume-paper resume-template-'+template}>
+          <article id="resume-preview" style={{'--resume-accent':accentColor}} className={'resume-paper resume-template-'+template}>
             <div className="resume-paper-header">{resume.photo&&<img className="resume-profile-photo" src={resume.photo} alt="Profile"/>}<div><h1>{resume.fullName||'Your Full Name'}</h1><h2>{resume.title||'Professional Title'}</h2><p>{[resume.email,resume.phone,resume.city,resume.address,resume.linkedin,resume.portfolio].filter(Boolean).join('  |  ')||'Email · Phone · City · LinkedIn'}</p></div></div>
             {resume.summary&&<section><h3>Professional Summary</h3><p>{resume.summary}</p></section>}
             {resume.experience.some(x=>x.role||x.company||x.details)&&<section><h3>Work Experience</h3>{resume.experience.filter(x=>x.role||x.company||x.details).map((x,i)=><div className="resume-preview-entry" key={i}><b>{x.role||x.company}</b><span>{[x.company,x.duration].filter(Boolean).join(' · ')}</span>{x.details&&<p>{x.details}</p>}</div>)}</section>}
