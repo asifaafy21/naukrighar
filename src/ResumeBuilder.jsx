@@ -42,7 +42,7 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
     if(!built){setMessage('Please select Build My Resume first.');return}
     try{
       const clean=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/·/g,' | ').replace(/[^\x20-\x7E]/g,'')
-      const wrap=(value,max=88)=>{const words=clean(value).split(/\\s+/);const out=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word}else line=next}if(line)out.push(line);return out}
+      const wrap=(value,max=88)=>{const words=clean(value).split(/\s+/);const out=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word}else line=next}if(line)out.push(line);return out}
       const rows=[]
       const add=(value,kind='body')=>{wrap(value).forEach(line=>rows.push({text:line,kind}))}
       add(resume.fullName||'Your Full Name','name')
@@ -61,7 +61,7 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
       const pageRows=[];let page=[]
       rows.forEach(row=>{if(page.length>=48){pageRows.push(page);page=[]}page.push(row)})
       if(page.length||!pageRows.length)pageRows.push(page)
-      const esc=value=>value.replace(/\\/g,'\\\\\\\\').replace(/\(/g,'\\\\(').replace(/\)/g,'\\\\)')
+      const esc=value=>value.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')
       const objects=[]
       objects[1]='<< /Type /Catalog /Pages 2 0 R >>'
       objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'
@@ -69,25 +69,25 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
       const pageRefs=[]
       pageRows.forEach((items,index)=>{
         const pageId=5+index*2, contentId=pageId+1;pageRefs.push(pageId+' 0 R')
-        let stream='0.10 0.13 0.22 rg 48 798 499 5 re f\\n'
+        let stream='0.10 0.13 0.22 rg 48 798 499 5 re f\n'
         let y=770
         items.forEach(row=>{
           if(row.kind==='gap'){y-=9;return}
           const size=row.kind==='name'?22:row.kind==='subtitle'?12:row.kind==='heading'?11:row.kind==='small'?8.5:9.5
           const font=row.kind==='name'||row.kind==='heading'?'F2':'F1'
           const color=row.kind==='heading'?'0.08 0.30 0.43':row.kind==='small'?'0.35 0.39 0.45':'0.12 0.16 0.23'
-          stream+=color+' rg BT /'+font+' '+size+' Tf 1 0 0 1 50 '+y+' Tm ('+esc(row.text)+') Tj ET\\n'
+          stream+=color+' rg BT /'+font+' '+size+' Tf 1 0 0 1 50 '+y+' Tm ('+esc(row.text)+') Tj ET\n'
           y-=row.kind==='name'?31:row.kind==='heading'?19:row.kind==='small'?14:16
         })
-        stream+='0.45 0.48 0.54 rg BT /F1 7 Tf 1 0 0 1 50 25 Tm (Created with NaukriGhar Resume Builder) Tj ET\\n'
+        stream+='0.45 0.48 0.54 rg BT /F1 7 Tf 1 0 0 1 50 25 Tm (Created with NaukriGhar Resume Builder) Tj ET\n'
         objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+contentId+' 0 R >>'
-        objects[contentId]='<< /Length '+new TextEncoder().encode(stream).length+' >>\\nstream\\n'+stream+'endstream'
+        objects[contentId]='<< /Length '+new TextEncoder().encode(stream).length+' >>\nstream\n'+stream+'endstream'
       })
       objects[2]='<< /Type /Pages /Kids ['+pageRefs.join(' ')+'] /Count '+pageRows.length+' >>'
-      let pdf='%PDF-1.4\\n% NaukriGhar CV\\n';const offsets=[0]
-      for(let i=1;i<objects.length;i++){offsets[i]=new TextEncoder().encode(pdf).length;pdf+=i+' 0 obj\\n'+objects[i]+'\nendobj\n'}
+      let pdf='%PDF-1.4\n% NaukriGhar CV\n';const offsets=[0]
+      for(let i=1;i<objects.length;i++){offsets[i]=new TextEncoder().encode(pdf).length;pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n'}
       const xref=new TextEncoder().encode(pdf).length
-      pdf+='xref\n0 +objects.length+'\\n0000000000 65535 f \\n'
+      pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n'
       for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n'
       pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF'
       const blob=new Blob([pdf],{type:'application/pdf'});const url=URL.createObjectURL(blob)
