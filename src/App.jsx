@@ -539,7 +539,7 @@ export default function App() {
       }
       supabase.from('page_visits')
         .insert({ session_id: sessionId, page_path: window.location.pathname || '/' })
-        .then(({ error }) => { if (error && error.code !== '23505') console.warn('Visitor tracking unavailable:', error.message) })
+        .then(({ error }) => { if (error && error.code !== '23505') console.warn('Visitor tracking unavailable:', error.message); else supabase.rpc('get_public_site_stats').then(({data,statsError})=>{if(!statsError&&data?.[0])setPublicStats({resumes:Number(data[0].resumes_built)||0,visitors:Number(data[0].total_visitors)||0})}) })
     } catch (error) { console.warn('Visitor tracking unavailable:', error) }
   }, [])
 
@@ -642,10 +642,6 @@ export default function App() {
             <div><span>◎</span><b>{publicStats.visitors.toLocaleString('en-PK')}</b><small>Total visitors</small></div>
             <div><span><Building2 size={18}/></span><b>{new Set(jobs.map(job=>job.company).filter(Boolean)).size.toLocaleString('en-PK')}</b><small>Hiring organizations</small></div>
             <div><span><MapPin size={18}/></span><b>{availableCities.length.toLocaleString('en-PK')}</b><small>Locations covered</small></div>
-          </div>
-            <div><span><Building2 size={18}/></span><b>{new Set(jobs.map(job=>job.company).filter(Boolean)).size.toLocaleString('en-PK')}</b><small>Hiring organizations</small></div>
-            <div><span><MapPin size={18}/></span><b>{availableCities.length.toLocaleString('en-PK')}</b><small>Locations covered</small></div>
-            <div><span><ShieldCheck size={18}/></span><b>{categories.slice(0,8).length}</b><small>Career categories</small></div>
           </div>
         </section>
         <section className="reference-about" id="about">
