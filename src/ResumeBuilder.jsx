@@ -183,7 +183,7 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
             <div className="resume-paper-footer">Created with NaukriGhar Resume Builder</div>
           </article>
           <div className="resume-download-actions"><button type="button" onClick={downloadPdf} disabled={!built}>Download PDF</button><button type="button" onClick={downloadImage} disabled={!built||busy}>Download Image (SVG)</button></div>
-          <p className="resume-download-hint">The PDF button opens your browser’s print and save screen. Select “Save as PDF” there.</p>
+          <p className="resume-download-hint">Your PDF downloads directly to your device. No print screen is required.</p>
         </section>
       </div>
     </main>
