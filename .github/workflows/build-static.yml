@@ -22,11 +22,9 @@ jobs:
         run: npm install
       - name: Build website
         run: npm run build
-      - name: Package Ezyro upload
-        run: cd dist && zip -r ../NaukriGhar-static-site.zip .
       - name: Upload website ZIP
         uses: actions/upload-artifact@v4
         with:
           name: naukrighar-static-site
-          path: NaukriGhar-static-site.zip
+          path: dist/
           retention-days: 7
