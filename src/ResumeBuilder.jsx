@@ -70,7 +70,9 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
       const pageRefs=[]
       pageRows.forEach((items,index)=>{
         const pageId=5+index*2, contentId=pageId+1;pageRefs.push(pageId+' 0 R')
-        const rgb=(hex)=>{const value=hex.replace('#','');return [0,2,4].map(i=>(parseInt(value.slice(i,i+2),16)/255).toFixed(3)).join(' ')}\n      const accentRgb=rgb(accentColor)\n      let stream=accentRgb+' rg 48 798 499 5 re f\n'
+        const rgb=(hex)=>{const value=hex.replace('#','');return [0,2,4].map(i=>(parseInt(value.slice(i,i+2),16)/255).toFixed(3)).join(' ')}
+        const accentRgb=rgb(accentColor)
+        let stream=accentRgb+' rg 48 798 499 5 re f\n'
         let y=770
         items.forEach(row=>{
           if(row.kind==='gap'){y-=9;return}
