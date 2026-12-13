@@ -759,7 +759,7 @@ export default function App() {
         <div className="footer-column"><b>For Job Seekers</b><button type="button" className="footer-legal-button" onClick={() => setShowResumeBuilder(true)}>Resume Builder</button><a href="#jobs">Find Jobs</a><a href="#how">How it works</a></div>
         <div className="footer-column"><b>For Employers</b><a href="mailto:naukrighar@yahoo.com?subject=Employer%20Enquiry">Contact NaukriGhar</a><b className="footer-subheading">Company</b><a href="#about">About Us</a><button type="button" className="footer-legal-button" onClick={() => setShowFaq(true)}>FAQs & Help</button></div>
         <div className="footer-column"><b>Get In Touch</b><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a><b className="footer-subheading">Legal</b><button type="button" className="footer-legal-button" onClick={() => setLegalType('terms')}>Terms & Conditions</button><button type="button" className="footer-legal-button" onClick={() => setLegalType('privacy')}>Privacy Policy</button><button type="button" className="footer-legal-button" onClick={() => setLegalType('disclaimer')}>Disclaimer</button></div>
-      </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span><span><a href="#about">About NaukriGhar</a></span></div></footer>
+      </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span></div></footer>
       {legalType && <LegalPage type={legalType} onClose={() => setLegalType('')} />}
       {showFaq && <div className="faq-modal-overlay" role="dialog" aria-modal="true" aria-label="Frequently Asked Questions">
         <section className="faq-modal-sheet">
