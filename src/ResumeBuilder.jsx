@@ -59,7 +59,7 @@ export default function ResumeBuilder() {
           const property=computed[i]
           let value=computed.getPropertyValue(property)
           // Remove external image URLs so the exported file never taints a canvas.
-          if(/url\\s*\\(/i.test(value)) value='none'
+          if(value.toLowerCase().includes('url(')) value='none'
           css+=property+':'+value+';'
         }
         copies[index].setAttribute('style',css)
