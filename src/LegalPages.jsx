@@ -1,5 +1,5 @@
 import React from 'react'
-import { ArrowLeft, ShieldCheck, FileText, AlertTriangle } from 'lucide-react'
+import { ArrowLeft, ShieldCheck, FileText, AlertTriangle, X } from 'lucide-react'
 
 const pages = {
   terms: {
@@ -52,24 +52,29 @@ const pages = {
   }
 }
 
-export function LegalPage({ type }) {
+export function LegalPage({ type, onClose }) {
   const page = pages[type] || pages.terms
   const Icon = page.icon
+  const isModal = typeof onClose === 'function'
   return (
-    <div className="legal-page">
-      <header className="legal-topbar"><a className="brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><a className="legal-back" href="/"><ArrowLeft size={16}/> Back to website</a></header>
-      <main className="legal-main">
-        <div className="legal-card">
-          <div className="legal-icon"><Icon size={24}/></div>
-          <span className="legal-eyebrow">{page.eyebrow}</span>
-          <h1>{page.title}</h1>
-          <p className="legal-intro">{page.intro}</p>
-          {page.sections.map(([heading, body]) => <section className="legal-section" key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
-          <div className="legal-contact">Questions? Email <a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a>.</div>
-          <nav className="legal-links" aria-label="Legal pages"><a href="/terms">Terms & Conditions</a><a href="/privacy-policy">Privacy Policy</a><a href="/disclaimer">Disclaimer</a></nav>
-        </div>
-      </main>
-      <footer className="legal-footer">© {new Date().getFullYear()} NaukriGhar. All rights reserved.</footer>
+    <div className={isModal ? 'legal-overlay' : 'legal-page'} role={isModal ? 'dialog' : undefined} aria-modal={isModal ? 'true' : undefined} aria-label={page.title}>
+      <section className={isModal ? 'legal-modal-sheet' : 'legal-page'}>
+        <header className={isModal ? 'legal-modal-top' : 'legal-topbar'}>
+          {isModal ? <><strong>{page.title}</strong><button type="button" className="legal-close" onClick={onClose} aria-label="Close legal information"><X size={21}/><span>Close</span></button></> : <><a className="brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><a className="legal-back" href="/"><ArrowLeft size={16}/> Back to website</a></>}
+        </header>
+        <main className="legal-main">
+          <div className="legal-card">
+            <div className="legal-icon"><Icon size={24}/></div>
+            <span className="legal-eyebrow">{page.eyebrow}</span>
+            <h1>{page.title}</h1>
+            <p className="legal-intro">{page.intro}</p>
+            {page.sections.map(([heading, body]) => <section className="legal-section" key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
+            <div className="legal-contact">Questions? Email <a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a>.</div>
+            {!isModal && <nav className="legal-links" aria-label="Legal pages"><a href="/terms">Terms & Conditions</a><a href="/privacy-policy">Privacy Policy</a><a href="/disclaimer">Disclaimer</a></nav>}
+          </div>
+        </main>
+        {!isModal && <footer className="legal-footer">© {new Date().getFullYear()} NaukriGhar. All rights reserved.</footer>}
+      </section>
     </div>
   )
 }
