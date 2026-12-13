@@ -2000,3 +2000,14 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
  .resume-modal-sheet .resume-form-title{align-items:flex-start;flex-direction:column}
  .resume-modal-sheet .resume-preview-panel{overflow:hidden}
 }
+
+@media print{
+ body{background:#fff!important}
+ body *{visibility:hidden!important}
+ .resume-modal-overlay,.resume-modal-overlay *{visibility:visible!important}
+ .resume-modal-overlay{position:static!important;display:block!important;padding:0!important;background:#fff!important;backdrop-filter:none!important}
+ .resume-modal-sheet{width:100%!important;max-height:none!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ .resume-modal-top,.resume-builder-heading,.resume-message,.resume-form-panel,.resume-preview-toolbar,.resume-download-actions,.resume-download-hint{display:none!important}
+ .resume-modal-sheet .resume-builder-main,.resume-modal-sheet .resume-builder-layout,.resume-preview-panel{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important}
+ .resume-paper{width:100%!important;min-height:0!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+}
