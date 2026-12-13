@@ -2017,3 +2017,23 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
 .site-footer .footer-bottom{display:flex!important;justify-content:center!important;align-items:center!important;text-align:center!important}
 .site-footer .footer-bottom>span{display:block!important;width:100%!important;text-align:center!important}
 @media(max-width:800px){.site-footer .footer-bottom{display:block!important;text-align:center!important}.site-footer .footer-bottom>span{width:100%!important;text-align:center!important}}
+
+
+/* CV custom design and color controls */
+.resume-single-section{padding:16px;margin-top:12px}
+.resume-repeat-entry{position:relative;padding:2px 0 16px;margin:0 0 16px;border-bottom:1px solid #edf0f4}
+.resume-repeat-entry:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
+.resume-repeat-entry>b{display:block;font-size:13px;font-weight:800;color:#17223a;margin:0 0 13px}
+.resume-repeat-entry .resume-remove{top:0}
+.resume-customization{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:22px 0 14px;padding:14px;border:1px solid #e7ebf1;border-radius:10px;background:#fafbfc}
+.resume-customization .resume-template-picker{margin:0}
+.resume-color-picker{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800;color:#45536a}
+.resume-color-picker input{width:38px;height:32px;padding:2px;border:1px solid #dce3ec;border-radius:7px;background:#fff;cursor:pointer}
+.resume-color-picker span{font-size:10px;color:#7a8798;font-weight:700}
+.resume-paper-header{border-color:var(--resume-accent,#13845f)!important}
+.resume-paper-header h2,.resume-paper section h3{color:var(--resume-accent,#13845f)!important}
+.resume-paper section h3{border-color:var(--resume-accent,#13845f)!important}
+.resume-template-classic .resume-paper-header{border-color:var(--resume-accent,#13845f)!important}
+.resume-template-classic .resume-paper section h3{color:var(--resume-accent,#13845f)!important;border-color:var(--resume-accent,#13845f)!important}
+.resume-template-simple .resume-paper section h3{color:var(--resume-accent,#13845f)!important;border-color:var(--resume-accent,#13845f)!important}
+@media(max-width:560px){.resume-customization{align-items:flex-start;flex-direction:column}.resume-customization .resume-template-picker{width:100%;justify-content:space-between}}
