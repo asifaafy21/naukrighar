@@ -1959,3 +1959,44 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
  .legal-modal-sheet .legal-card{padding:24px 18px}
  .header .brand{font-size:18px}
 }
+
+
+/* FAQ and CV builder are opened only on demand as white modal sheets. */
+.faq-modal-overlay,.resume-modal-overlay{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,15,31,.76);backdrop-filter:blur(3px)}
+.faq-modal-sheet,.resume-modal-sheet{width:min(900px,100%);max-height:92vh;overflow:auto;background:#fff;color:#202238;border-radius:16px;box-shadow:0 24px 90px rgba(0,0,0,.38)}
+.faq-modal-top,.resume-modal-top{position:sticky;top:0;z-index:3;min-height:76px;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border-bottom:1px solid #e8eaf0;color:#17182f}
+.faq-modal-top>div>span,.resume-modal-top>div>span{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#667085}
+.faq-modal-top h2,.resume-modal-top h2{font-size:20px;line-height:1.25;margin:5px 0 0;color:#17182f}
+.faq-modal-close,.resume-modal-close{display:inline-flex;align-items:center;gap:7px;border:1px solid #d9dde6;border-radius:8px;padding:9px 12px;background:#fff;color:#202238;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.faq-modal-close:hover,.resume-modal-close:hover{background:#f2f4f8}
+.faq-modal-content{padding:22px 26px 30px}
+.faq-modal-intro{margin:0 0 18px;color:#667085;font-size:14px}
+.faq-modal-content .faq-list{display:grid;gap:10px}
+.faq-modal-content .faq-list details{padding:0 16px;border:1px solid #e6e9ef;border-radius:10px;background:#fff}
+.faq-modal-content .faq-list summary{padding:16px 24px 16px 0;color:#202238;font-size:14px;font-weight:750;cursor:pointer}
+.faq-modal-content .faq-list details p{margin:0;padding:0 0 16px;color:#596579;font-size:13px;line-height:1.75}
+.resume-modal-sheet{width:min(1240px,100%);max-height:94vh}
+.resume-modal-top{min-height:68px}
+.resume-modal-top h2{font-size:18px}
+.resume-modal-sheet .resume-builder-main{max-width:1240px;margin:0 auto;padding:24px 22px 36px}
+.resume-modal-sheet .resume-builder-heading{margin-bottom:20px}
+.resume-modal-sheet .resume-builder-heading>span{display:none}
+.resume-modal-sheet .resume-builder-heading h1{font-size:clamp(25px,4vw,34px);margin-top:0}
+.resume-modal-sheet .resume-builder-layout{grid-template-columns:minmax(0,1fr) minmax(320px,.92fr);gap:16px}
+.resume-modal-sheet .resume-form-panel,.resume-modal-sheet .resume-preview-panel{padding:18px}
+.header .menu-btn{color:#e8eaf4!important}
+.header .menu-btn svg{stroke:#e8eaf4!important}
+.header .nav-links.open{background:#17182f!important;color:#fff!important}
+.header .nav-links.open a,.header .nav-links.open button{color:#fff!important}
+@media(max-width:760px){
+ .faq-modal-overlay,.resume-modal-overlay{padding:0}
+ .faq-modal-sheet,.resume-modal-sheet{width:100%;height:100dvh;max-height:100dvh;border-radius:0}
+ .faq-modal-top,.resume-modal-top{min-height:64px;padding:11px 15px}
+ .faq-modal-top h2{font-size:17px}
+ .faq-modal-content{padding:16px 15px 28px}
+ .resume-modal-sheet .resume-builder-main{padding:18px 14px 30px}
+ .resume-modal-sheet .resume-builder-layout{grid-template-columns:minmax(0,1fr)}
+ .resume-modal-sheet .resume-form-panel,.resume-modal-sheet .resume-preview-panel{padding:15px}
+ .resume-modal-sheet .resume-form-title{align-items:flex-start;flex-direction:column}
+ .resume-modal-sheet .resume-preview-panel{overflow:hidden}
+}
