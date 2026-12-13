@@ -1549,3 +1549,47 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
  .hero-subtitle-under-search{font-size:11px;text-align:left;padding:0 3px}
  .popular{justify-content:flex-start!important}
 }
+
+
+/* Final banner correction: match the top strip to the footer navy and show the full businesswoman */
+.topline{background:#17182f!important;color:#dce6fb!important}
+.topline-right i{background:#8da9e7!important}
+.hero{
+  position:relative!important;
+  min-height:410px!important;
+  background:#17182f!important;
+  overflow:hidden!important;
+}
+.hero:after{display:none!important}
+.hero-person{
+  position:absolute;
+  z-index:0;
+  top:0;
+  right:0;
+  bottom:0;
+  width:48%;
+  display:flex;
+  align-items:flex-end;
+  justify-content:flex-end;
+  overflow:hidden;
+  pointer-events:none;
+}
+.hero-person img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:right bottom;
+}
+.hero-pattern{display:none!important}
+.hero-content{position:relative!important;z-index:2!important;min-height:410px!important}
+.hero-copy{max-width:690px!important;padding:48px 0 84px!important}
+.hero .hero-copy h1{max-width:640px!important}
+@media(max-width:767px){
+  .hero{min-height:340px!important}
+  .hero-person{width:62%;opacity:.48}
+  .hero-person img{object-fit:contain;object-position:right bottom}
+  .hero-content{min-height:340px!important}
+  .hero-copy{position:relative;z-index:2;padding:34px 0 76px!important;max-width:90%!important}
+  .hero .hero-copy h1{max-width:100%!important}
+}
