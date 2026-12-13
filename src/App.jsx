@@ -424,6 +424,8 @@ export default function App() {
   const [showCareerGuide, setShowCareerGuide] = useState(false)
   const [notice, setNotice] = useState('')
   const [legalType, setLegalType] = useState('')
+  const [showFaq, setShowFaq] = useState(false)
+  const [showResumeBuilder, setShowResumeBuilder] = useState(false)
   const [selectedJob, setSelectedJob] = useState(null)
   const [shareNotice, setShareNotice] = useState('')
   const [showAllJobs, setShowAllJobs] = useState(false)
@@ -746,26 +748,30 @@ export default function App() {
           </div>
         </section>}
       </main>
-        <section className="faq-section" id="faqs">
-          <div className="container">
-            <div className="faq-heading"><span>HELP & SUPPORT</span><h2>Frequently Asked <em>Questions</em></h2><p>Quick answers about finding jobs and using NaukriGhar.</p></div>
-            <div className="faq-list">
-              <details><summary>Is NaukriGhar free to use?</summary><p>Yes. Job seekers can browse job listings and use the NaukriGhar CV builder free of charge.</p><button type="button" className="faq-close" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open') }}>Close</button></details>
-              <details><summary>How do I find jobs in my city?</summary><p>Use the job search and city filters to find opportunities by job title, category, or location across Pakistan.</p><button type="button" className="faq-close" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open') }}>Close</button></details>
-              <details><summary>How can I apply for a job?</summary><p>Open a job listing, read its eligibility and deadline carefully, then follow the employer's official application link or instructions.</p><button type="button" className="faq-close" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open') }}>Close</button></details>
-              <details><summary>Can I create and download my CV?</summary><p>Yes. Open Resume Builder from the footer, enter your details, choose a CV design, build your preview, and use Download PDF or Download Image.</p><button type="button" className="faq-close" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open') }}>Close</button></details>
-              <details><summary>Does NaukriGhar guarantee a job?</summary><p>No. NaukriGhar shares job information; hiring decisions are made by the relevant employer. Always verify the original advertisement.</p><button type="button" className="faq-close" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open') }}>Close</button></details>
-              <details><summary>How do I report an incorrect or suspicious job?</summary><p>Please email naukrighar@yahoo.com with the job title and its link so our team can review it.</p><button type="button" className="faq-close" onClick={event => { event.currentTarget.closest('details')?.removeAttribute('open') }}>Close</button></details>
-            </div>
-          </div>
-        </section>
       <footer className="site-footer" id="contact"><div className="container footer-main">
         <div className="footer-about"><a className="brand footer-brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Job opportunities across Pakistan, all in one place. Take the next step in your career with NaukriGhar.'}</p></div>
-        <div className="footer-column"><b>For Job Seekers</b><a href="/resume-builder">Resume Builder</a><a href="#jobs">Find Jobs</a><a href="#how">How it works</a></div>
-        <div className="footer-column"><b>For Employers</b><a href="mailto:naukrighar@yahoo.com?subject=Employer%20Enquiry">Contact NaukriGhar</a><b className="footer-subheading">Company</b><a href="#about">About Us</a><a href="#faqs">FAQs & Help</a></div>
+        <div className="footer-column"><b>For Job Seekers</b><button type="button" className="footer-legal-button" onClick={() => setShowResumeBuilder(true)}>Resume Builder</button><a href="#jobs">Find Jobs</a><a href="#how">How it works</a></div>
+        <div className="footer-column"><b>For Employers</b><a href="mailto:naukrighar@yahoo.com?subject=Employer%20Enquiry">Contact NaukriGhar</a><b className="footer-subheading">Company</b><a href="#about">About Us</a><button type="button" className="footer-legal-button" onClick={() => setShowFaq(true)}>FAQs & Help</button></div>
         <div className="footer-column"><b>Get In Touch</b><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a><b className="footer-subheading">Legal</b><button type="button" className="footer-legal-button" onClick={() => setLegalType('terms')}>Terms & Conditions</button><button type="button" className="footer-legal-button" onClick={() => setLegalType('privacy')}>Privacy Policy</button><button type="button" className="footer-legal-button" onClick={() => setLegalType('disclaimer')}>Disclaimer</button></div>
       </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span><span><a href="#about">About NaukriGhar</a></span></div></footer>
       {legalType && <LegalPage type={legalType} onClose={() => setLegalType('')} />}
+      {showFaq && <div className="faq-modal-overlay" role="dialog" aria-modal="true" aria-label="Frequently Asked Questions">
+        <section className="faq-modal-sheet">
+          <header className="faq-modal-top"><div><span>HELP & SUPPORT</span><h2>Frequently Asked Questions</h2></div><button type="button" className="faq-modal-close" onClick={() => setShowFaq(false)}><X size={20}/> Close</button></header>
+          <div className="faq-modal-content">
+            <p className="faq-modal-intro">Quick answers about finding jobs and using NaukriGhar.</p>
+            <div className="faq-list">
+              <details><summary>Is NaukriGhar free to use?</summary><p>Yes. Job seekers can browse job listings and use the NaukriGhar CV builder free of charge.</p></details>
+              <details><summary>How do I find jobs in my city?</summary><p>Use the job search and city filters to find opportunities by job title, category, or location across Pakistan.</p></details>
+              <details><summary>How can I apply for a job?</summary><p>Open a job listing, read its eligibility and deadline carefully, then follow the employer's official application link or instructions.</p></details>
+              <details><summary>Can I create and download my CV?</summary><p>Open Resume Builder, enter your details, build your preview, and use Download PDF or Download Image.</p></details>
+              <details><summary>Does NaukriGhar guarantee a job?</summary><p>No. NaukriGhar shares job information; hiring decisions are made by the relevant employer. Always verify the original advertisement.</p></details>
+              <details><summary>How do I report an incorrect or suspicious job?</summary><p>Please email naukrighar@yahoo.com with the job title and its link so our team can review it.</p></details>
+            </div>
+          </div>
+        </section>
+      </div>}
+      {showResumeBuilder && <ResumeBuilder onClose={() => setShowResumeBuilder(false)} />}
     </div>
   )
 }
