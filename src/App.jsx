@@ -406,7 +406,7 @@ function NewspaperCutting({ job, side, fallbackTitle, onOpen }) {
 export default function App() {
   const currentPath = window.location.pathname.replace(/\/$/, '')
   if (currentPath === '/admin') return <AdminPanel />
-  if (currentPath === '/resume-builder') return <ResumeBuilder />
+  if (currentPath === '/resume-builder') return <ResumeBuilder onClose={() => { window.location.href = '/' }} />
   if (currentPath === '/terms') return <LegalPage type="terms" />
   if (currentPath === '/privacy-policy') return <LegalPage type="privacy" />
   if (currentPath === '/disclaimer') return <LegalPage type="disclaimer" />
