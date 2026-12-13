@@ -41,7 +41,7 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
   function downloadPdf(){
     if(!built){setMessage('Please select Build My Resume first.');return}
     try{
-      const clean=value=>String(value??'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/·/g,' | ').replace(/[^\\x20-\\x7E]/g,'')
+      const clean=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/·/g,' | ').replace(/[^\x20-\x7E]/g,'')
       const wrap=(value,max=88)=>{const words=clean(value).split(/\\s+/);const out=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word}else line=next}if(line)out.push(line);return out}
       const rows=[]
       const add=(value,kind='body')=>{wrap(value).forEach(line=>rows.push({text:line,kind}))}
@@ -61,7 +61,7 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
       const pageRows=[];let page=[]
       rows.forEach(row=>{if(page.length>=48){pageRows.push(page);page=[]}page.push(row)})
       if(page.length||!pageRows.length)pageRows.push(page)
-      const esc=value=>value.replace(/\\\\/g,'\\\\\\\\').replace(/\\(/g,'\\\\(').replace(/\\)/g,'\\\\)')
+      const esc=value=>value.replace(/\\/g,'\\\\\\\\').replace(/\(/g,'\\\\(').replace(/\)/g,'\\\\)')
       const objects=[]
       objects[1]='<< /Type /Catalog /Pages 2 0 R >>'
       objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'
@@ -85,11 +85,11 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
       })
       objects[2]='<< /Type /Pages /Kids ['+pageRefs.join(' ')+'] /Count '+pageRows.length+' >>'
       let pdf='%PDF-1.4\\n% NaukriGhar CV\\n';const offsets=[0]
-      for(let i=1;i<objects.length;i++){offsets[i]=new TextEncoder().encode(pdf).length;pdf+=i+' 0 obj\\n'+objects[i]+'\\nendobj\\n'}
+      for(let i=1;i<objects.length;i++){offsets[i]=new TextEncoder().encode(pdf).length;pdf+=i+' 0 obj\\n'+objects[i]+'\nendobj\n'}
       const xref=new TextEncoder().encode(pdf).length
-      pdf+='xref\\n0 '+objects.length+'\\n0000000000 65535 f \\n'
-      for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \\n'
-      pdf+='trailer\\n<< /Size '+objects.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF'
+      pdf+='xref\n0 +objects.length+'\\n0000000000 65535 f \\n'
+      for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n'
+      pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF'
       const blob=new Blob([pdf],{type:'application/pdf'});const url=URL.createObjectURL(blob)
       const link=document.createElement('a');link.href=url;link.download=(resume.fullName||'NaukriGhar-CV').trim().replace(/[^a-z0-9]+/gi,'-')+'.pdf'
       document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),5000)
