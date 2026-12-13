@@ -591,14 +591,8 @@ export default function App() {
           <div className="container hero-content">
             <div className="hero-copy"><div className="eyebrow"><span /> YOUR NEXT CHAPTER STARTS TODAY</div>
               <h1>{siteSettings.hero_title || <>Pakistan's next big<br/><em>career move starts here.</em></>}</h1>
-              <p>{siteSettings.hero_subtitle || 'Explore government, private and newspaper vacancies from across Pakistan. Find the right role and take your next step with confidence.'}</p>
               <div className="hero-ctas"><a className="hero-primary" href="#jobs">Explore latest jobs <ArrowUpRight size={17}/></a><a className="hero-secondary" href="#categories">Browse categories</a></div>
               <div className="hero-points"><span><ShieldCheck size={16}/> Curated opportunities</span><span><MapPin size={16}/> All Pakistan</span></div>
-            </div>
-            <div className="hero-slideshow" aria-label="Career opportunities">
-              <img key={heroSlides[heroSlide].image} className="hero-slide-image" src={heroSlides[heroSlide].image} alt={heroSlides[heroSlide].alt}/>
-              <div className="hero-slide-caption"><span>NAUKRIGHAR · CAREER OPPORTUNITIES</span><b>{heroSlides[heroSlide].role}</b><small>Government · Private · Newspaper Jobs</small></div>
-              <div className="hero-slide-dots" aria-label="Slide indicators">{heroSlides.map((slide,index)=><button key={slide.image} type="button" aria-label={'Show slide '+(index+1)} className={heroSlide===index?'active':''} onClick={()=>setHeroSlide(index)}/>)}</div>
             </div>
           </div>
         </section>
@@ -608,8 +602,8 @@ export default function App() {
             <div className="search-field"><Search size={20}/><input value={search} onChange={e => {setSearch(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}} placeholder="Job title, skill or company" aria-label="Search by job title, skill or company"/></div>
             <button className="search-button" onClick={() => document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}><Search size={18}/> Search jobs</button>
           </div>
+          <p className="hero-subtitle-under-search">{siteSettings.hero_subtitle || 'Explore government, private and newspaper vacancies from across Pakistan. Find the right role and take your next step with confidence.'}</p>
           <div className="popular"><b>Popular:</b>{['Government jobs','Teaching','Banking','IT jobs'].map((item,i)=><button key={item} onClick={()=>{setCategory(['Government','Teaching','Banking','IT & Software'][i]);setShowAllJobs(true);setVisibleCount(20);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>{item}</button>)}</div>
-          <div className="homepage-ad-slot"><AdsterraBanner className="desktop-banner" adKey="0144727bd8d27f83f5571fd32e84b56d" width={728} height={90}/><AdsterraBanner className="desktop-banner" adKey="7853add3616e94255f9dc857748fda73" width={468} height={60}/><AdsterraBanner className="mobile-banner" adKey="15374e828845cb98fd226149d2f6b8b5" width={320} height={50}/></div>
         </section>
 
         <section className="reference-categories">
