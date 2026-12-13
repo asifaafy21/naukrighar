@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { X } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabaseClient'
 
 const emptyResume = {
@@ -8,7 +9,7 @@ const emptyResume = {
   education:[{degree:'',institute:'',year:'',details:''}]
 }
 
-export default function ResumeBuilder() {
+export default function ResumeBuilder({ onClose = () => { window.location.href = '/' } }) {
   const [resume,setResume]=useState(emptyResume)
   const [template,setTemplate]=useState('modern')
   const [built,setBuilt]=useState(false)
@@ -45,56 +46,41 @@ export default function ResumeBuilder() {
   }
   async function downloadImage(){
     if(!built){setMessage('Please select Build My Resume first.');return}
-    const node=document.getElementById('resume-preview')
-    if(!node)return
-    setBusy(true);setMessage('Preparing your CV image file…')
-    let url=''
+    setBusy(true);setMessage('Preparing your CV image…')
     try{
-      // Create a downloadable SVG document directly in the browser.
-      const clone=node.cloneNode(true)
-      const originals=[node,...node.querySelectorAll('*')]
-      const copies=[clone,...clone.querySelectorAll('*')]
-      originals.forEach((element,index)=>{
-        const copy=copies[index]
-        const computed=getComputedStyle(element)
-        let css=''
-        for(let i=0;i<computed.length;i++){
-          const property=computed[i]
-          let value=computed.getPropertyValue(property)
-          if(value.toLowerCase().includes('url(')) value='none'
-          css+=property+':'+value+';'
-        }
-        copy.setAttribute('style',css)
-        if(copy.tagName==='IMG'){
-          const source=element.getAttribute('src')||''
-          if(!source.startsWith('data:')) copy.removeAttribute('src')
-        }
-      })
-      const width=Math.max(node.scrollWidth,850)
-      const height=Math.max(node.scrollHeight,1100)
-      clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml')
-      const markup=new XMLSerializer().serializeToString(clone)
-      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'"><foreignObject width="100%" height="100%">'+markup+'</foreignObject></svg>'
-      const file=new Blob([svg],{type:'image/svg+xml;charset=utf-8'})
-      url=URL.createObjectURL(file)
-      const link=document.createElement('a')
-      link.href=url
-      link.download=(resume.fullName||'NaukriGhar-CV').trim().replace(/[^a-z0-9]+/gi,'-')+'.svg'
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      setMessage('Your CV image has been downloaded as an SVG file. For a PDF, select Download PDF.')
-    }catch(error){
-      console.error('CV image export failed:',error)
-      setMessage('The CV image could not be created. Please use Download PDF and select Save as PDF.')
-    }finally{
-      if(url) window.setTimeout(()=>URL.revokeObjectURL(url),3000)
-      setBusy(false)
-    }
+      const escapeXml=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')
+      const accent=template==='classic'?'#263449':template==='simple'?'#667085':'#13845f'
+      const elements=[];let y=68
+      const text=(value,x=54,size=14,weight=400,color='#344054')=>{elements.push('<text x="'+x+'" y="'+y+'" font-family="Arial,Helvetica,sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="'+color+'">'+escapeXml(value)+'</text>');y+=size+9}
+      const paragraph=value=>{const words=String(value||'').split(/\s+/);let line='';for(const word of words){const next=line?line+' '+word:word;if(next.length>105&&line){text(line,54,13,400,'#48566a');line=word}else line=next}if(line)text(line,54,13,400,'#48566a');y+=5}
+      const section=(heading,bodyLines)=>{if(!bodyLines||!bodyLines.length)return;y+=14;text(heading.toUpperCase(),54,13,700,accent);elements.push('<line x1="54" y1="'+(y-5)+'" x2="796" y2="'+(y-5)+'" stroke="'+accent+'" stroke-width="1"/>');y+=8;bodyLines.forEach(line=>paragraph(line))}
+      if(resume.photo&&resume.photo.startsWith('data:image/'))elements.push('<image href="'+escapeXml(resume.photo)+'" x="690" y="36" width="105" height="118" preserveAspectRatio="xMidYMid slice"/>')
+      text(resume.fullName||'Your Full Name',54,30,700,'#17223a')
+      if(resume.title)text(resume.title,54,15,700,accent)
+      const contact=[resume.email,resume.phone,resume.city,resume.address,resume.linkedin,resume.portfolio].filter(Boolean).join('  |  ')
+      if(contact)paragraph(contact)
+      if(resume.summary)section('Professional Summary',[resume.summary])
+      const experience=resume.experience.filter(x=>x.role||x.company||x.details).map(x=>[x.role||x.company,[x.company,x.duration].filter(Boolean).join(' · '),x.details].filter(Boolean).join(' — '))
+      section('Work Experience',experience)
+      const education=resume.education.filter(x=>x.degree||x.institute||x.details).map(x=>[x.degree||x.institute,[x.institute,x.year,x.details].filter(Boolean).join(' · ')].filter(Boolean).join(' — '))
+      section('Education',education)
+      if(resume.skills)section('Skills',[String(resume.skills).split('\n').filter(Boolean).join(' · ')])
+      if(resume.languages)section('Languages',[String(resume.languages).split('\n').filter(Boolean).join(' · ')])
+      if(resume.certifications)section('Certifications',String(resume.certifications).split('\n').filter(Boolean))
+      if(resume.projects)section('Projects',String(resume.projects).split('\n').filter(Boolean))
+      if(resume.references)section('References',[resume.references])
+      const height=Math.max(y+60,850)
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="850" height="'+height+'" viewBox="0 0 850 '+height+'"><rect width="850" height="100%" fill="#ffffff"/><rect x="0" y="0" width="850" height="12" fill="'+accent+'"/>'+elements.join('')+'<text x="54" y="'+(height-24)+'" font-family="Arial,Helvetica,sans-serif" font-size="9" fill="#98a2b3">Created with NaukriGhar Resume Builder</text></svg>'
+      const file=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(file)
+      const link=document.createElement('a');link.href=url;link.download=(resume.fullName||'NaukriGhar-CV').trim().replace(/[^a-z0-9]+/gi,'-')+'.svg'
+      document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),5000)
+      setMessage('Your CV image has been downloaded as an SVG image. For a PDF, select Download PDF.')
+    }catch(error){console.error('CV SVG export failed:',error);setMessage('The CV image could not be downloaded. Please use Download PDF and select Save as PDF.')}
+    finally{setBusy(false)}
   }
   const lines=value=>String(value||'').split('\n').map(item=>item.trim()).filter(Boolean)
-  return <div className="resume-builder-page">
-    <header className="resume-builder-top"><a className="resume-back" href="/">← Back to website</a></header>
+  return <div className="resume-modal-overlay" role="dialog" aria-modal="true" aria-label="Build your CV"><section className="resume-modal-sheet">
+    <header className="resume-modal-top"><div><span>NAUKRIGHAR CAREER TOOL</span><h2>Build your CV</h2></div><button type="button" className="resume-modal-close" onClick={onClose}><X size={20}/> Close</button></header>
     <main className="resume-builder-main">
       <div className="resume-builder-heading"><span>NAUKRIGHAR CAREER TOOL</span><h1>Build your professional CV</h1><p>Enter your details, preview your CV, and download it as a PDF or image for free.</p></div>
       {message&&<div className="resume-message" role="status">{message}</div>}
@@ -149,5 +135,6 @@ export default function ResumeBuilder() {
         </section>
       </div>
     </main>
+    </section>
   </div>
 }
