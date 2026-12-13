@@ -34,3 +34,5 @@ jobs:
           path: dist/
           include-hidden-files: true
           retention-days: 7
+
+# Rebuild static ZIP after legal-page text update.
