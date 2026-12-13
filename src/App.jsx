@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import ResumeBuilder from './ResumeBuilder'
 import { Search, MapPin, BriefcaseBusiness, Clock3, ArrowUpRight, MoreVertical, X, ShieldCheck, Building2, GraduationCap, HeartPulse, Landmark, Code2, Users, RefreshCw, ChevronDown, Check } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabaseClient'
 
@@ -82,6 +83,7 @@ function AdminPanel() {
   const [showForm, setShowForm] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [siteSettings, setSiteSettings] = useState({})
+  const [publicStats, setPublicStats] = useState({ resumes: 0, visitors: 0 })
   const [siteForm, setSiteForm] = useState({site_name:'NaukriGhar',hero_title:'Pakistan’s next big career move starts here.',hero_subtitle:'Explore government, private and newspaper vacancies from across Pakistan.',top_line:'Pakistan’s opportunities, all in one place',footer_text:'Pakistan ki opportunities, aik hi jagah.',footer_cta:'Ready for a better opportunity?',logo_url:'',banner_url:'',favicon_url:''})
   const [settingsBusy, setSettingsBusy] = useState(false)
   const [uploadingAsset, setUploadingAsset] = useState('')
@@ -402,6 +404,7 @@ function NewspaperCutting({ job, side, fallbackTitle, onOpen }) {
 
 export default function App() {
   if (window.location.pathname.replace(/\/$/, '') === '/admin') return <AdminPanel />
+  if (window.location.pathname.replace(/\/$/, '') === '/resume-builder') return <ResumeBuilder />
   const expiredArchive = false
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
@@ -499,6 +502,7 @@ export default function App() {
 
   useEffect(() => { loadJobs() }, [])
   useEffect(() => { const timer = window.setInterval(() => setHeroSlide(index => (index + 1) % heroSlides.length), 3000); return () => window.clearInterval(timer) }, [])
+  useEffect(() => { if(!isSupabaseConfigured)return; supabase.rpc('get_public_site_stats').then(({data,error})=>{if(!error&&data?.[0])setPublicStats({resumes:Number(data[0].resumes_built)||0,visitors:Number(data[0].total_visitors)||0})}) }, [])
   useEffect(() => { if(!isSupabaseConfigured)return; supabase.from('site_settings').select('settings').eq('id',1).maybeSingle().then(({data})=>{if(data?.settings)setSiteSettings(data.settings)}) }, [])
   useEffect(() => { if(siteSettings.favicon_url){let link=document.querySelector("link[rel~='icon']");if(!link){link=document.createElement('link');link.rel='icon';document.head.appendChild(link)}link.href=siteSettings.favicon_url} }, [siteSettings.favicon_url])
 
@@ -587,6 +591,7 @@ export default function App() {
 
       <main>
         <section className="hero">
+          <div className="hero-person"><img src="https://images.pexels.com/photos/8368032/pexels-photo-8368032.jpeg?auto=compress&cs=tinysrgb&w=1000" alt="Professional woman" /></div>
           <div className="hero-pattern" />
           <div className="container hero-content">
             <div className="hero-copy"><div className="eyebrow"><span /> YOUR NEXT CHAPTER STARTS TODAY</div>
@@ -633,12 +638,17 @@ export default function App() {
         <section className="reference-stats">
           <div className="container reference-stats-grid">
             <div><span><BriefcaseBusiness size={18}/></span><b>{jobs.length.toLocaleString('en-PK')}</b><small>Published vacancies</small></div>
+            <div><span>✦</span><b>{publicStats.resumes.toLocaleString('en-PK')}</b><small>Resumes built</small></div>
+            <div><span>◎</span><b>{publicStats.visitors.toLocaleString('en-PK')}</b><small>Total visitors</small></div>
+            <div><span><Building2 size={18}/></span><b>{new Set(jobs.map(job=>job.company).filter(Boolean)).size.toLocaleString('en-PK')}</b><small>Hiring organizations</small></div>
+            <div><span><MapPin size={18}/></span><b>{availableCities.length.toLocaleString('en-PK')}</b><small>Locations covered</small></div>
+          </div>
             <div><span><Building2 size={18}/></span><b>{new Set(jobs.map(job=>job.company).filter(Boolean)).size.toLocaleString('en-PK')}</b><small>Hiring organizations</small></div>
             <div><span><MapPin size={18}/></span><b>{availableCities.length.toLocaleString('en-PK')}</b><small>Locations covered</small></div>
             <div><span><ShieldCheck size={18}/></span><b>{categories.slice(0,8).length}</b><small>Career categories</small></div>
           </div>
         </section>
-        <section className="reference-about">
+        <section className="reference-about" id="about">
           <div className="container reference-about-grid">
             <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1100&q=85" alt="Professionals collaborating in a modern workplace" loading="lazy"/>
             <div><span className="reference-kicker">ABOUT NAUKRIGHAR</span><h2>A few words about us</h2><p>NaukriGhar brings government, private and newspaper job opportunities from across Pakistan into one simple place. Explore vacancies by category, discover roles by location and review application details before you apply.</p><p>Our goal is to make the job search clearer, easier to navigate and accessible on mobile and desktop.</p><a href="#jobs" className="reference-green-button">Explore vacancies <ArrowUpRight size={16}/></a></div>
@@ -734,11 +744,11 @@ export default function App() {
         </section>}
       </main>
       <footer className="site-footer" id="contact"><div className="container footer-main">
-        <div className="footer-about"><a className="brand footer-brand" href="#"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.'}</p></div>
-        <div className="footer-column"><b>Explore</b><a href="#jobs">Latest jobs</a><a href="#categories">Job categories</a><a href="#how">How it works</a><a href="#career-guide" onClick={event => { event.preventDefault(); setShowCareerGuide(true); window.setTimeout(() => document.getElementById('career-guide')?.scrollIntoView({behavior:'smooth',block:'start'}), 50) }}>Career guide & blog</a></div>
-        <div className="footer-column"><b>Contact</b><a href="#jobs">Find a job</a><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a></div>
-        <div className="footer-highlight"><span>YOUR CAREER, YOUR NEXT CHAPTER</span><h3>{siteSettings.footer_cta || 'Ready for a better opportunity?'}</h3><a href="#jobs">Start exploring <ArrowUpRight size={16}/></a></div>
-      </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span></div></footer>
+        <div className="footer-about"><a className="brand footer-brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.'}</p></div>
+        <div className="footer-column"><b>For Job Seekers</b><a href="/resume-builder">Resume Builder</a><a href="#jobs">Find Jobs</a><a href="#how">How it works</a></div>
+        <div className="footer-column"><b>For Employers</b><a href="mailto:naukrighar@yahoo.com?subject=Employer%20Enquiry">Contact NaukriGhar</a><b className="footer-subheading">Company</b><a href="#about">About Us</a><a href="#how">FAQs & Help</a></div>
+        <div className="footer-column"><b>Get In Touch</b><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a></div>
+      </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span><span><a href="#about">About NaukriGhar</a></span></div></footer>
     </div>
   )
 }
