@@ -2011,3 +2011,9 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
  .resume-modal-sheet .resume-builder-main,.resume-modal-sheet .resume-builder-layout,.resume-preview-panel{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important}
  .resume-paper{width:100%!important;min-height:0!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
 }
+
+
+/* Keep the single footer copyright line centered after removing the About link. */
+.site-footer .footer-bottom{display:flex!important;justify-content:center!important;align-items:center!important;text-align:center!important}
+.site-footer .footer-bottom>span{display:block!important;width:100%!important;text-align:center!important}
+@media(max-width:800px){.site-footer .footer-bottom{display:block!important;text-align:center!important}.site-footer .footer-bottom>span{width:100%!important;text-align:center!important}}
