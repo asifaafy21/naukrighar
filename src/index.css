@@ -2037,3 +2037,27 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
 .resume-template-classic .resume-paper section h3{color:var(--resume-accent,#13845f)!important;border-color:var(--resume-accent,#13845f)!important}
 .resume-template-simple .resume-paper section h3{color:var(--resume-accent,#13845f)!important;border-color:var(--resume-accent,#13845f)!important}
 @media(max-width:560px){.resume-customization{align-items:flex-start;flex-direction:column}.resume-customization .resume-template-picker{width:100%;justify-content:space-between}}
+
+
+/* Improve readability of job listings: clearer, slightly larger and bolder text. */
+.job-card .job-title-row h3{
+  font-size:16px!important;
+  line-height:1.4!important;
+  font-weight:800!important;
+  color:#172b43!important;
+}
+.job-card .company-name{
+  font-size:12px!important;
+  line-height:1.5!important;
+  font-weight:700!important;
+}
+.job-card .job-meta span{
+  font-size:10.5px!important;
+  line-height:1.45!important;
+  font-weight:600!important;
+}
+@media(max-width:620px){
+  .job-card .job-title-row h3{font-size:14px!important;line-height:1.4!important}
+  .job-card .company-name{font-size:11.5px!important}
+  .job-card .job-meta span{font-size:9.5px!important}
+}
