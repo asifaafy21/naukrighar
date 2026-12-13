@@ -23,31 +23,31 @@ export default function ResumeBuilder() {
   function uploadPhoto(event){
     const file=event.target.files?.[0]
     if(!file)return
-    if(!file.type.startsWith('image/')||file.size>4*1024*1024){setMessage('4 MB tak JPG, PNG ya WEBP photo upload karein.');event.target.value='';return}
+    if(!file.type.startsWith('image/')||file.size>4*1024*1024){setMessage('Upload a JPG, PNG, or WEBP photo (maximum 4 MB).');event.target.value='';return}
     const reader=new FileReader()
-    reader.onload=()=>{update('photo',String(reader.result));setPhotoName(file.name);setMessage('Profile photo add ho gayi.')}
+    reader.onload=()=>{update('photo',String(reader.result));setPhotoName(file.name);setMessage('Profile photo added.')}
     reader.readAsDataURL(file)
   }
   async function buildResume(){
-    if(!resume.fullName.trim()){setMessage('Please apna full name enter karein.');return}
-    setBuilt(true);setMessage('Aapka CV preview ready hai.')
+    if(!resume.fullName.trim()){setMessage('Please enter your full name.');return}
+    setBuilt(true);setMessage('Your CV preview is ready.')
     if(!recorded && isSupabaseConfigured){
       setBusy(true)
       const {error}=await supabase.from('resume_builds').insert({})
-      if(error)setMessage('CV ban gaya, lekin counter update nahi hua. Internet check karein.')
+      if(error)setMessage('Your CV is ready, but the usage counter could not be updated. Please check your internet connection.')
       else setRecorded(true)
       setBusy(false)
-    } else if(!isSupabaseConfigured) setMessage('CV ready hai. Online counter database connection ke baad update hoga.')
+    } else if(!isSupabaseConfigured) setMessage('Your CV is ready. The online counter will update when the database connection is available.')
   }
   function downloadPdf(){
-    if(!built){setMessage('Pehle Build My Resume par click karein.');return}
+    if(!built){setMessage('Please select Build My Resume first.');return}
     window.print()
   }
   async function downloadImage(){
-    if(!built){setMessage('Pehle Build My Resume par click karein.');return}
+    if(!built){setMessage('Please select Build My Resume first.');return}
     const node=document.getElementById('resume-preview')
     if(!node)return
-    setBusy(true);setMessage('CV image file tayyar ho rahi hai…')
+    setBusy(true);setMessage('Preparing your CV image file…')
     try{
       const clone=node.cloneNode(true)
       const originals=[node,...node.querySelectorAll('*')]
@@ -79,10 +79,10 @@ export default function ResumeBuilder() {
       link.download=(resume.fullName||'NaukriGhar-CV').trim().replace(/[^a-z0-9]+/gi,'-')+'.svg'
       document.body.appendChild(link);link.click();link.remove()
       window.setTimeout(()=>URL.revokeObjectURL(url),1500)
-      setMessage('CV image file (SVG) download ho gayi. PDF ke liye Download PDF use karein.')
+      setMessage('Your CV image (SVG) has been downloaded. To download a PDF, select Download PDF.')
     }catch(error){
       console.error('CV image export failed:',error)
-      setMessage('Image export nahi ho saki. PDF option use karein.')
+      setMessage('The image could not be exported. Please use the PDF option.')
     }finally{setBusy(false)}
   }
   const lines=value=>String(value||'').split('\n').map(item=>item.trim()).filter(Boolean)
