@@ -89,11 +89,11 @@ export default function ResumeBuilder() {
   return <div className="resume-builder-page">
     <header className="resume-builder-top"><a className="resume-back" href="/">← Back to NaukriGhar</a><a className="brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>FREE RESUME BUILDER</small></span></a></header>
     <main className="resume-builder-main">
-      <div className="resume-builder-heading"><span>NAUKRIGHAR CAREER TOOL</span><h1>Build your professional CV</h1><p>Apni details fill karein, live preview dekhein aur free mein PDF ya image download karein.</p></div>
+      <div className="resume-builder-heading"><span>NAUKRIGHAR CAREER TOOL</span><h1>Build your professional CV</h1><p>Enter your details, preview your CV, and download it as a PDF or image for free.</p></div>
       {message&&<div className="resume-message" role="status">{message}</div>}
       <div className="resume-builder-layout">
         <section className="resume-form-panel">
-          <div className="resume-form-title"><h2>Your information</h2><span>All fields optional hain, name zaroori hai.</span></div>
+          <div className="resume-form-title"><h2>Your information</h2><span>All fields are optional, but your name is required.</span></div>
           <div className="resume-form-grid">
             <label className="resume-field resume-field-wide">Full name<input value={resume.fullName} onChange={e=>update('fullName',e.target.value)} placeholder="e.g. Muhammad Asif" /></label>
             <label className="resume-field resume-field-wide">Professional title<input value={resume.title} onChange={e=>update('title',e.target.value)} placeholder="e.g. Accountant / Software Engineer" /></label>
@@ -104,7 +104,7 @@ export default function ResumeBuilder() {
             <label className="resume-field">LinkedIn<input value={resume.linkedin} onChange={e=>update('linkedin',e.target.value)} placeholder="linkedin.com/in/yourname"/></label>
             <label className="resume-field">Portfolio / Website<input value={resume.portfolio} onChange={e=>update('portfolio',e.target.value)} placeholder="yourwebsite.com"/></label>
             <label className="resume-field resume-field-wide">Profile photo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={uploadPhoto}/>{photoName&&<small>{photoName}</small>}</label>
-            <label className="resume-field resume-field-wide">Professional summary<textarea rows="4" value={resume.summary} onChange={e=>update('summary',e.target.value)} placeholder="Apne experience, strengths aur career goals ka short introduction likhein."/></label>
+            <label className="resume-field resume-field-wide">Professional summary<textarea rows="4" value={resume.summary} onChange={e=>update('summary',e.target.value)} placeholder="Write a brief introduction highlighting your experience, strengths, and career goals."/></label>
           </div>
           <div className="resume-section-editor"><div className="resume-form-title"><h3>Work experience</h3><button type="button" onClick={()=>addItem('experience')}>+ Add experience</button></div>
             {resume.experience.map((item,index)=><div className="resume-repeat-card" key={index}><b>Experience {index+1}</b>{resume.experience.length>1&&<button type="button" className="resume-remove" onClick={()=>removeItem('experience',index)}>Remove</button>}<div className="resume-form-grid"><label className="resume-field">Job title<input value={item.role} onChange={e=>updateItem('experience',index,'role',e.target.value)} placeholder="Job title"/></label><label className="resume-field">Company<input value={item.company} onChange={e=>updateItem('experience',index,'company',e.target.value)} placeholder="Company name"/></label><label className="resume-field resume-field-wide">Duration<input value={item.duration} onChange={e=>updateItem('experience',index,'duration',e.target.value)} placeholder="Jan 2022 – Present"/></label><label className="resume-field resume-field-wide">Responsibilities / achievements<textarea rows="3" value={item.details} onChange={e=>updateItem('experience',index,'details',e.target.value)} placeholder="Your main duties and achievements"/></label></div></div>)}
@@ -112,7 +112,7 @@ export default function ResumeBuilder() {
           <div className="resume-section-editor"><div className="resume-form-title"><h3>Education</h3><button type="button" onClick={()=>addItem('education')}>+ Add education</button></div>
             {resume.education.map((item,index)=><div className="resume-repeat-card" key={index}><b>Education {index+1}</b>{resume.education.length>1&&<button type="button" className="resume-remove" onClick={()=>removeItem('education',index)}>Remove</button>}<div className="resume-form-grid"><label className="resume-field">Degree / Qualification<input value={item.degree} onChange={e=>updateItem('education',index,'degree',e.target.value)} placeholder="BS Computer Science"/></label><label className="resume-field">Institute<input value={item.institute} onChange={e=>updateItem('education',index,'institute',e.target.value)} placeholder="University / College"/></label><label className="resume-field">Year<input value={item.year} onChange={e=>updateItem('education',index,'year',e.target.value)} placeholder="2024"/></label><label className="resume-field">Details / grade<input value={item.details} onChange={e=>updateItem('education',index,'details',e.target.value)} placeholder="CGPA, marks (optional)"/></label></div></div>)}
           </div>
-          <div className="resume-section-editor"><div className="resume-form-title"><h3>Additional details</h3><span>Comma ya new line se separate karein.</span></div><div className="resume-form-grid">
+          <div className="resume-section-editor"><div className="resume-form-title"><h3>Additional details</h3><span>Separate entries with commas or line breaks.</span></div><div className="resume-form-grid">
             <label className="resume-field resume-field-wide">Skills<textarea rows="3" value={resume.skills} onChange={e=>update('skills',e.target.value)} placeholder="Communication, MS Office, Teamwork, Python"/></label>
             <label className="resume-field resume-field-wide">Languages<textarea rows="2" value={resume.languages} onChange={e=>update('languages',e.target.value)} placeholder="Urdu (Native), English (Fluent)"/></label>
             <label className="resume-field resume-field-wide">Certifications<textarea rows="2" value={resume.certifications} onChange={e=>update('certifications',e.target.value)} placeholder="Course / certificate name and year"/></label>
@@ -121,7 +121,7 @@ export default function ResumeBuilder() {
           </div></div>
           <div className="resume-template-picker"><label>CV design</label><select value={template} onChange={e=>{setTemplate(e.target.value);setBuilt(false)}}><option value="modern">Modern</option><option value="classic">Classic</option><option value="simple">Simple</option></select></div>
           <button className="resume-build-button" type="button" onClick={buildResume} disabled={busy}>{busy?'Please wait…':'Build My Resume'}</button>
-          <p className="resume-privacy-note">Aapki CV ki personal details is form se kisi employer ko send nahi hotin. Download aapke device par hota hai.</p>
+          <p className="resume-privacy-note">Your personal CV details are not sent to any employer through this form. Your download is saved on your device.</p>
         </section>
         <section className="resume-preview-panel"><div className="resume-preview-toolbar"><h2>Live CV preview</h2><span>{built?'Ready to download':'Preview updates as you type'}</span></div>
           <article id="resume-preview" className={'resume-paper resume-template-'+template}>
@@ -138,7 +138,7 @@ export default function ResumeBuilder() {
             <div className="resume-paper-footer">Created with NaukriGhar Resume Builder</div>
           </article>
           <div className="resume-download-actions"><button type="button" onClick={downloadPdf} disabled={!built}>Download PDF</button><button type="button" onClick={downloadImage} disabled={!built||busy}>Download Image (SVG)</button></div>
-          <p className="resume-download-hint">PDF button browser ke print/save screen ko kholta hai. Wahan “Save as PDF” select karein.</p>
+          <p className="resume-download-hint">The PDF button opens your browser’s print and save screen. Select “Save as PDF” there.</p>
         </section>
       </div>
     </main>
