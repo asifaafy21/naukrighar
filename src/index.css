@@ -1516,3 +1516,36 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
 
 /* Ads disabled: remove empty ad containers and their reserved whitespace */
 .homepage-ad-slot,.sidebar-ad-slot,.adsterra-unit,.adsterra-native{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
+
+
+/* Refined homepage hero: compact search, supporting copy beneath it, professional woman photo */
+.hero{
+  min-height:350px!important;
+  background:
+    linear-gradient(90deg,rgba(5,37,28,.82) 0%,rgba(5,37,28,.55) 48%,rgba(5,37,28,.10) 100%),
+    url('https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=1800&q=88')
+    center 35%/cover no-repeat!important;
+}
+.hero-content{min-height:350px!important;justify-content:flex-start!important}
+.hero-copy{max-width:760px!important;padding:52px 0 90px!important;text-align:left!important}
+.hero .hero-copy h1{max-width:680px;font-size:clamp(30px,4.4vw,49px)!important;line-height:1.12!important}
+.search-wrap{position:relative;z-index:2;margin-top:-66px!important;padding-bottom:26px!important}
+.search-panel{max-width:690px!important;min-height:58px!important;padding:7px!important;grid-template-columns:minmax(0,1fr) 142px!important}
+.search-field{min-height:42px!important}
+.search-button{height:42px!important;min-width:0!important}
+.hero-subtitle-under-search{max-width:690px;margin:12px auto 0!important;padding:0 8px;color:#6f7d76;font-size:12px;line-height:1.65;text-align:center}
+.popular{max-width:690px;margin:9px auto 0!important;justify-content:center!important;color:#617168!important}
+.popular b{color:#40564b!important}
+.popular button{padding:5px 9px!important;font-size:10px!important}
+@media(max-width:767px){
+ .hero{min-height:300px!important;background-position:62% 30%!important}
+ .hero-content{min-height:300px!important}
+ .hero-copy{padding:38px 0 80px!important;text-align:left!important}
+ .hero .hero-copy h1{max-width:92%;font-size:clamp(27px,7vw,36px)!important}
+ .search-wrap{margin-top:-58px!important}
+ .search-panel{max-width:100%!important;grid-template-columns:minmax(0,1fr) 112px!important;gap:5px!important}
+ .search-field{min-height:42px!important}
+ .search-button{width:100%!important;height:42px!important;font-size:9px!important;padding:0 7px!important}
+ .hero-subtitle-under-search{font-size:11px;text-align:left;padding:0 3px}
+ .popular{justify-content:flex-start!important}
+}
