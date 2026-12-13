@@ -587,7 +587,7 @@ export default function App() {
 
       <main>
         <section className="hero">
-          <div className="hero-person" aria-hidden="true"><img src="https://images.pexels.com/photos/8368032/pexels-photo-8368032.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="" /></div><div className="hero-pattern" />
+          <div className="hero-pattern" />
           <div className="container hero-content">
             <div className="hero-copy"><div className="eyebrow"><span /> YOUR NEXT CHAPTER STARTS TODAY</div>
               <h1>{siteSettings.hero_title || <>Pakistan's next big<br/><em>career move starts here.</em></>}</h1>
