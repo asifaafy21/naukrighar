@@ -85,7 +85,7 @@ function AdminPanel() {
   const [refreshing, setRefreshing] = useState(false)
   const [siteSettings, setSiteSettings] = useState({})
   const [publicStats, setPublicStats] = useState({ resumes: 0, visitors: 0 })
-  const [siteForm, setSiteForm] = useState({site_name:'NaukriGhar',hero_title:'Pakistan’s next big career move starts here.',hero_subtitle:'Explore government, private and newspaper vacancies from across Pakistan.',top_line:'Pakistan’s opportunities, all in one place',footer_text:'Pakistan ki opportunities, aik hi jagah.',footer_cta:'Ready for a better opportunity?',logo_url:'',banner_url:'',favicon_url:''})
+  const [siteForm, setSiteForm] = useState({site_name:'NaukriGhar',hero_title:'Pakistan’s next big career move starts here.',hero_subtitle:'Explore government, private and newspaper vacancies from across Pakistan.',top_line:'Pakistan’s opportunities, all in one place',footer_text:'Job opportunities across Pakistan, all in one place.',footer_cta:'Ready for a better opportunity?',logo_url:'',banner_url:'',favicon_url:''})
   const [settingsBusy, setSettingsBusy] = useState(false)
   const [uploadingAsset, setUploadingAsset] = useState('')
   const [settingsTab, setSettingsTab] = useState('jobs')
@@ -129,7 +129,7 @@ function AdminPanel() {
     let error = null
     if (authMode === 'signup') {
       if (cleanEmail !== ADMIN_EMAIL) {
-        setMessage('First admin account ke liye approved owner email hi use karein.')
+        setMessage('Use the approved owner email address to create the first administrator account.')
         setAuthBusy(false)
         return
       }
@@ -139,20 +139,20 @@ function AdminPanel() {
         options: { emailRedirectTo: window.location.origin + '/admin' }
       })
       error = result.error
-      if (!error) setMessage('Account request created. Inbox mein verification email khol kar account confirm karein, phir login karein.')
+      if (!error) setMessage('Account request created. Open the verification email in your inbox to confirm your account, then sign in.')
     } else if (authMode === 'forgot') {
       const result = await supabase.auth.resetPasswordForEmail(cleanEmail, {
         redirectTo: window.location.origin + '/admin'
       })
       error = result.error
-      if (!error) setMessage('Password reset link email kar diya gaya hai. Link isi website par open karein.')
+      if (!error) setMessage('A password reset link has been sent to your email. Open the link on this website to continue.')
     } else if (authMode === 'reset') {
       const result = await supabase.auth.updateUser({ password })
       error = result.error
       if (!error) {
         setPassword('')
         setAuthMode('login')
-        setMessage('Password update ho gaya. Ab naye password se login karein.')
+        setMessage('Your password has been updated. Sign in with your new password.')
         await supabase.auth.signOut()
       }
     } else {
@@ -169,32 +169,32 @@ function AdminPanel() {
     setAccountBusy(true)
     setMessage('')
     const { error } = await supabase.auth.updateUser({ email: newEmail.trim().toLowerCase() })
-    setMessage(error ? error.message : 'Email change request bhej di gayi hai. Naye email par aane wali confirmation complete karein.')
+    setMessage(error ? error.message : 'Your email change request has been sent. Complete the confirmation using the link sent to your new email address.')
     setAccountBusy(false)
   }
 
   async function loadAdminJobs() {
     setRefreshing(true)
     const { data, error } = await supabase.from('jobs').select('*').order('created_at', { ascending: false }).limit(500)
-    if (error) setMessage('Jobs refresh nahi huay: ' + error.message)
-    else { setJobs(data || []); setJobPage(1); setMessage('Jobs list refresh ho gayi.') }
+    if (error) setMessage('Could not refresh jobs: ' + error.message)
+    else { setJobs(data || []); setJobPage(1); setMessage('The job list has been refreshed.') }
     setRefreshing(false)
   }
   async function loadSiteSettings() {
     const {data,error}=await supabase.from('site_settings').select('settings').eq('id',1).maybeSingle()
-    if(error){setMessage('Website settings load nahi huin: '+error.message);return}
+    if(error){setMessage('Could not load website settings: '+error.message);return}
     if(data?.settings){setSiteSettings(data.settings);setSiteForm(v=>({...v,...data.settings}))}
   }
   async function uploadAsset(event,key) {
     const file=event.target.files?.[0]; if(!file)return
-    if(!['image/png','image/jpeg','image/webp','image/svg+xml'].includes(file.type)||file.size>5*1024*1024){setMessage('PNG, JPG, WEBP ya SVG image (maximum 5 MB) upload karein.');event.target.value='';return}
+    if(!['image/png','image/jpeg','image/webp','image/svg+xml'].includes(file.type)||file.size>5*1024*1024){setMessage('Upload a PNG, JPG, WEBP, or SVG image (maximum 5 MB).');event.target.value='';return}
     setUploadingAsset(key); const path=key+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'')
     const {error}=await supabase.storage.from('site-assets').upload(path,file,{upsert:false,contentType:file.type})
     if(error)setMessage('Image upload fail: '+error.message)
-    else {const {data}=supabase.storage.from('site-assets').getPublicUrl(path);setSiteForm(v=>({...v,[key]:data.publicUrl}));setMessage('Image upload ho gayi. Ab Save website changes dabayein.')}
+    else {const {data}=supabase.storage.from('site-assets').getPublicUrl(path);setSiteForm(v=>({...v,[key]:data.publicUrl}));setMessage('Image uploaded. Select Save website changes to apply it.')}
     setUploadingAsset('');event.target.value=''
   }
-  async function saveSiteSettings(event){event.preventDefault();setSettingsBusy(true);setMessage('');const {error}=await supabase.from('site_settings').upsert({id:1,settings:siteForm,updated_at:new Date().toISOString()});if(error)setMessage('Settings save fail: '+error.message);else{setSiteSettings(siteForm);setMessage('Website settings save ho gayi.')};setSettingsBusy(false)
+  async function saveSiteSettings(event){event.preventDefault();setSettingsBusy(true);setMessage('');const {error}=await supabase.from('site_settings').upsert({id:1,settings:siteForm,updated_at:new Date().toISOString()});if(error)setMessage('Could not save settings: '+error.message);else{setSiteSettings(siteForm);setMessage('Website settings have been saved.')};setSettingsBusy(false)
   }
 
   useEffect(() => { if (isAdmin) { loadAdminJobs(); loadVisitorStats(); loadSiteSettings() } }, [isAdmin])
@@ -221,12 +221,12 @@ function AdminPanel() {
     const hasApplicationChannel = Boolean(safeApplyUrl || form.application_email.trim() || form.contact_phone.trim())
     const dateHasPassed = Boolean(form.last_date && new Date(form.last_date + 'T23:59:59') < new Date())
     if (form.status === 'published' && dateHasPassed) {
-      setMessage('Last date guzar chuki hai. Ye job All Jobs mein Expired label ke sath dikhayi jayegi.')
+      setMessage('The application deadline has passed. This job will appear in All Jobs with an Expired label.')
       setSaving(false)
       return
     }
     if (form.status === 'published' && !hasApplicationChannel) {
-      setMessage('Publish ke liye job ad mein application link, email ya contact phone hona zaroori hai.')
+      setMessage('To publish this job, add an application link, email address, or contact phone number to the listing.')
       setSaving(false)
       return
     }
@@ -244,18 +244,18 @@ function AdminPanel() {
 
   async function changeStatus(job, status) {
     if (status === 'published' && job.last_date && new Date(job.last_date + 'T23:59:59') < new Date()) {
-      setMessage('Is job ki last date guzar chuki hai. Ye expired archive mein hi rahegi.')
+      setMessage('This job's application deadline has passed. It will remain in the expired archive.')
       return
     }
     const hasApplicationChannel = Boolean(safeEmployerApplyUrl(job.apply_url) || job.application_email || job.contact_phone)
     if (status === 'published' && !hasApplicationChannel) {
-      setMessage('Publish ke liye job ad mein application link, email ya contact phone hona zaroori hai.')
+      setMessage('To publish this job, add an application link, email address, or contact phone number to the listing.')
       return
     }
     const { data, error } = await supabase.from('jobs').update({ status, is_verified: status === 'published' ? hasApplicationChannel : job.is_verified, updated_at: new Date().toISOString() }).eq('id', job.id).select('id,status').maybeSingle()
     if (error) setMessage('Publish/status update fail: ' + error.message)
-    else if (!data) setMessage('Database ne job update nahi ki. Admin permission ya RLS policy check karni hogi.')
-    else { setMessage(status === 'published' ? 'Job successfully publish ho gayi.' : 'Job status update ho gaya.'); await loadAdminJobs() }
+    else if (!data) setMessage('The database did not update the job. Check administrator permissions or the row-level security (RLS) policy.')
+    else { setMessage(status === 'published' ? 'Job successfully publish ho gayi.' : 'Job status has been updated.'); await loadAdminJobs() }
   }
 
   async function deleteJob(job) {
@@ -278,7 +278,7 @@ function AdminPanel() {
             <div className="admin-lock"><ShieldCheck size={27}/></div>
             <span className="admin-kicker">NAUKRIGHAR OWNER ACCESS</span>
             <h2>{authMode === 'signup' ? 'Create admin account' : authMode === 'forgot' ? 'Forgot password?' : authMode === 'reset' ? 'Set a new password' : 'Welcome back'}</h2>
-            <p>{authMode === 'signup' ? 'Owner account banane ke liye approved email aur strong password use karein.' : authMode === 'forgot' ? 'Apna account email dein. Password reset link inbox mein bhej diya jayega.' : authMode === 'reset' ? 'Apne admin account ke liye naya strong password set karein.' : 'Apne admin email aur password se secure login karein.'}</p>
+            <p>{authMode === 'signup' ? 'Use the approved email address and a strong password to create the owner account.' : authMode === 'forgot' ? 'Enter your account email address. A password reset link will be sent to your inbox.' : authMode === 'reset' ? 'Set a new, strong password for your administrator account.' : 'Sign in securely using your administrator email and password.'}</p>
             <form onSubmit={handleAuth}>
               {authMode !== 'reset' && <><label>Email address</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></>}
               {(authMode === 'login' || authMode === 'signup' || authMode === 'reset') && <><label>Password {authMode !== 'login' && <span>(minimum 8 characters)</span>}</label><input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}/></>}
@@ -364,7 +364,7 @@ function AdminPanel() {
                 <label>Publication status<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="pending">Pending review</option><option value="published">Publish now</option><option value="hidden">Hidden</option><option value="expired">Expired archive</option></select></label>
                 <label>Salary<input value={form.salary} onChange={e=>setForm({...form,salary:e.target.value})} placeholder="e.g. Rs. 50,000 - 70,000"/></label>
                 <label>Last date<input type="date" value={form.last_date} onChange={e=>setForm({...form,last_date:e.target.value})}/></label>
-                <label>Company logo image<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5*1024*1024){setMessage('Image maximum 5 MB honi chahiye.');return}setUploadingAsset('job-logo');const path='job-logos/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'');const {error}=await supabase.storage.from('site-assets').upload(path,file,{upsert:false,contentType:file.type});if(error)setMessage('Logo upload fail: '+error.message);else setForm(v=>({...v,company_logo_url:supabase.storage.from('site-assets').getPublicUrl(path).data.publicUrl}));setUploadingAsset('');e.target.value=''}}/>{uploadingAsset==='job-logo'?'Uploading…':form.company_logo_url&&<img className="admin-asset-preview icon-preview" src={form.company_logo_url} alt="Company logo preview"/>}</label>
+                <label>Company logo image<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5*1024*1024){setMessage('The image must be 5 MB or smaller.');return}setUploadingAsset('job-logo');const path='job-logos/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'');const {error}=await supabase.storage.from('site-assets').upload(path,file,{upsert:false,contentType:file.type});if(error)setMessage('Logo upload fail: '+error.message);else setForm(v=>({...v,company_logo_url:supabase.storage.from('site-assets').getPublicUrl(path).data.publicUrl}));setUploadingAsset('');e.target.value=''}}/>{uploadingAsset==='job-logo'?'Uploading…':form.company_logo_url&&<img className="admin-asset-preview icon-preview" src={form.company_logo_url} alt="Company logo preview"/>}</label>
                 <label className="admin-wide">Employer ka official apply link<input type="url" value={form.apply_url} onChange={e=>setForm({...form,apply_url:e.target.value})} placeholder="Employer ki apni website ka link"/></label>
                 <label>Official application email<input type="email" value={form.application_email} onChange={e=>setForm({...form,application_email:e.target.value})} placeholder="careers@company.com"/></label>
                 <label>Official contact phone<input type="tel" value={form.contact_phone} onChange={e=>setForm({...form,contact_phone:e.target.value})} placeholder="+92..."/></label>
@@ -468,15 +468,15 @@ export default function App() {
         setShareNotice('')
       } else {
         await navigator.clipboard.writeText(shareUrl)
-        setShareNotice('Job link copied. Ab WhatsApp par share kar dein.')
+        setShareNotice('Job link copied. You can now share it on WhatsApp.')
       }
     } catch (error) {
       if (error?.name === 'AbortError') return
       try {
         await navigator.clipboard.writeText(shareUrl)
-        setShareNotice('Job link copied. Ab WhatsApp par share kar dein.')
+        setShareNotice('Job link copied. You can now share it on WhatsApp.')
       } catch {
-        setShareNotice('Is job ka link: ' + shareUrl)
+        setShareNotice('Job link: ' + shareUrl)
       }
     }
   }
@@ -628,7 +628,7 @@ export default function App() {
           </div>
         </section>
         <section className="jobs-section" id="jobs"><div className="container">
-          <div className="section-heading jobs-heading"><div><div className="eyebrow dark">{expiredArchive ? 'PAST OPPORTUNITIES' : 'FRESH OPPORTUNITIES'}</div><h2>{expiredArchive ? 'Expired jobs archive' : showAllJobs || category !== 'All' || city !== 'All Pakistan' ? 'Explore ' : 'Just arrived — '}<em>{expiredArchive ? '' : category !== 'All' ? category : city !== 'All Pakistan' ? city : 'latest jobs'}</em></h2><p>{expiredArchive ? 'In vacancies ki last date guzar chuki hai. Ye record sirf reference ke liye hai.' : showAllJobs ? 'Browse all matching vacancies. Use the side filters to narrow your search.' : 'Only the 4 newest openings appear here. Browse categories or locations for more.'}</p></div><button className="refresh-btn" onClick={loadJobs} disabled={refreshingJobs}><RefreshCw size={15} className={refreshingJobs?'spin':''}/> {refreshingJobs?'Refreshing…':'Refresh'}</button></div>
+          <div className="section-heading jobs-heading"><div><div className="eyebrow dark">{expiredArchive ? 'PAST OPPORTUNITIES' : 'FRESH OPPORTUNITIES'}</div><h2>{expiredArchive ? 'Expired jobs archive' : showAllJobs || category !== 'All' || city !== 'All Pakistan' ? 'Explore ' : 'Just arrived — '}<em>{expiredArchive ? '' : category !== 'All' ? category : city !== 'All Pakistan' ? city : 'latest jobs'}</em></h2><p>{expiredArchive ? 'The application deadlines for these vacancies have passed. These listings are available for reference only.' : showAllJobs ? 'Browse all matching vacancies. Use the side filters to narrow your search.' : 'Only the 4 newest openings appear here. Browse categories or locations for more.'}</p></div><button className="refresh-btn" onClick={loadJobs} disabled={refreshingJobs}><RefreshCw size={15} className={refreshingJobs?'spin':''}/> {refreshingJobs?'Refreshing…':'Refresh'}</button></div>
           <div className="jobs-browse-layout">
             <div className="job-results">
               <div className="results-toolbar"><div><b>{filteredJobs.length}</b> matching jobs <span>·</span> {showAllJobs?'All matching vacancies':'Latest 4 vacancies'}</div><select value={jobType} onChange={e=>{setJobType(e.target.value);setShowAllJobs(true);setVisibleCount(20);setPublicPage(1)}}><option>All types</option><option>Full time</option><option>Part time</option><option>Contract</option><option>Internship</option><option>Temporary</option></select></div>
@@ -759,7 +759,7 @@ export default function App() {
           </div>
         </section>
       <footer className="site-footer" id="contact"><div className="container footer-main">
-        <div className="footer-about"><a className="brand footer-brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.'}</p></div>
+        <div className="footer-about"><a className="brand footer-brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Job opportunities across Pakistan, all in one place. Take the next step in your career with NaukriGhar.'}</p></div>
         <div className="footer-column"><b>For Job Seekers</b><a href="/resume-builder">Resume Builder</a><a href="#jobs">Find Jobs</a><a href="#how">How it works</a></div>
         <div className="footer-column"><b>For Employers</b><a href="mailto:naukrighar@yahoo.com?subject=Employer%20Enquiry">Contact NaukriGhar</a><b className="footer-subheading">Company</b><a href="#about">About Us</a><a href="#faqs">FAQs & Help</a></div>
         <div className="footer-column"><b>Get In Touch</b><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a><b className="footer-subheading">Legal</b><a href="/terms">Terms & Conditions</a><a href="/privacy-policy">Privacy Policy</a><a href="/disclaimer">Disclaimer</a></div>
