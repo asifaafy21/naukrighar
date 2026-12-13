@@ -423,6 +423,7 @@ export default function App() {
   const [showAllJobs, setShowAllJobs] = useState(false)
   const [visibleCount, setVisibleCount] = useState(20)
   const [siteSettings, setSiteSettings] = useState({})
+  const [publicStats, setPublicStats] = useState({ resumes: 0, visitors: 0 })
   const [refreshingJobs, setRefreshingJobs] = useState(false)
   const [publicPage, setPublicPage] = useState(1)
   const publicPageSize = 20
