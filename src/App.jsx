@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import ResumeBuilder from './ResumeBuilder'
+import { LegalPage } from './LegalPages'
 import { Search, MapPin, BriefcaseBusiness, Clock3, ArrowUpRight, MoreVertical, X, ShieldCheck, Building2, GraduationCap, HeartPulse, Landmark, Code2, Users, RefreshCw, ChevronDown, Check } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabaseClient'
 
@@ -403,8 +404,12 @@ function NewspaperCutting({ job, side, fallbackTitle, onOpen }) {
 }
 
 export default function App() {
-  if (window.location.pathname.replace(/\/$/, '') === '/admin') return <AdminPanel />
-  if (window.location.pathname.replace(/\/$/, '') === '/resume-builder') return <ResumeBuilder />
+  const currentPath = window.location.pathname.replace(/\/$/, '')
+  if (currentPath === '/admin') return <AdminPanel />
+  if (currentPath === '/resume-builder') return <ResumeBuilder />
+  if (currentPath === '/terms') return <LegalPage type="terms" />
+  if (currentPath === '/privacy-policy') return <LegalPage type="privacy" />
+  if (currentPath === '/disclaimer') return <LegalPage type="disclaimer" />
   const expiredArchive = false
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
@@ -757,7 +762,7 @@ export default function App() {
         <div className="footer-about"><a className="brand footer-brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Pakistan ki opportunities, aik hi jagah. Apne career ka agla qadam NaukriGhar ke saath uthayein.'}</p></div>
         <div className="footer-column"><b>For Job Seekers</b><a href="/resume-builder">Resume Builder</a><a href="#jobs">Find Jobs</a><a href="#how">How it works</a></div>
         <div className="footer-column"><b>For Employers</b><a href="mailto:naukrighar@yahoo.com?subject=Employer%20Enquiry">Contact NaukriGhar</a><b className="footer-subheading">Company</b><a href="#about">About Us</a><a href="#faqs">FAQs & Help</a></div>
-        <div className="footer-column"><b>Get In Touch</b><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a></div>
+        <div className="footer-column"><b>Get In Touch</b><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a><b className="footer-subheading">Legal</b><a href="/terms">Terms & Conditions</a><a href="/privacy-policy">Privacy Policy</a><a href="/disclaimer">Disclaimer</a></div>
       </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span><span><a href="#about">About NaukriGhar</a></span></div></footer>
     </div>
   )
