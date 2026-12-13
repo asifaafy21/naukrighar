@@ -255,7 +255,7 @@ function AdminPanel() {
     const { data, error } = await supabase.from('jobs').update({ status, is_verified: status === 'published' ? hasApplicationChannel : job.is_verified, updated_at: new Date().toISOString() }).eq('id', job.id).select('id,status').maybeSingle()
     if (error) setMessage('Publish/status update fail: ' + error.message)
     else if (!data) setMessage('The database did not update the job. Check administrator permissions or the row-level security (RLS) policy.')
-    else { setMessage(status === 'published' ? 'Job successfully publish ho gayi.' : 'Job status has been updated.'); await loadAdminJobs() }
+    else { setMessage(status === 'published' ? 'Job has been published successfully.' : 'Job status has been updated.'); await loadAdminJobs() }
   }
 
   async function deleteJob(job) {
@@ -288,7 +288,7 @@ function AdminPanel() {
               {authMode === 'login' && <><button type="button" onClick={()=>setAuthMode('signup')}>Create account</button><button type="button" onClick={()=>setAuthMode('forgot')}>Forgot password?</button></>}
               {authMode !== 'login' && <button type="button" onClick={()=>{setAuthMode('login');setPassword('')}}>Back to login</button>}
             </div>
-            <small>Admin access sirf database mein approved admin account ko milega. Email verification security ke liye enabled rahegi.</small>
+            <small>Administrator access is available only to accounts approved in the database. Email verification is enabled for security.</small>
           </section>
         ) : !isAdmin ? (
           <section className="admin-panel admin-pending"><ShieldCheck size={30}/><h2>Admin activation pending</h2><p>Your email session is verified, but this account is not yet listed as an administrator. No admin permissions have been granted.</p><button className="admin-secondary" onClick={signOut}>Sign out</button></section>
@@ -297,7 +297,7 @@ function AdminPanel() {
             <div className="admin-stats"><div><span>Total jobs</span><b>{jobs.length}</b></div><div><span>Published</span><b>{jobs.filter(j=>j.status==='published').length}</b></div><div><span>Pending review</span><b>{jobs.filter(j=>j.status==='pending').length}</b></div><div><span>Hidden</span><b>{jobs.filter(j=>j.status==='hidden').length}</b></div><div><span>Expired</span><b>{jobs.filter(j=>j.status==='expired').length}</b></div></div>
             <div className="admin-stats visitor-stats"><div><span>Total tracked visits</span><b>{visitorStats.total}</b></div><div><span>Today's visitors</span><b>{visitorStats.today}</b></div></div>
             <section className="admin-welcome-card">
-              <div><span className="admin-kicker">YOUR WORKSPACE</span><h2>Welcome to your control room</h2><p>Jobs, visitors aur website settings — sab kuch ek jagah manage karein.</p></div>
+              <div><span className="admin-kicker">YOUR WORKSPACE</span><h2>Welcome to your control room</h2><p>Manage jobs, visitors, and website settings—all in one place.</p></div>
               <div className="admin-quick-actions">
                 <button type="button" onClick={()=>{setSettingsTab('jobs');setShowForm(true);setEditing(null);setForm(blankJob)}}>＋ Add new job</button>
                 <button type="button" onClick={()=>{setSettingsTab('jobs');setShowForm(false);setStatusFilter('pending');setJobPage(1)}}>Review pending</button>
@@ -309,7 +309,7 @@ function AdminPanel() {
                 {['published','pending','hidden','expired'].map((status)=>{const count=jobs.filter(j=>j.status===status).length;const pct=jobs.length?Math.round(count/jobs.length*100):0;return <div className="admin-progress-row" key={status}><div><span>{status==='published'?'Published jobs':status==='pending'?'Awaiting review':status==='hidden'?'Hidden jobs':'Expired archive'}</span><b>{count}</b></div><div className="admin-progress-track"><i style={{width:pct+'%'}}/></div></div>})}
               </div>
               <div className="admin-overview-panel"><div className="admin-overview-title"><div><span className="admin-kicker">LATEST UPDATES</span><h3>Recently added jobs</h3></div></div>
-                {jobs.slice(0,4).length?jobs.slice(0,4).map(job=><div className="admin-recent-row" key={job.id}><span className="admin-recent-dot"/><div><b>{job.title||'Untitled job'}</b><small>{job.company||'Company not specified'} · {job.city||'Pakistan'}</small></div><em className={'status-'+job.status}>{job.status}</em></div>):<p className="admin-empty">Abhi koi job add nahi hui.</p>}
+                {jobs.slice(0,4).length?jobs.slice(0,4).map(job=><div className="admin-recent-row" key={job.id}><span className="admin-recent-dot"/><div><b>{job.title||'Untitled job'}</b><small>{job.company||'Company not specified'} · {job.city||'Pakistan'}</small></div><em className={'status-'+job.status}>{job.status}</em></div>):<p className="admin-empty">No jobs have been added yet.</p>}
               </div>
             </section>
             <section className="admin-panel admin-account-panel">
@@ -319,7 +319,7 @@ function AdminPanel() {
                 <label>Change email address<input type="email" value={newEmail} onChange={e=>setNewEmail(e.target.value)} placeholder="Enter your new email" required/></label>
                 <button className="admin-secondary" type="submit" disabled={accountBusy}>{accountBusy ? 'Sending…' : 'Request email change'}</button>
               </form>
-              <p className="admin-help-text">Email tabdeel karne ke liye naye inbox mein confirmation link complete karna hoga.</p>
+              <p className="admin-help-text">To change your email address, complete the confirmation using the link sent to your new inbox.</p>
             </section>
 
             <section className="admin-panel admin-list-panel">
@@ -338,7 +338,7 @@ function AdminPanel() {
               {settingsTab==='jobs' && <>{visibleJobs.length ? <div className="admin-job-list">{visibleJobs.map(job=><article className="admin-job-row" key={job.id}>
                 <div className="admin-job-info"><b>{job.title}</b><span>{job.company} · {job.city}</span><small className={'status-'+job.status}>{job.status} · {job.category || 'Other'}{(!job.is_verified || !(safeEmployerApplyUrl(job.apply_url)||job.application_email||job.contact_phone)) && job.status!=='published' ? ' · verification needed' : ''}</small></div>
                 <div className="admin-job-actions"><button type="button" onClick={()=>{startEdit(job);setShowForm(true);window.scrollTo({top:0,behavior:'smooth'})}}>Edit</button>{job.status!=='published' && <button type="button" className="publish-action" onClick={()=>changeStatus(job,'published')}>Publish</button>}{job.status!=='pending' && <button type="button" onClick={()=>changeStatus(job,'pending')}>Pending</button>}{job.status!=='hidden' && <button type="button" onClick={()=>changeStatus(job,'hidden')}>Hide</button>}<button type="button" className="danger" onClick={()=>deleteJob(job)}>Delete</button></div>
-              </article>)}</div> : <p className="admin-empty">Is filter mein koi job nahi mili.</p>}
+              </article>)}</div> : <p className="admin-empty">No jobs match this filter.</p>}
               <div className="admin-pagination"><span>Page {jobPage} of {pageCount}</span><div><button type="button" disabled={jobPage<=1} onClick={()=>setJobPage(p=>Math.max(1,p-1))}>← Previous</button><button type="button" disabled={jobPage>=pageCount} onClick={()=>setJobPage(p=>Math.min(pageCount,p+1))}>Next →</button></div></div></>}
             </section>
             {settingsTab==='website' && <section className="admin-panel admin-site-editor"><div className="admin-section-title"><div><span className="admin-kicker">LIVE WEBSITE CONTROLS</span><h2>Website editor</h2></div></div><form className="admin-job-form" onSubmit={saveSiteSettings}>
@@ -349,7 +349,7 @@ function AdminPanel() {
               <label className="admin-wide">Footer description<textarea rows="3" value={siteForm.footer_text||''} onChange={e=>setSiteForm({...siteForm,footer_text:e.target.value})}/></label>
               <label className="admin-wide">Footer CTA heading<input value={siteForm.footer_cta||''} onChange={e=>setSiteForm({...siteForm,footer_cta:e.target.value})}/></label>
               {['logo_url','banner_url','favicon_url'].map((key)=><label key={key}>{key==='logo_url'?'Logo image':key==='banner_url'?'Homepage banner':'Browser tab icon'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={e=>uploadAsset(e,key)}/>{uploadingAsset===key?'Uploading…':siteForm[key]&&<img className="admin-asset-preview" src={siteForm[key]} alt="Preview"/>}</label>)}
-              <div className="admin-wide admin-form-actions"><button className="admin-primary" disabled={settingsBusy}>{settingsBusy?'Saving…':'Save website changes'}</button></div></form><p className="admin-help-text">Images maximum 5 MB. Upload ke baad Save website changes dabayein.</p></section>}
+              <div className="admin-wide admin-form-actions"><button className="admin-primary" disabled={settingsBusy}>{settingsBusy?'Saving…':'Save website changes'}</button></div></form><p className="admin-help-text">Images must be 5 MB or smaller. After uploading, select Save website changes.</p></section>}
             {showForm && <section className="admin-panel admin-editor-panel">
               <div className="admin-section-title"><div><span className="admin-kicker">{editing ? 'EDIT LISTING' : 'CREATE LISTING'}</span><h2>{editing ? 'Update job' : 'Add a new job'}</h2></div>{editing && <button type="button" className="admin-secondary" onClick={()=>{setEditing(null);setForm(blankJob);setShowForm(false)}}>Cancel edit</button>}</div>
               <form className="admin-job-form" onSubmit={saveJob}>
@@ -365,7 +365,7 @@ function AdminPanel() {
                 <label>Salary<input value={form.salary} onChange={e=>setForm({...form,salary:e.target.value})} placeholder="e.g. Rs. 50,000 - 70,000"/></label>
                 <label>Last date<input type="date" value={form.last_date} onChange={e=>setForm({...form,last_date:e.target.value})}/></label>
                 <label>Company logo image<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>5*1024*1024){setMessage('The image must be 5 MB or smaller.');return}setUploadingAsset('job-logo');const path='job-logos/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'');const {error}=await supabase.storage.from('site-assets').upload(path,file,{upsert:false,contentType:file.type});if(error)setMessage('Logo upload fail: '+error.message);else setForm(v=>({...v,company_logo_url:supabase.storage.from('site-assets').getPublicUrl(path).data.publicUrl}));setUploadingAsset('');e.target.value=''}}/>{uploadingAsset==='job-logo'?'Uploading…':form.company_logo_url&&<img className="admin-asset-preview icon-preview" src={form.company_logo_url} alt="Company logo preview"/>}</label>
-                <label className="admin-wide">Employer ka official apply link<input type="url" value={form.apply_url} onChange={e=>setForm({...form,apply_url:e.target.value})} placeholder="Employer ki apni website ka link"/></label>
+                <label className="admin-wide">Employer’s official application link<input type="url" value={form.apply_url} onChange={e=>setForm({...form,apply_url:e.target.value})} placeholder="Link to the employer’s official website"/></label>
                 <label>Official application email<input type="email" value={form.application_email} onChange={e=>setForm({...form,application_email:e.target.value})} placeholder="careers@company.com"/></label>
                 <label>Official contact phone<input type="tel" value={form.contact_phone} onChange={e=>setForm({...form,contact_phone:e.target.value})} placeholder="+92..."/></label>
                 <label className="admin-wide"><span><input type="checkbox" checked={form.is_verified} onChange={e=>setForm({...form,is_verified:e.target.checked})}/> I checked this contact on the employer’s official website or advertisement.</span></label>
@@ -697,7 +697,7 @@ export default function App() {
               {selectedJob.work_mode && <div><small>Work mode</small><b>{selectedJob.work_mode}</b></div>}
               {selectedJob.last_date && <div><small>Last date to apply</small><b>{prettyDate(selectedJob.last_date)}</b></div>}
             </div>
-            {expiredArchive && <div className="expired-notice">Is vacancy ki application deadline guzar chuki hai. Is listing ko sirf reference ke liye dekhein.</div>}{selectedJob.description && <div className="job-modal-section"><h3>Job description</h3><p>{selectedJob.description}</p></div>}
+            {expiredArchive && <div className="expired-notice">The application deadline for this vacancy has passed. This listing is available for reference only.</div>}{selectedJob.description && <div className="job-modal-section"><h3>Job description</h3><p>{selectedJob.description}</p></div>}
             {selectedJob.apply_instructions && <div className="job-modal-section"><h3>How to apply</h3><p>{selectedJob.apply_instructions}</p></div>}
             {selectedJob.source_name && <p className="job-modal-source">Source: {safeExternalUrl(selectedJob.source_url) ? <a href={safeExternalUrl(selectedJob.source_url)} target="_blank" rel="noopener noreferrer">{selectedJob.source_name}</a> : selectedJob.source_name}</p>}
             <div className="job-modal-actions">
@@ -713,7 +713,7 @@ export default function App() {
               {!expiredArchive && safeEmployerApplyUrl(selectedJob.apply_url) && <a className="hero-primary" href={safeEmployerApplyUrl(selectedJob.apply_url)} target="_blank" rel="noopener noreferrer">Apply on employer website <ArrowUpRight size={16}/></a>}
               {!expiredArchive && selectedJob.application_email && <a className="hero-primary" href={'mailto:' + selectedJob.application_email}>Email employer <ArrowUpRight size={16}/></a>}
               {!expiredArchive && selectedJob.contact_phone && <a className="hero-primary" href={'tel:' + selectedJob.contact_phone}>Call employer <ArrowUpRight size={16}/></a>}
-              {!expiredArchive && !safeEmployerApplyUrl(selectedJob.apply_url) && !selectedJob.application_email && !selectedJob.contact_phone && <span className="job-modal-no-apply">Employer application contact abhi verify nahi hua.</span>}
+              {!expiredArchive && !safeEmployerApplyUrl(selectedJob.apply_url) && !selectedJob.application_email && !selectedJob.contact_phone && <span className="job-modal-no-apply">The employer’s application contact details have not yet been verified.</span>}
               <button className="outline-btn" type="button" onClick={() => closeJob()}>Close details</button>
             </div>
           </section>
