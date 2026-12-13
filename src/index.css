@@ -1770,3 +1770,64 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
  .resume-builder-page,.resume-builder-main,.resume-builder-layout,.resume-preview-panel{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important}
  .resume-paper{width:100%!important;min-height:0!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
 }
+
+
+/* FAQ section */
+.faq-section{padding:68px 0 76px;background:#f5f8f6}
+.faq-heading{text-align:center;max-width:680px;margin:0 auto 28px}
+.faq-heading>span{font-size:11px;letter-spacing:1.6px;font-weight:900;color:#13845f}
+.faq-heading h2{font-size:clamp(27px,3.4vw,38px);color:#17223a;margin:9px 0}
+.faq-heading h2 em{color:#13845f}
+.faq-heading p{color:#68758a;font-size:14px}
+.faq-list{max-width:850px;margin:0 auto;display:grid;gap:11px}
+.faq-list details{background:#fff;border:1px solid #e0e9e3;border-radius:12px;padding:0 18px;box-shadow:0 4px 16px #17223a08}
+.faq-list summary{cursor:pointer;list-style:none;padding:17px 28px 17px 0;font-size:14px;font-weight:800;color:#17223a;position:relative}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary:after{content:'+';position:absolute;right:2px;top:12px;color:#13845f;font-size:23px;font-weight:500}
+.faq-list details[open] summary:after{content:'−'}
+.faq-list details p{margin:0;padding:0 0 17px;color:#657386;font-size:13px;line-height:1.7}
+.footer-column a[href="#faqs"]{scroll-margin-top:20px}
+
+/* Restore the requested NaukriGhar hero: woman left, copy right, pale green canvas. */
+.hero{background:linear-gradient(110deg,#f5fbf8 0%,#e9f5ef 56%,#d4ecdf 100%)!important;color:#17223a!important;min-height:410px!important}
+.hero:before,.hero:after{background:none!important;display:none!important}
+.hero-person{left:2.5%!important;right:auto!important;width:41%!important;display:flex!important;opacity:1!important;z-index:1!important}
+.hero-person img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important}
+.hero-content{justify-content:flex-end!important}
+.hero-copy{width:58%!important;max-width:650px!important;margin-left:auto!important}
+.hero .hero-copy h1,.hero .hero-copy h1 em{color:#17223a!important;-webkit-text-fill-color:initial!important;text-shadow:none!important}
+.hero .hero-copy h1 em{color:#13845f!important}
+.hero .eyebrow,.hero .hero-points{color:#34465b!important}
+.hero .hero-points svg{color:#13845f!important}
+@media(max-width:680px){
+ .hero{min-height:320px!important;background:linear-gradient(110deg,#f5fbf8,#dcefe4)!important}
+ .hero-person{left:0!important;right:auto!important;width:43%!important;opacity:1!important}
+ .hero-person img{object-fit:contain!important;object-position:center bottom!important}
+ .hero-copy{width:60%!important;max-width:none!important}
+ .faq-section{padding:48px 0}
+ .faq-heading p{font-size:12px}
+ .faq-list summary{font-size:13px}
+}
+
+/* More polished, print-friendly CV typography and hierarchy */
+.resume-paper{font-family:Arial,Helvetica,sans-serif!important;color:#263449!important;border:0!important;box-shadow:0 8px 28px #17223a12!important}
+.resume-paper-header{align-items:flex-start!important;padding:0 0 18px!important;border-bottom:3px solid #13845f!important}
+.resume-paper-header>div{min-width:0}
+.resume-paper-header h1{font-size:28px!important;letter-spacing:-.7px!important;font-weight:800!important}
+.resume-paper-header h2{font-size:12px!important;letter-spacing:1.5px!important;text-transform:uppercase!important;margin:7px 0 9px!important}
+.resume-paper-header p{font-size:9px!important;line-height:1.8!important;overflow-wrap:anywhere}
+.resume-profile-photo{width:88px!important;height:104px!important;border-radius:4px!important;object-fit:cover!important}
+.resume-paper section{margin-top:19px!important;break-inside:avoid}
+.resume-paper section h3{font-size:10px!important;letter-spacing:1.35px!important;font-weight:800!important;border-bottom:1px solid #cbd8d1!important;padding-bottom:7px!important;margin-bottom:10px!important}
+.resume-paper section p{font-size:10px!important;line-height:1.75!important;color:#48566a!important}
+.resume-preview-entry{margin-bottom:13px!important;break-inside:avoid}
+.resume-preview-entry b{font-size:11px!important;font-weight:800!important}
+.resume-preview-entry span{font-size:9px!important;color:#13845f!important;font-weight:700!important}
+.resume-paper-footer{font-size:7px!important;letter-spacing:.5px!important}
+.resume-template-classic .resume-paper-header{border-color:#263449!important}
+.resume-template-classic .resume-paper section h3{color:#263449!important}
+.resume-template-simple .resume-paper-header{border-bottom:1px solid #cbd8d1!important}
+@media print{
+ .resume-paper{font-family:Arial,Helvetica,sans-serif!important}
+ .resume-paper section,.resume-preview-entry{break-inside:avoid}
+}
