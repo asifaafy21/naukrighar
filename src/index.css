@@ -1856,3 +1856,70 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
 .legal-links a{color:#292b47;font-size:13px;font-weight:800;text-decoration:none}
 .legal-footer{padding:22px;text-align:center;background:#17182f;color:#d5d6e3;font-size:12px}
 @media(max-width:600px){.legal-topbar{min-height:66px;padding:12px 16px}.legal-back{font-size:12px}.legal-main{margin:24px auto 34px;width:calc(100% - 24px)}.legal-card{padding:24px 20px;border-radius:16px}.legal-intro{font-size:15px}.legal-section h2{font-size:17px}.legal-section p{font-size:14px}}
+
+
+/* Restore the requested original NaukriGhar hero: navy background, woman on the right. */
+.hero{
+  position:relative!important;
+  min-height:410px!important;
+  overflow:hidden!important;
+  background:#17182f!important;
+  color:#fff!important;
+}
+.hero:before,.hero:after{display:none!important}
+.hero-pattern{display:none!important}
+.hero-person{
+  position:absolute!important;
+  top:0!important;
+  right:2.5%!important;
+  bottom:0!important;
+  left:auto!important;
+  width:41%!important;
+  display:flex!important;
+  align-items:flex-end!important;
+  justify-content:flex-end!important;
+  opacity:1!important;
+  z-index:1!important;
+  pointer-events:none!important;
+}
+.hero-person img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:410px!important;
+  object-fit:contain!important;
+  object-position:right bottom!important;
+}
+.hero-content{
+  position:relative!important;
+  z-index:2!important;
+  min-height:410px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+}
+.hero-copy{
+  width:58%!important;
+  max-width:650px!important;
+  margin-left:0!important;
+  padding:48px 0 82px!important;
+  text-align:left!important;
+}
+.hero .hero-copy h1{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:none!important;
+}
+.hero .hero-copy h1 em{color:#e5a63a!important;-webkit-text-fill-color:#e5a63a!important}
+.hero .eyebrow,.hero .hero-points{color:#e8eaf4!important}
+.hero .eyebrow>span{background:#e5a63a!important}
+.hero .hero-points svg{color:#e5a63a!important}
+@media(max-width:680px){
+  .hero{min-height:320px!important;background:#17182f!important}
+  .hero-person{left:auto!important;right:0!important;width:48%!important;opacity:.92!important}
+  .hero-person img{max-height:320px!important;object-position:right bottom!important}
+  .hero-content{min-height:320px!important;justify-content:flex-start!important}
+  .hero-copy{width:62%!important;max-width:none!important;padding:34px 0 66px!important}
+  .hero .hero-copy h1{font-size:clamp(25px,6.8vw,34px)!important;letter-spacing:-.7px!important}
+  .hero .hero-points{display:none!important}
+}
