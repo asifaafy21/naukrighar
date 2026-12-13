@@ -66,7 +66,7 @@ function AdminPanel() {
   const [isAdmin, setIsAdmin] = useState(false)
   const [checking, setChecking] = useState(true)
   const [message, setMessage] = useState('')
-  const [email, setEmail] = useState(ADMIN_EMAIL)
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [authMode, setAuthMode] = useState('login')
   const [authBusy, setAuthBusy] = useState(false)
@@ -265,7 +265,7 @@ function AdminPanel() {
     if (!error) loadAdminJobs()
   }
 
-  async function signOut() { await supabase.auth.signOut(); setSession(null); setIsAdmin(false) }
+  async function signOut() { await supabase.auth.signOut(); setSession(null); setIsAdmin(false); setEmail(''); setPassword(''); setAuthMode('login'); setMessage('You have been signed out. Please enter your email and password again.') }
 
   return (
     <div className="admin-shell">
@@ -279,9 +279,9 @@ function AdminPanel() {
             <span className="admin-kicker">NAUKRIGHAR OWNER ACCESS</span>
             <h2>{authMode === 'signup' ? 'Create admin account' : authMode === 'forgot' ? 'Forgot password?' : authMode === 'reset' ? 'Set a new password' : 'Welcome back'}</h2>
             <p>{authMode === 'signup' ? 'Use the approved email address and a strong password to create the owner account.' : authMode === 'forgot' ? 'Enter your account email address. A password reset link will be sent to your inbox.' : authMode === 'reset' ? 'Set a new, strong password for your administrator account.' : 'Sign in securely using your administrator email and password.'}</p>
-            <form onSubmit={handleAuth}>
-              {authMode !== 'reset' && <><label>Email address</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></>}
-              {(authMode === 'login' || authMode === 'signup' || authMode === 'reset') && <><label>Password {authMode !== 'login' && <span>(minimum 8 characters)</span>}</label><input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}/></>}
+            <form onSubmit={handleAuth} autoComplete="off">
+              {authMode !== 'reset' && <><label>Email address</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="off"/></>}
+              {(authMode === 'login' || authMode === 'signup' || authMode === 'reset') && <><label>Password {authMode !== 'login' && <span>(minimum 8 characters)</span>}</label><input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="off"/></>}
               <button className="admin-primary" type="submit" disabled={authBusy}>{authBusy ? 'Please wait…' : authMode === 'signup' ? 'Create account' : authMode === 'forgot' ? 'Send reset link' : authMode === 'reset' ? 'Update password' : 'Login to dashboard'} <ArrowUpRight size={16}/></button>
             </form>
             <div className="admin-auth-links">
