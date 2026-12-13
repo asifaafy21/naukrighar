@@ -582,7 +582,7 @@ export default function App() {
   return (
     <div className="site-shell">
       {siteSettings.banner_url && <div className="brand-cover"><img src={siteSettings.banner_url} alt={(siteSettings.site_name||'NaukriGhar')+' banner'} /></div>}
-      <div className="topline"><div className="container topline-inner"><span className="topline-right">Government <i /> Private <i /> Newspaper jobs</span></div></div>
+      
       <header className="header">
         <div className="container nav">
           <a className="brand" href="#"><span className="brand-mark">N</span><span>NaukriGhar<small>FIND · APPLY · GROW</small></span></a>
