@@ -9,11 +9,10 @@ const emptyResume = {
   education:[{degree:'',institute:'',year:'',details:''}]
 }
 
-export default function ResumeBuilder({ onClose = () => { window.location.href = '/' } }) {
+export default function ResumeBuilder({ onClose = () => { window.location.href = '/' }, onBuildRecorded = () => {} }) {
   const [resume,setResume]=useState(emptyResume)
   const [template,setTemplate]=useState('modern')
   const [built,setBuilt]=useState(false)
-  const [recorded,setRecorded]=useState(false)
   const [busy,setBusy]=useState(false)
   const [message,setMessage]=useState('')
   const [photoName,setPhotoName]=useState('')
@@ -32,17 +31,70 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
   async function buildResume(){
     if(!resume.fullName.trim()){setMessage('Please enter your full name.');return}
     setBuilt(true);setMessage('Your CV preview is ready.')
-    if(!recorded && isSupabaseConfigured){
-      setBusy(true)
-      const {error}=await supabase.from('resume_builds').insert({})
-      if(error)setMessage('Your CV is ready, but the usage counter could not be updated. Please check your internet connection.')
-      else setRecorded(true)
-      setBusy(false)
-    } else if(!isSupabaseConfigured) setMessage('Your CV is ready. The online counter will update when the database connection is available.')
+    if(!isSupabaseConfigured){setMessage('Your CV is ready, but the online build counter is unavailable right now.');return}
+    setBusy(true)
+    const {error}=await supabase.from('resume_builds').insert({})
+    if(error)setMessage('Your CV is ready, but its build count could not be saved. Please try again when connected.')
+    else {setMessage('Your CV is ready. Build count updated.');onBuildRecorded?.()}
+    setBusy(false)
   }
   function downloadPdf(){
     if(!built){setMessage('Please select Build My Resume first.');return}
-    window.print()
+    try{
+      const clean=value=>String(value??'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/·/g,' | ').replace(/[^\\x20-\\x7E]/g,'')
+      const wrap=(value,max=88)=>{const words=clean(value).split(/\\s+/);const out=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word}else line=next}if(line)out.push(line);return out}
+      const rows=[]
+      const add=(value,kind='body')=>{wrap(value).forEach(line=>rows.push({text:line,kind}))}
+      add(resume.fullName||'Your Full Name','name')
+      if(resume.title)add(resume.title,'subtitle')
+      const contact=[resume.email,resume.phone,resume.city,resume.address,resume.linkedin,resume.portfolio].filter(Boolean).join(' | ')
+      if(contact)add(contact,'small')
+      const section=(heading,values)=>{const valid=(values||[]).filter(Boolean);if(!valid.length)return;rows.push({text:'',kind:'gap'});add(heading.toUpperCase(),'heading');valid.forEach(value=>add(value))}
+      section('Professional Summary',[resume.summary])
+      section('Work Experience',resume.experience.filter(x=>x.role||x.company||x.details).map(x=>[x.role,[x.company,x.duration].filter(Boolean).join(' | '),x.details].filter(Boolean).join(' - ')))
+      section('Education',resume.education.filter(x=>x.degree||x.institute||x.details).map(x=>[x.degree,[x.institute,x.year,x.details].filter(Boolean).join(' | ')].filter(Boolean).join(' - ')))
+      section('Skills',[resume.skills])
+      section('Languages',[resume.languages])
+      section('Certifications',[resume.certifications])
+      section('Projects',[resume.projects])
+      section('References',[resume.references])
+      const pageRows=[];let page=[]
+      rows.forEach(row=>{if(page.length>=48){pageRows.push(page);page=[]}page.push(row)})
+      if(page.length||!pageRows.length)pageRows.push(page)
+      const esc=value=>value.replace(/\\\\/g,'\\\\\\\\').replace(/\\(/g,'\\\\(').replace(/\\)/g,'\\\\)')
+      const objects=[]
+      objects[1]='<< /Type /Catalog /Pages 2 0 R >>'
+      objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'
+      objects[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+      const pageRefs=[]
+      pageRows.forEach((items,index)=>{
+        const pageId=5+index*2, contentId=pageId+1;pageRefs.push(pageId+' 0 R')
+        let stream='0.10 0.13 0.22 rg 48 798 499 5 re f\\n'
+        let y=770
+        items.forEach(row=>{
+          if(row.kind==='gap'){y-=9;return}
+          const size=row.kind==='name'?22:row.kind==='subtitle'?12:row.kind==='heading'?11:row.kind==='small'?8.5:9.5
+          const font=row.kind==='name'||row.kind==='heading'?'F2':'F1'
+          const color=row.kind==='heading'?'0.08 0.30 0.43':row.kind==='small'?'0.35 0.39 0.45':'0.12 0.16 0.23'
+          stream+=color+' rg BT /'+font+' '+size+' Tf 1 0 0 1 50 '+y+' Tm ('+esc(row.text)+') Tj ET\\n'
+          y-=row.kind==='name'?31:row.kind==='heading'?19:row.kind==='small'?14:16
+        })
+        stream+='0.45 0.48 0.54 rg BT /F1 7 Tf 1 0 0 1 50 25 Tm (Created with NaukriGhar Resume Builder) Tj ET\\n'
+        objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+contentId+' 0 R >>'
+        objects[contentId]='<< /Length '+new TextEncoder().encode(stream).length+' >>\\nstream\\n'+stream+'endstream'
+      })
+      objects[2]='<< /Type /Pages /Kids ['+pageRefs.join(' ')+'] /Count '+pageRows.length+' >>'
+      let pdf='%PDF-1.4\\n% NaukriGhar CV\\n';const offsets=[0]
+      for(let i=1;i<objects.length;i++){offsets[i]=new TextEncoder().encode(pdf).length;pdf+=i+' 0 obj\\n'+objects[i]+'\\nendobj\\n'}
+      const xref=new TextEncoder().encode(pdf).length
+      pdf+='xref\\n0 '+objects.length+'\\n0000000000 65535 f \\n'
+      for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \\n'
+      pdf+='trailer\\n<< /Size '+objects.length+' /Root 1 0 R >>\\nstartxref\\n'+xref+'\\n%%EOF'
+      const blob=new Blob([pdf],{type:'application/pdf'});const url=URL.createObjectURL(blob)
+      const link=document.createElement('a');link.href=url;link.download=(resume.fullName||'NaukriGhar-CV').trim().replace(/[^a-z0-9]+/gi,'-')+'.pdf'
+      document.body.appendChild(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),5000)
+      setMessage('Your PDF CV has been downloaded.')
+    }catch(error){console.error('CV PDF export failed:',error);setMessage('The PDF could not be created. Please try again.')}
   }
   async function downloadImage(){
     if(!built){setMessage('Please select Build My Resume first.');return}
