@@ -59,7 +59,7 @@ export default function ResumeBuilder({ onClose = () => { window.location.href =
       section('Projects',[resume.projects])
       section('References',[resume.references])
       const pageRows=[];let page=[]
-      rows.forEach(row=>{if(page.length>=48){pageRows.push(page);page=[]}page.push(row)})
+      rows.forEach(row=>{if(page.length>=42){pageRows.push(page);page=[]}page.push(row)})
       if(page.length||!pageRows.length)pageRows.push(page)
       const esc=value=>value.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')
       const objects=[]
