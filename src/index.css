@@ -2235,3 +2235,72 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
  color:#c62828!important;background:#ffebee!important;
  border:1px solid #ffcdd2!important;font-weight:800!important
 }
+
+
+/* Fix both Categories and Location filters in the open navigation: uniform navy panel. */
+.header .nav-links.open{
+ background:#17112b!important;
+ border:1px solid #49305f!important;
+ box-shadow:0 18px 44px #10091e66!important;
+ color:#f7efff!important;
+}
+.header .nav-links.open>a,
+.header .nav-links.open>a.active,
+.header .nav-links.open>a:hover{
+ background:transparent!important;
+ background-color:transparent!important;
+ color:#f7efff!important;
+ -webkit-text-fill-color:#f7efff!important;
+}
+.header .nav-links.open>a.active{
+ background:#35134d!important;
+ color:#f5d9ff!important;
+ border-radius:8px!important;
+}
+.header .nav-links.open .menu-filter-group{
+ background:#17112b!important;
+ border-top:1px solid #49305f!important;
+}
+.header .nav-links.open .menu-filter-toggle,
+.header .nav-links.open .menu-location-toggle{
+ display:flex!important;align-items:center!important;
+ min-height:48px!important;width:100%!important;
+ padding:12px!important;border:0!important;border-radius:0!important;
+ background:#17112b!important;background-color:#17112b!important;
+ color:#f7efff!important;-webkit-text-fill-color:#f7efff!important;
+ font-weight:800!important;opacity:1!important;
+}
+.header .nav-links.open .menu-filter-toggle svg,
+.header .nav-links.open .menu-location-toggle svg{
+ color:#d18ae9!important;stroke:#d18ae9!important;opacity:1!important
+}
+.header .nav-links.open .menu-location-toggle input{
+ appearance:auto!important;-webkit-appearance:checkbox!important;
+ width:17px!important;height:17px!important;flex:none!important;
+ accent-color:#a33bd0!important;background:transparent!important;
+}
+.header .nav-links.open .menu-filter-options{
+ display:grid!important;background:#211432!important;
+ background-color:#211432!important;border-top:1px solid #49305f!important;
+ padding:6px 8px 10px!important;
+}
+.header .nav-links.open .menu-filter-option,
+.header .nav-links.open .menu-filter-option:visited{
+ background:transparent!important;background-color:transparent!important;
+ color:#f4eafa!important;-webkit-text-fill-color:#f4eafa!important;
+ min-height:42px!important;font-weight:650!important;border-radius:8px!important;
+}
+.header .nav-links.open .menu-filter-option span{color:inherit!important}
+.header .nav-links.open .menu-filter-option svg{color:#c47bdf!important;stroke:#c47bdf!important}
+.header .nav-links.open .menu-filter-option.selected,
+.header .nav-links.open .menu-filter-option:hover{
+ background:#55206f!important;background-color:#55206f!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+.header .nav-links.open .menu-filter-option.selected svg{
+ color:#f4c5ff!important;stroke:#f4c5ff!important
+}
+.header .nav-links.open .menu-filter-toggle:hover,
+.header .nav-links.open .menu-location-toggle:hover{
+ background:#241536!important;color:#fff!important
+}
