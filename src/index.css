@@ -2061,3 +2061,66 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
   .job-card .company-name{font-size:11.5px!important}
   .job-card .job-meta span{font-size:9.5px!important}
 }
+
+/* NaukriGhar purple-magenta visual theme and reference-inspired hero/footer */
+:root{--ng-purple:#7020a8;--ng-purple-dark:#321044;--ng-magenta:#d12a9c;--ng-cyan:#24c6d3;--ng-ink:#261333}
+.header{background:#281038!important;border-bottom-color:#ffffff24!important}
+.header .nav-links a.active,.header .nav-links a:hover,.header .menu-filter-toggle:hover{color:#f06ac7!important}
+.hero{min-height:430px!important;background:linear-gradient(105deg,#fff 0%,#fbf5ff 53%,#6e1aa7 53%,#321044 100%)!important;color:var(--ng-ink)!important}
+.hero:before{content:"";display:block!important;position:absolute;left:43%;top:-35%;width:360px;height:170%;border-radius:50%;background:linear-gradient(140deg,#e84bb9,#7b26b4);opacity:.92;z-index:0}
+.hero:after{content:"";display:block!important;position:absolute;right:-7%;top:-34%;width:54%;height:170%;border-radius:50%;border:2px solid #ffffff38;z-index:0}
+.hero-person{right:2%!important;left:auto!important;width:42%!important;z-index:2!important}
+.hero-person img{object-fit:contain!important;object-position:right bottom!important;filter:drop-shadow(0 14px 24px #18052355)}
+.hero-content{z-index:3!important;min-height:430px!important}
+.hero-copy{width:55%!important;max-width:650px!important;padding:46px 0 76px!important}
+.hero .hero-copy h1{color:#281038!important;-webkit-text-fill-color:#281038!important}
+.hero .hero-copy h1 em{color:#b51d91!important;-webkit-text-fill-color:#b51d91!important}
+.hero .eyebrow,.hero .hero-points{color:#594469!important}
+.hero .eyebrow>span,.hero .hero-points svg{background:#d12a9c!important;color:#d12a9c!important}
+.hero-primary,.search-button,.apply-btn,.view-all-jobs,.reference-green-button,.career-guide-cta{background:linear-gradient(110deg,#7020a8,#d12a9c)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 7px 18px #7020a82b!important}
+.hero-secondary{border-color:#8d42b7!important;color:#7020a8!important}
+.search-panel{border-color:#e4c9f1!important;box-shadow:0 14px 36px #7020a812!important}
+.search-field>svg,.popular b,.popular button:hover{color:#8c2bb6!important}
+.reference-section-heading>span,.reference-kicker,.reference-news-grid article small,.reference-news-grid article a{color:#a126a0!important}
+.reference-category-icon,.reference-values-grid article>span,.reference-stats-grid>div>span{background:#f5e8fb!important;color:#8d2ab2!important}
+.reference-category:hover{border-color:#c77bdf!important;box-shadow:0 12px 30px #7020a818!important}
+.reference-category b,.job-card .job-title-row h3{color:#2c1740!important}
+.job-card{border-color:#eadcf1!important;box-shadow:0 5px 18px #3210440a!important}
+.job-card:hover{border-color:#c47bdc!important;box-shadow:0 14px 30px #7020a81b!important}
+.job-card .company-logo{background:#f4e8fb!important;color:#8127a9!important}
+.job-card .company-name{color:#67447b!important}
+.job-card .job-meta svg,.verified{color:#9228b5!important}
+.job-card .apply-btn{background:linear-gradient(110deg,#7020a8,#d12a9c)!important}
+.reference-employer-cta,.reference-newsletter{background:linear-gradient(120deg,#351044,#7020a8 65%,#b82a9c)!important}
+.reference-employer-cta h2,.reference-employer-cta p,.reference-newsletter h2,.reference-newsletter p,.reference-newsletter>div>span{color:#fff!important}
+.faq-heading>span,.faq-list summary:after{color:#9228b5!important}
+.faq-list details[open]{border-color:#d6a5e8!important}
+.site-footer{background:#0d0b12!important;color:#f7f0fb!important;border-top:4px solid transparent!important;border-image:linear-gradient(90deg,#7020a8,#d12a9c,#24c6d3) 1!important}
+.site-footer .footer-main.footer-reference-layout{display:grid!important;grid-template-columns:1.15fr .9fr 1fr!important;gap:44px!important;padding-top:46px!important;padding-bottom:40px!important;align-items:start!important}
+.footer-reference-layout .footer-column{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;min-width:0!important}
+.footer-reference-layout .footer-column>b:first-child{font-size:13px!important;letter-spacing:.6px!important;font-weight:900!important;color:#28c7d2!important;margin:0 0 20px!important}
+.footer-latest-jobs{display:grid;gap:0}
+.footer-latest-jobs button{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px 0;border:0;border-bottom:1px solid #ffffff8a;background:transparent;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.footer-latest-jobs button span{font-size:11px;color:#c8b8d1;font-weight:500}
+.footer-latest-jobs button:hover{color:#f06ac7}
+.footer-search{display:flex;width:100%;margin-top:20px;min-height:44px;background:#f4eff7;border-radius:4px;overflow:hidden}
+.footer-search input{flex:1;min-width:0;border:0;outline:0;padding:0 13px;background:transparent;color:#24132f;font-size:13px}
+.footer-search button{width:48px;border:0;background:linear-gradient(120deg,#7020a8,#d12a9c);color:#fff;font-size:26px;cursor:pointer}
+.footer-follow p{font-size:13px;line-height:1.7;color:#d3c7da;margin:0 0 20px}
+.footer-social-links{display:flex;gap:13px;flex-wrap:wrap}
+.footer-social-links a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#7020a8,#d12a9c);color:#fff;text-decoration:none;font-size:17px;font-weight:900;box-shadow:0 6px 18px #0005}
+.footer-social-links a:nth-child(2){background:#1769aa}.footer-social-links a:nth-child(3){background:#159c78}.footer-social-links a:nth-child(4){background:#24aebd}
+.footer-follow-note{margin-top:28px;padding-top:16px;border-top:1px solid #ffffff35;color:#b9a9c2;font-size:12px;line-height:1.7}
+.footer-links-column>a,.footer-links-column .footer-legal-button{display:block;width:100%;padding:10px 0;border:0;border-bottom:1px solid #ffffff65;background:transparent;color:#f4edf8!important;text-align:left;text-decoration:none;font-size:13px;font-weight:700;cursor:pointer}
+.footer-links-column>a:hover,.footer-links-column .footer-legal-button:hover{color:#f06ac7!important}
+.footer-reference-layout .footer-subheading{font-size:11px!important;letter-spacing:1px!important;color:#28c7d2!important;margin:23px 0 6px!important}
+.site-footer .footer-bottom{border-top:1px solid #ffffff2b!important;padding-top:18px!important;color:#c4b7cc!important}
+@media(max-width:760px){
+.hero{min-height:340px!important;background:linear-gradient(105deg,#fff 0%,#fbf5ff 54%,#6e1aa7 54%,#321044 100%)!important}
+.hero:before{left:43%;width:180px}.hero:after{right:-18%;width:65%}
+.hero-person{right:0!important;width:48%!important}.hero-person img{object-position:right bottom!important}
+.hero-content{min-height:340px!important}.hero-copy{width:60%!important;padding:30px 0 60px!important}
+.hero .hero-copy h1{font-size:clamp(23px,6.2vw,32px)!important}
+.site-footer .footer-main.footer-reference-layout{grid-template-columns:1fr!important;gap:30px!important;padding-top:34px!important;padding-bottom:28px!important}
+.footer-reference-layout .footer-column>b:first-child{margin-bottom:12px!important}.footer-social-links a{width:42px;height:42px}
+}
