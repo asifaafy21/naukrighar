@@ -2124,3 +2124,5 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
 .site-footer .footer-main.footer-reference-layout{grid-template-columns:1fr!important;gap:30px!important;padding-top:34px!important;padding-bottom:28px!important}
 .footer-reference-layout .footer-column>b:first-child{margin-bottom:12px!important}.footer-social-links a{width:42px;height:42px}
 }
+
+/* Theme refresh build marker */
