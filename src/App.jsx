@@ -710,11 +710,24 @@ export default function App() {
           </div>
         </section>}
       </main>
-      <footer className="site-footer" id="contact"><div className="container footer-main">
-        <div className="footer-about"><a className="brand footer-brand" href="/"><span className="brand-mark">N</span><span>Naukri<span>Ghar</span><small>CAREER STARTS HERE</small></span></a><p>{siteSettings.footer_text || 'Job opportunities across Pakistan, all in one place. Take the next step in your career with NaukriGhar.'}</p></div>
-        <div className="footer-column"><b>For Job Seekers</b><button type="button" className="footer-legal-button" onClick={() => setShowResumeBuilder(true)}>Resume Builder</button><a href="#jobs">Find Jobs</a><a href="#how">How it works</a></div>
-        <div className="footer-column"><b>For Employers</b><a href="mailto:naukrighar@yahoo.com?subject=Employer%20Enquiry">Contact NaukriGhar</a><b className="footer-subheading">Company</b><a href="#about">About Us</a><button type="button" className="footer-legal-button" onClick={() => setShowFaq(true)}>FAQs & Help</button></div>
-        <div className="footer-column"><b>Get In Touch</b><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a><b className="footer-subheading">Legal</b><button type="button" className="footer-legal-button" onClick={() => setLegalType('terms')}>Terms & Conditions</button><button type="button" className="footer-legal-button" onClick={() => setLegalType('privacy')}>Privacy Policy</button><button type="button" className="footer-legal-button" onClick={() => setLegalType('disclaimer')}>Disclaimer</button></div>
+      <footer className="site-footer" id="contact"><div className="container footer-main footer-reference-layout">
+        <div className="footer-column footer-top-content"><b>TOP CONTENT</b>
+          <div className="footer-latest-jobs">{jobs.slice(0,3).map(job=><button type="button" key={job.id} onClick={()=>openJob(job)}>{job.title || 'Latest opportunity'}<span>{job.company || 'View job details'}</span></button>)}</div>
+          <form className="footer-search" onSubmit={event=>{event.preventDefault();setShowAllJobs(true);setPublicPage(1);document.getElementById('jobs')?.scrollIntoView({behavior:'smooth'})}}>
+            <input aria-label="Search jobs from footer" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search jobs and companies"/>
+            <button type="submit" aria-label="Search jobs">⌕</button>
+          </form>
+        </div>
+        <div className="footer-column footer-follow"><b>FOLLOW NAUKRIGHAR</b><p>Stay connected and share career opportunities with friends.</p>
+          <div className="footer-social-links">
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin)}`} target="_blank" rel="noopener noreferrer" aria-label="Share NaukriGhar on Facebook">f</a>
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.origin)}`} target="_blank" rel="noopener noreferrer" aria-label="Share NaukriGhar on LinkedIn">in</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent('Explore jobs on NaukriGhar: '+window.location.origin)}`} target="_blank" rel="noopener noreferrer" aria-label="Share NaukriGhar on WhatsApp">◉</a>
+            <a href="mailto:naukrighar@yahoo.com" aria-label="Email NaukriGhar">@</a>
+          </div>
+          <div className="footer-follow-note">Useful job updates. Clear information. Opportunities across Pakistan.</div>
+        </div>
+        <div className="footer-column footer-links-column"><b>QUICK LINKS</b><a href="#jobs">Find Jobs</a><a href="#about">About NaukriGhar</a><a href="#how">How It Works</a><button type="button" className="footer-legal-button" onClick={() => setShowResumeBuilder(true)}>Resume Builder</button><button type="button" className="footer-legal-button" onClick={() => setShowFaq(true)}>FAQs & Help</button><b className="footer-subheading">LEGAL & CONTACT</b><button type="button" className="footer-legal-button" onClick={() => setLegalType('terms')}>Terms & Conditions</button><button type="button" className="footer-legal-button" onClick={() => setLegalType('privacy')}>Privacy Policy</button><button type="button" className="footer-legal-button" onClick={() => setLegalType('disclaimer')}>Disclaimer</button><a href="mailto:naukrighar@yahoo.com">naukrighar@yahoo.com</a></div>
       </div><div className="container footer-bottom"><span>© {new Date().getFullYear()} NaukriGhar. All rights reserved.</span></div></footer>
       {legalType && <LegalPage type={legalType} onClose={() => setLegalType('')} />}
       {showFaq && <div className="faq-modal-overlay" role="dialog" aria-modal="true" aria-label="Frequently Asked Questions">
