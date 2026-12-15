@@ -2219,3 +2219,19 @@ body{color:var(--ref-ink);font-family:'DM Sans',sans-serif}
  .hero-copy{width:61%!important}
  .hero .hero-copy h1{font-size:22px!important}
 }
+
+
+/* Job trust/status badges: Verified green, Expired red. */
+.job-title-row .verified{
+ display:inline-flex!important;align-items:center!important;gap:4px!important;
+ padding:4px 8px!important;border-radius:999px!important;
+ color:#16803d!important;background:#e7f7ec!important;
+ border:1px solid #b9e7c7!important;font-weight:800!important
+}
+.job-title-row .verified svg{color:#16803d!important;stroke:#16803d!important}
+.job-title-row .expired-badge{
+ display:inline-flex!important;align-items:center!important;
+ padding:4px 8px!important;border-radius:999px!important;
+ color:#c62828!important;background:#ffebee!important;
+ border:1px solid #ffcdd2!important;font-weight:800!important
+}
